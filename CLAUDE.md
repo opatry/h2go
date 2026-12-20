@@ -1,0 +1,40 @@
+# H2Go — Android hydration tracker
+
+Simple Android app to track daily water intake: one tap adds a glass, from the app or a home screen widget.
+Coding rules are in @CODING_GUIDELINES.md. This file holds the durable project facts for Claude.
+
+This repository is self-contained: it never assumes any other checkout exists on the machine.
+
+## Modules
+
+- `:h2go-app` — the application: UI, navigation, DI, persistence, widget.
+- `:onboarding` — onboarding feature module.
+- `:preferences` — preferences feature module.
+- `:detekt-rules` — custom detekt rules.
+- `:test-util`, `:android-test-util` — shared test utilities.
+
+## Commands
+
+```sh
+./gradlew :h2go-app:assembleDebug                       # build
+./gradlew test                                          # JVM unit tests
+./gradlew koverXmlReportCoverage koverLogCoverage koverVerifyCoverage   # coverage report + floors
+./gradlew detekt                                        # static analysis (detekt + ktlint)
+```
+
+## Facts that bite
+
+- Dependency versions live in `gradle/libs.versions.toml`.
+- Koin 4 is the DI container.
+- There is no remote API: business logic lives in the app's own domain layer (use cases), not in a backend.
+- Build and coverage checks run in CI (`.github/workflows/`); keep them green.
+
+## In progress
+
+- Test stack migration planned as a dedicated step: drop Mockito and align tests with the `family-app` approach (fakes over mocks). Until then, existing tests keep their current libraries.
+
+## Attribution
+
+- Do not add Claude co-author or attribution trailers to git commits.
+- Do not add a "Generated with Claude Code" or similar footer to pull request bodies.
+- Do not add a generated-by footer to GitHub issues, either.

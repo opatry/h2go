@@ -1,0 +1,71 @@
+# Coding guidelines
+
+Rules for this codebase, for humans and agents alike. Durable project facts and commands live in `AGENTS.md`.
+
+## Formatting
+
+- `.editorconfig` is the single source of truth for style. Kotlin: 4-space indent, max line length 120.
+- Do not reformat unrelated code in a change.
+- Run `./gradlew detekt` before committing Kotlin changes.
+
+## Kotlin
+
+- Prefer immutability; `data class` for value types; expression bodies when they stay readable.
+- Prefer `sealed interface` over `sealed class`; nest implementations inside the interface; use `data object` for singletons inside it.
+- Exhaustive `when` over enums and sealed types: no `else` fallback, so refactors break at compile time.
+- Update `Flow` state with `flow.update { it.copy(...) }`.
+- Named arguments whenever a boolean or nullable positional could be misread.
+- Multi-line parameter lists with a trailing comma once they no longer fit on one line.
+- No wildcard imports.
+- Nullability: never `!!`; handle the `null` case or make the type non-null upstream.
+- `suspend` functions over callbacks. Rethrow `CancellationException`; never catch `Error`.
+
+## Comments
+
+- Code states *what*; a comment exists only to state *why*.
+- No comment excusing a poor implementation or documenting a workaround: fix the implementation.
+- Comments are legitimate for behavior outside our control (platform quirks, external contracts) and for non-obvious intent.
+- KDoc only on public APIs where the signature does not tell the story.
+
+## Architecture & layering
+
+- Layers: UI (composables) → presentation (ViewModels) → domain (use cases, models, repository interfaces) ← data (repository implementations, persistence, mappers).
+- Domain is pure Kotlin with no Android dependencies. It holds the business logic. Use cases depend on repository interfaces only.
+- There is no remote API, so logic belongs in the app's domain layer, not in a data source. Keep it there and unit-test it without Android.
+- ViewModels call use cases, never data sources or repository implementations directly. They shape domain results into UI state; decisions that depend only on domain data go in use cases.
+- Data layer implements the domain repository interfaces and converts persistence types (entities, preferences) to domain models at the boundary. Never expose data types to domain or presentation.
+- Composables only render state and forward callbacks.
+- Platform APIs (intents, notifications, clipboard, sharing, widget updates) go through a small wrapper, not called from screens.
+
+## ViewModels
+
+- Do not bootstrap state in `init {}`. Start with an `Idle` or `Loading` default and expose a `loadXxx()` function that the UI (or a test) calls.
+- Model screen state as one sealed `UiState` interface (`Idle | Loading | Ready(...)`, plus error or empty states as needed). State must describe the whole screen at any moment.
+- Public APIs use action verbs (`loadXxx`, `refresh`, `submit`), not `onXxx`. `onXxx` names are for callbacks.
+- Public functions launch coroutines in `viewModelScope`. Internal and private helpers do not start coroutines.
+- Persistent state goes in `StateFlow`. One-shot events (snackbar, navigation, alert) go in `SharedFlow`, never in state.
+
+## Compose UI
+
+- Each screen has two composables: a stateful entry point (`viewModel` injected, `collectAsStateWithLifecycle()`) and a stateless one taking `(uiState, callbacks…)`. Previews and UI tests use the stateless one.
+- Previews: one per meaningful `UiState` variant, in light and dark, through a `PreviewParameterProvider`.
+- Extract sub-composables into a `component` package when a screen gets large enough that its tests or previews become hard.
+- All user-facing text goes through string resources.
+- Use Material 3 components and `MaterialTheme` roles rather than literal colors, shapes, and sizes where a token fits.
+- Snackbar, not Toast, for in-app feedback.
+
+## Dependency injection — Koin
+
+- Koin 4 DSL. Declare one module per feature and compose them in the app module.
+- ViewModels via `viewModel { }`; screens get them with `koinViewModel()`.
+- In tests, use `KoinTestRule` to swap modules when DI is part of the tested code.
+
+## Tests
+
+- Every change that adds or alters behavior ships its test in the same change. A bug fix starts with a test that fails without the fix.
+- Test behavior through the seam the app uses (ViewModel, repository, parser), not implementation details.
+- Name tests with backtick sentences in Given/When/Then form: ``given A, when B, then C should D``. Use `// Given`, `// When`, `// Then` comments in the body.
+- Coroutines: `runTest`, never `runBlocking`. With ViewModels, rely on the main-dispatcher test extension and call `advanceUntilIdle()` in the `Then` section before asserting.
+- Compose UI tests: use `runComposeUiTest`.
+- Coverage floors are enforced by Kover; code that cannot run on the JVM is excluded with a comment explaining why, and the logic it wraps is moved into a testable function.
+- Test-stack specifics (mocking, assertion libraries) are not yet aligned with the target stack; see the migration note in `CLAUDE.md`.
