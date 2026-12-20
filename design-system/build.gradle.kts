@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview.android)
     implementation(libs.androidx.compose.material3)
 
+    debugImplementation(platform(libs.compose.bom))
     debugImplementation(libs.androidx.ui.tooling)
 
     testImplementation(libs.junit)
