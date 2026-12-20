@@ -1,13 +1,81 @@
 body {
-  font-family: "Fira Sans", sans-serif;
+  margin: 0;
+  font-family: "Nunito Sans", system-ui, sans-serif;
   font-size: 18px;
   line-height: 1.5;
-  background-color: #012736;
-  color: #ffffff;
+  background-color: #071A2B;
+  color: #E1F6FF;
 }
 
 .site-header {
   min-height: 80px;
+}
+
+.site-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "M PLUS Rounded 1c", system-ui, sans-serif;
+  font-size: 1.4em;
+  font-weight: 800;
+  color: #E1F6FF;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0D47A1, #0A2A4F);
+}
+
+.hero-art {
+  display: block;
+  width: 100%;
+  height: clamp(380px, 42vw, 540px);
+}
+
+.hero-text {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1080px;
+  padding: clamp(32px, 6vw, 80px) 80px;
+}
+
+.hero-text p {
+  max-width: 20ch;
+  margin: 0;
+  font-size: 1.25em;
+}
+
+.wordmark {
+  margin: 0 0 .25em;
+  font-size: clamp(64px, 11vw, 136px);
+  line-height: 1;
+  letter-spacing: -.025em;
+}
+
+.wordmark sub {
+  position: relative;
+  top: .33em;
+  font-size: .55em;
+  vertical-align: baseline;
+}
+
+@media (max-width: 768px) {
+  .hero {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .hero-art {
+    height: 300px;
+  }
+
+  .hero-text {
+    position: static;
+    padding: 32px 20px 0;
+  }
 }
 
 .container {
@@ -27,7 +95,7 @@ body {
 }
 
 .site-footer {
-  border-top: 1px solid #ffffff;
+  border-top: 1px solid #3A5062;
   margin-top: 2em;
   padding-top: 2em;
   padding-bottom: 1.5rem;
@@ -36,7 +104,7 @@ body {
 hr {
   height: 1px;
   border: 0 none;
-  background-color: #ffffff;
+  background-color: #3A5062;
   margin-bottom: 2em;
 }
 
@@ -61,6 +129,12 @@ figcaption {
   font-size: .8em;
 }
 
+h1, h2, h3, h4, h5, h6 {
+  font-family: "M PLUS Rounded 1c", system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
 h1 {
   font-size: 4em;
   transition: font-size 0.3s ease;
@@ -82,12 +156,12 @@ h2 {
 }
 
 a {
-  color: #4FC3F7;
+  color: #40C4FF;
   text-decoration: none;
 }
 
 a:hover {
-  color: #ffffff;
+  color: #E1F6FF;
   text-decoration: underline;
 }
 
