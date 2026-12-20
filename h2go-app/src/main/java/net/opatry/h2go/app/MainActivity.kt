@@ -26,8 +26,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import net.opatry.h2go.app.navigation.MainNavigation
@@ -41,12 +42,10 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             H2GoTheme {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .statusBarsPadding(),
-                ) {
-                    MainNavigation()
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.safeDrawingPadding()) {
+                        MainNavigation()
+                    }
                 }
             }
         }
