@@ -22,13 +22,13 @@
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "net.opatry.test.util.android"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
@@ -46,7 +46,6 @@ dependencies {
     implementation(libs.assertj.core)
 
     implementation(libs.androidx.test.runner)
-    implementation(libs.androidx.navigation.testing)
 
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.android)

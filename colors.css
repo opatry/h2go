@@ -1,0 +1,70 @@
+body {
+  color: #40C4FF;
+  background: linear-gradient(#E1F5FE #FFFFFF);
+
+  color: #40C4FF; /* Aqua Blue */
+  background-color: #0288D1; /* Deep Ocean Blue */
+  color: #76FF03; /* Accent Color */
+  color: #F5F6F5; /* Soft White */
+  color: #E0E0E0; /* Light Gray */
+  color: #37474F; /* Charcoal Gray */
+
+  /*
+  Color Name
+
+Hex Code
+
+RGB Value
+
+Use Case
+
+Aqua Blue
+
+#40C4FF
+
+(64, 196, 255)
+
+Primary buttons, icon background
+
+Deep Ocean Blue
+
+#0288D1
+
+(2, 136, 209)
+
+Headers, secondary UI, gradients
+
+Lime Green
+
+#76FF03
+
+(118, 255, 3)
+
+Accents, progress, animations
+
+Soft White
+
+#F5F6F5
+
+(245, 246, 245)
+
+Backgrounds, text on dark elements
+
+Light Gray
+
+#E0E0E0
+
+(224, 224, 224)
+
+Dividers, secondary text
+
+Charcoal Gray
+
+#37474F
+
+(55, 71, 79)
+
+Primary text, icons, subtle shadows
+
+*/
+}

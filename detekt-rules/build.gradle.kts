@@ -21,10 +21,11 @@
  */
 
 plugins {
-    kotlin("jvm")
+    alias(libs.plugins.jetbrains.kotlin.jvm)
 }
 
 dependencies {
+    testRuntimeOnly(libs.junit.platform.launcher)
     compileOnly(libs.detekt.api)
     testImplementation(libs.detekt.test)
     testImplementation(libs.junit)

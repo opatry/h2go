@@ -34,9 +34,9 @@ node tools/store/generate.mjs                           # render store graphics 
 - There is no remote API: business logic lives in the app's own domain layer (use cases), not in a backend.
 - Build and coverage checks run in CI (`.github/workflows/`); keep them green.
 
-## In progress
+## Testing
 
-- Test stack migration planned as a dedicated step: drop Mockito and align tests with the `family-app` approach (fakes over mocks). Until then, existing tests keep their current libraries.
+- No mocking library: tests use hand-written fakes (e.g. `FakeUserPreferencesRepository` in `onboarding/src/test`) and exercise real use cases and ViewModels behind them. Assert on behavior (state, emitted events, stored data), not on calls.
 
 ## Attribution
 

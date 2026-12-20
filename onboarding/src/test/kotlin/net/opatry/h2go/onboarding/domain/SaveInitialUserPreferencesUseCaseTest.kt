@@ -22,63 +22,56 @@
 
 package net.opatry.h2go.onboarding.domain
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.opatry.h2go.preference.domain.UserPreferences
-import net.opatry.h2go.preference.domain.UserPreferencesRepository
+import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
+import net.opatry.h2go.onboarding.fake.aUserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
-import org.junit.jupiter.api.extension.ExtendWith
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
-import org.mockito.InjectMocks
-import org.mockito.Mock
-import org.mockito.junit.jupiter.MockitoExtension
-import org.mockito.kotlin.verify
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
-@ExtendWith(MockitoExtension::class)
 class SaveInitialUserPreferencesUseCaseTest {
 
     data class PreferencesParam(
-        val dailyTarget: Int,
-        val glassVolume: Int,
         val volumeUnit: VolumeUnit,
         val areNotificationsEnabled: Boolean,
         val notificationsFrequency: Duration,
+        val expectedDailyTarget: Int,
+        val expectedGlassVolume: Int,
     )
 
     companion object {
         @JvmStatic
         fun preferenceParams() = arrayOf(
             PreferencesParam(
-                dailyTarget = 2000,
-                glassVolume = 250,
                 volumeUnit = VolumeUnit.Milliliter,
                 areNotificationsEnabled = true,
                 notificationsFrequency = 2.hours,
+                expectedDailyTarget = 2000,
+                expectedGlassVolume = 250,
             ),
             PreferencesParam(
-                dailyTarget = 64,
-                glassVolume = 8,
                 volumeUnit = VolumeUnit.Oz,
                 areNotificationsEnabled = false,
                 notificationsFrequency = 4.hours,
+                expectedDailyTarget = 64,
+                expectedGlassVolume = 8,
             ),
         )
     }
 
-    @Mock
-    private lateinit var repository: UserPreferencesRepository
-
-    @InjectMocks
-    private lateinit var useCase: SaveInitialUserPreferencesUseCase
-
-    @ParameterizedTest(name = "given {0}, when saving user preferences, then should update repository with given data")
+    @ParameterizedTest(name = "given {0}, when saving user preferences, then should store matching preferences")
     @MethodSource("preferenceParams")
     fun saveUserPreferences(
         // Given
         givenParam: PreferencesParam,
     ) = runTest {
+        val repository = FakeUserPreferencesRepository()
+        val useCase = SaveInitialUserPreferencesUseCase(repository)
+
         // When
         useCase(
             volumeUnit = givenParam.volumeUnit,
@@ -87,10 +80,10 @@ class SaveInitialUserPreferencesUseCaseTest {
         )
 
         // Then
-        verify(repository).updateUserPreferences(
-            UserPreferences(
-                dailyTarget = givenParam.dailyTarget,
-                glassVolume = givenParam.glassVolume,
+        assertThat(repository.getUserPreferences().first()).isEqualTo(
+            aUserPreferences(
+                dailyTarget = givenParam.expectedDailyTarget,
+                glassVolume = givenParam.expectedGlassVolume,
                 volumeUnit = givenParam.volumeUnit,
                 areNotificationsEnabled = givenParam.areNotificationsEnabled,
                 notificationsFrequency = givenParam.notificationsFrequency,

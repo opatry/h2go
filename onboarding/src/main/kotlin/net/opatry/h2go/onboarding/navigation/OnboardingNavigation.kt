@@ -22,33 +22,28 @@
 
 package net.opatry.h2go.onboarding.navigation
 
-import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.navigation
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import net.opatry.h2go.onboarding.ui.PreferencesScreen
 import net.opatry.h2go.onboarding.ui.WelcomeScreen
 
-fun NavGraphBuilder.onboardingNavigation(
-    navController: NavController,
+/**
+ * Entries of the onboarding flow. Navigation decisions are left to the host through callbacks.
+ */
+fun EntryProviderScope<NavKey>.onboardingEntries(
+    onContinueClicked: () -> Unit,
     onNavigateToMain: () -> Unit,
 ) {
-    navigation<OnboardingRoutes>(startDestination = OnboardingRoutes.Welcome) {
-        composable<OnboardingRoutes.Welcome> {
-            WelcomeScreen(
-                onContinueClicked = {
-                    navController.navigate(OnboardingRoutes.Preferences) {
-                        popUpTo<OnboardingRoutes.Welcome> { inclusive = true }
-                    }
-                },
-                onNavigateToMain = onNavigateToMain,
-            )
-        }
+    entry<OnboardingRoutes.Welcome> {
+        WelcomeScreen(
+            onContinueClicked = onContinueClicked,
+            onNavigateToMain = onNavigateToMain,
+        )
+    }
 
-        composable<OnboardingRoutes.Preferences> {
-            PreferencesScreen(
-                onNavigateToMain = onNavigateToMain,
-            )
-        }
+    entry<OnboardingRoutes.Preferences> {
+        PreferencesScreen(
+            onNavigateToMain = onNavigateToMain,
+        )
     }
 }

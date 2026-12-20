@@ -74,4 +74,4 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Coroutines: `runTest`, never `runBlocking`. With ViewModels, rely on the main-dispatcher test extension and call `advanceUntilIdle()` in the `Then` section before asserting.
 - Compose UI tests: use `runComposeUiTest`.
 - Coverage floors are enforced by Kover; code that cannot run on the JVM is excluded with a comment explaining why, and the logic it wraps is moved into a testable function.
-- Test-stack specifics (mocking, assertion libraries) are not yet aligned with the target stack; see the migration note in `CLAUDE.md`.
+- Fakes over mocks: do not add a mocking library. Fakes implement the domain repository interfaces; assert on observable behavior.

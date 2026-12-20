@@ -22,13 +22,13 @@
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.ksp)
 }
 
 android {
     namespace = "net.opatry.h2go.preferences"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
@@ -40,6 +40,7 @@ android {
 }
 
 dependencies {
+    testRuntimeOnly(libs.junit.platform.launcher)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.room.common)
 
@@ -47,6 +48,7 @@ dependencies {
     implementation(libs.koin.core)
 
     ksp(libs.androidx.room.compiler)
+    kspTest(libs.androidx.room.compiler)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)

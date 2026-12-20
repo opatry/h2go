@@ -22,17 +22,20 @@
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.jetbrains.kotlin.compose.compiler)
     alias(libs.plugins.jetbrains.kotlin.serialization)
+//    alias(libs.plugins.jetbrains.compose)
 }
 
 android {
     namespace = "net.opatry.h2go.onboarding"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     kotlin {
@@ -42,9 +45,16 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        resources {
+            pickFirsts += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
+        }
+    }
 }
 
 dependencies {
+    testRuntimeOnly(libs.junit.platform.launcher)
     implementation(projects.designSystem)
     implementation(projects.preferences)
 
@@ -59,7 +69,7 @@ dependencies {
     implementation(libs.androidx.ui.tooling.preview.android)
     implementation(libs.androidx.compose.material3)
 
-    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.navigation3.runtime)
 
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
@@ -68,6 +78,54 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)
     testImplementation(libs.assertj.core)
-    testImplementation(libs.bundles.mockito)
     testImplementation(libs.koin.test)
+
+    androidTestImplementation(libs.assertj.core)
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
+    androidTestImplementation("org.jetbrains.compose.ui:ui-test:1.8.1")
+    androidTestImplementation("org.jetbrains.compose.ui:ui-test-junit4:1.8.1")
+    androidTestImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+//    testImplementation(compose.ui)
+//    @OptIn(ExperimentalComposeLibrary::class)
+//    testImplementation(compose.uiTest)
+//    testImplementation(compose.desktop.uiTestJUnit4)
+//    testImplementation(compose.desktop.currentOs)
+    testImplementation("org.jetbrains.compose.ui:ui:1.8.1")
+    testImplementation("org.jetbrains.compose.ui:ui-test:1.8.1")
+    testImplementation("org.jetbrains.compose.ui:ui-test-junit4:1.8.1")
+    testImplementation("org.jetbrains.compose.desktop:desktop-jvm-macos-arm64:1.8.1")
 }
+//configurations {
+//    testImplementation {
+//        exclude(group = "androidx.compose.ui")
+//        exclude(group = "androidx.compose.ui", module = "ui-test-junit4")
+//        exclude(group = "androidx.compose.ui", module = "ui-test")
+//    }
+//}
+
+//kotlin {
+//    jvm()
+//
+//    jvmToolchain(17)
+//
+//    sourceSets {
+//        commonTest.dependencies {
+//            @OptIn(ExperimentalComposeLibrary::class)
+//            implementation(compose.uiTest)
+//        }
+//
+//        jvmTest.dependencies {
+//            implementation(compose.desktop.currentOs)
+//        }
+//    }
+//}
+//compose {
+//    desktop {
+//        application {
+//            // not packaging an app, but this enables desktop artifacts resolution
+//        }
+//    }
+//}

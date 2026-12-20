@@ -26,29 +26,22 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import net.opatry.h2go.onboarding.domain.CheckUserPreferencesExistUseCase
+import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
+import net.opatry.h2go.onboarding.fake.aUserPreferences
 import net.opatry.test.util.MainDispatcherExtension
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.InjectMocks
-import org.mockito.Mock
-import org.mockito.junit.jupiter.MockitoExtension
-import org.mockito.kotlin.given
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@ExtendWith(MockitoExtension::class, MainDispatcherExtension::class)
+@ExtendWith(MainDispatcherExtension::class)
 class WelcomeViewModelTest {
-
-    @Mock
-    private lateinit var useCase: CheckUserPreferencesExistUseCase
-
-    @InjectMocks
-    private lateinit var viewModel: WelcomeViewModel
 
     @Test
     fun `given already defined preferences, when checking user preferences, then should navigate to main`() = runTest {
         // Given
-        given(useCase.invoke()).willReturn(true)
+        val repository = FakeUserPreferencesRepository(initialPreferences = aUserPreferences())
+        val viewModel = WelcomeViewModel(CheckUserPreferencesExistUseCase(repository))
 
         // When
         viewModel.checkUserPreferences()
@@ -62,7 +55,8 @@ class WelcomeViewModelTest {
     @Test
     fun `given no defined preferences, when checking user preferences, then should show welcome`() = runTest {
         // Given
-        given(useCase.invoke()).willReturn(false)
+        val repository = FakeUserPreferencesRepository(initialPreferences = null)
+        val viewModel = WelcomeViewModel(CheckUserPreferencesExistUseCase(repository))
 
         // When
         viewModel.checkUserPreferences()

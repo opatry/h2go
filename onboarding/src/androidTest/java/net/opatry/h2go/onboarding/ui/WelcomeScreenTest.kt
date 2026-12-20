@@ -20,14 +20,36 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.test.util.android.navigation
+package net.opatry.h2go.onboarding.ui
 
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavHostController
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.runComposeUiTest
+import net.opatry.h2go.onboarding.R
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.Test
 
-inline fun <reified T : Any> NavHostController.assertRoute() {
-    assertThat(currentDestination?.hasRoute<T>())
-        .withFailMessage("Expected %s route but current route is %s", T::class.java.name, currentDestination?.route)
-        .isTrue()
+@OptIn(ExperimentalTestApi::class)
+class WelcomeScreenTest {
+    @Test
+    fun testFooBarZorg() = runComposeUiTest {
+        var continueClicked = false
+        var continueButtonLabel = ""
+        setContent {
+                continueButtonLabel = stringResource(R.string.onboarding_welcome_continue_button)
+            WelcomeScreen {
+                continueClicked = true
+            }
+        }
+        onNodeWithText(continueButtonLabel)
+            .assertIsDisplayed()
+            .assertIsEnabled()
+            .performClick()
+
+        assertThat(continueClicked).isTrue
+    }
 }

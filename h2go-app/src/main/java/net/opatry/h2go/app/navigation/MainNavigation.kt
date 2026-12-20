@@ -28,25 +28,45 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
-import net.opatry.h2go.onboarding.navigation.onboardingNavigation
+import net.opatry.h2go.onboarding.navigation.onboardingEntries
 
 @Composable
-fun MainNavigation(navController: NavHostController = rememberNavController()) {
-    NavHost(navController, startDestination = OnboardingRoutes) {
-        onboardingNavigation(navController) {
-            navController.navigate(MainRoutes.Main) {
-                popUpTo<OnboardingRoutes>()
+fun MainNavigation(
+    backStack: NavBackStack<NavKey> = rememberNavBackStack(OnboardingRoutes.Welcome),
+) {
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            onboardingEntries(
+                onContinueClicked = {
+                    // Welcome is replaced by Preferences, so back from Preferences leaves onboarding
+                    backStack.removeLastOrNull()
+                    backStack.add(OnboardingRoutes.Preferences)
+                },
+                onNavigateToMain = {
+                    backStack.clear()
+                    backStack.add(MainRoutes.Main)
+                },
+            )
+
+            entry<MainRoutes.Main> {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("MAIN SCREEN")
+                }
             }
-        }
-        composable<MainRoutes.Main> {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("MAIN SCREEN")
-            }
-        }
-    }
+        },
+    )
 }

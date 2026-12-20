@@ -22,11 +22,11 @@
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.jetbrains.kotlin.compose.compiler)
     alias(libs.plugins.jetbrains.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
+
 }
 
 val versionCodeValue = System.getenv("CI_BUILD_NUMBER")?.toIntOrNull() ?: 1
@@ -34,6 +34,7 @@ val versionCodeValue = System.getenv("CI_BUILD_NUMBER")?.toIntOrNull() ?: 1
 android {
     namespace = "net.opatry.h2go"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         applicationId = "net.opatry.h2go"
@@ -104,6 +105,13 @@ android {
 }
 
 dependencies {
+    constraints {
+        implementation("androidx.concurrent:concurrent-futures:1.2.0") {
+            because("androidx.compose.ui:ui-test-junit4 needs 1.2.0; the androidTest classpath must match the runtime one")
+        }
+    }
+
+    testRuntimeOnly(libs.junit.platform.launcher)
     implementation(projects.designSystem)
     implementation(projects.lucideIcons)
     implementation(projects.preferences)
@@ -123,7 +131,9 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
 
-    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.appcompat)
@@ -131,6 +141,7 @@ dependencies {
     implementation(libs.kotlinx.serialization)
 
     implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.exifinterface)
 
     ksp(libs.androidx.room.compiler)
 
@@ -142,10 +153,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
 
-    androidTestImplementation(libs.androidx.navigation.testing)
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.assertj.core)
 
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)
     testImplementation(libs.assertj.core)
     testImplementation(libs.koin.test)

@@ -22,9 +22,10 @@
 
 package net.opatry.h2go.app.navigation
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 object MainRoutes {
     @Serializable
-    data object Main
+    data object Main : NavKey
 }

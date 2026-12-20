@@ -39,9 +39,10 @@ class WelcomeViewModel(
 
     fun checkUserPreferences() {
         viewModelScope.launch {
-            _uiState.value = when (val hasPreferences = checkUserPreferencesExistUseCase()) {
-                hasPreferences -> WelcomeUiState.NavigateToMain
-                else -> WelcomeUiState.ShowWelcome
+            _uiState.value = if (checkUserPreferencesExistUseCase()) {
+                WelcomeUiState.NavigateToMain
+            } else {
+                WelcomeUiState.ShowWelcome
             }
         }
     }

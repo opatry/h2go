@@ -22,40 +22,19 @@
 
 package net.opatry.h2go.onboarding.domain
 
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import net.opatry.h2go.preference.domain.UserPreferences
-import net.opatry.h2go.preference.domain.UserPreferencesRepository
-import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
+import net.opatry.h2go.onboarding.fake.aUserPreferences
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.InjectMocks
-import org.mockito.Mock
-import org.mockito.junit.jupiter.MockitoExtension
-import org.mockito.kotlin.given
-import kotlin.time.Duration.Companion.hours
 
-@ExtendWith(MockitoExtension::class)
 class CheckUserPreferencesExistUseCaseTest {
-
-    @Mock
-    private lateinit var repository: UserPreferencesRepository
-
-    @InjectMocks
-    private lateinit var useCase: CheckUserPreferencesExistUseCase
 
     @Test
     fun `given existing preferences, when checking preferences existence, then should return true`() = runTest {
         // Given
-        val preferences = UserPreferences(
-            dailyTarget = 2000,
-            glassVolume = 250,
-            volumeUnit = VolumeUnit.Milliliter,
-            areNotificationsEnabled = true,
-            notificationsFrequency = 2.hours,
-        )
-        given(repository.getUserPreferences()).willReturn(flowOf(preferences))
+        val repository = FakeUserPreferencesRepository(initialPreferences = aUserPreferences())
+        val useCase = CheckUserPreferencesExistUseCase(repository)
 
         // When
         val hasPreferences = useCase()
@@ -67,7 +46,8 @@ class CheckUserPreferencesExistUseCaseTest {
     @Test
     fun `given no existing preferences, when checking preferences existence, then should return false`() = runTest {
         // Given
-        given(repository.getUserPreferences()).willReturn(flowOf(null))
+        val repository = FakeUserPreferencesRepository(initialPreferences = null)
+        val useCase = CheckUserPreferencesExistUseCase(repository)
 
         // When
         val hasPreferences = useCase()

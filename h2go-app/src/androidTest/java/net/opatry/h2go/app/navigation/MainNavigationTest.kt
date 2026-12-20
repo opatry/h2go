@@ -23,15 +23,15 @@
 package net.opatry.h2go.app.navigation
 
 import androidx.activity.ComponentActivity
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.core.app.ActivityCompat.recreate
-import androidx.navigation.compose.ComposeNavigator
-import androidx.navigation.testing.TestNavHostController
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
 import net.opatry.h2go.di.databaseTestModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
@@ -39,8 +39,7 @@ import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
 import net.opatry.h2go.onboarding.ui.WelcomeScreenTestTag.CONTINUE_BUTTON
 import net.opatry.h2go.preference.di.preferencesModule
 import net.opatry.test.util.android.KoinTestRule
-import net.opatry.test.util.android.navigation.assertRoute
-import org.junit.Before
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
 import org.junit.Test
 
@@ -58,37 +57,42 @@ class MainNavigationTest {
         )
     )
 
-    private lateinit var navController: TestNavHostController
+    private lateinit var backStack: NavBackStack<NavKey>
 
-    @Before
-    fun setupNavHost() {
+    private fun setMainNavigation() {
         composeTestRule.setContent {
-            navController = TestNavHostController(LocalContext.current)
-            navController.navigatorProvider.addNavigator(ComposeNavigator())
-            MainNavigation(navController)
+            backStack = rememberNavBackStack(OnboardingRoutes.Welcome)
+            MainNavigation(backStack)
         }
     }
 
     @Test
     fun givenMainNavigation_shouldLandToWelcomeRoute() {
+        // Given
+        setMainNavigation()
+
         // Then
-        navController.assertRoute<OnboardingRoutes.Welcome>()
+        assertThat(backStack.last()).isEqualTo(OnboardingRoutes.Welcome)
     }
 
     @Test
     fun givenMainNavigation_whenClickingWelcomeButton_shouldNavigateToPreferencesRoute() {
+        // Given
+        setMainNavigation()
+
         // When
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitForIdle()
 
         // Then
-        navController.assertRoute<OnboardingRoutes.Preferences>()
+        assertThat(backStack.last()).isEqualTo(OnboardingRoutes.Preferences)
     }
 
     @Test
     fun givenPreferencesScreen_whenClickingSaveButton_shouldNavigateToMainRoute() {
         // Given
+        setMainNavigation()
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(SAVE_BUTTON))
@@ -99,16 +103,16 @@ class MainNavigationTest {
         composeTestRule.waitForIdle()
 
         // Then
-        navController.assertRoute<MainRoutes.Main>()
+        assertThat(backStack.last()).isEqualTo(MainRoutes.Main)
     }
 
     @Test
     fun givenAchievedOnboarding_shouldLandToMainRoute() {
         // Given
+        setMainNavigation()
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(SAVE_BUTTON))
-
         composeTestRule.onNodeWithTag(SAVE_BUTTON)
             .performClick()
         composeTestRule.waitForIdle()
@@ -120,6 +124,6 @@ class MainNavigationTest {
         }
 
         // Then
-        navController.assertRoute<MainRoutes.Main>()
+        assertThat(backStack.last()).isEqualTo(MainRoutes.Main)
     }
 }

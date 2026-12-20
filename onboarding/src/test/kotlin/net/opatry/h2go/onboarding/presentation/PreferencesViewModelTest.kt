@@ -23,31 +23,27 @@
 package net.opatry.h2go.onboarding.presentation
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
+import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
+import net.opatry.h2go.onboarding.fake.aUserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.test.util.MainDispatcherExtension
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
-import org.mockito.InjectMocks
-import org.mockito.Mock
-import org.mockito.Mockito.lenient
-import org.mockito.junit.jupiter.MockitoExtension
-import org.mockito.kotlin.given
-import org.mockito.kotlin.verify
 import kotlin.time.Duration.Companion.hours
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@ExtendWith(MockitoExtension::class, MainDispatcherExtension::class)
+@ExtendWith(MainDispatcherExtension::class)
 class PreferencesViewModelTest {
 
     companion object {
@@ -60,27 +56,17 @@ class PreferencesViewModelTest {
         }
     }
 
-    @Mock
-    private lateinit var useCase: SaveInitialUserPreferencesUseCase
-
-    @Mock
-    private lateinit var mapper: UserVolumeUnitMapper
-
-    @InjectMocks
-    private lateinit var viewModel: PreferencesViewModel
-
-    @BeforeEach
-    fun stubVolumeUnitMapper() {
-        lenient().`when`(mapper.toDomain(UserVolumeUnit.Milliliter)).thenReturn(VolumeUnit.Milliliter)
-        lenient().`when`(mapper.toDomain(UserVolumeUnit.Oz)).thenReturn(VolumeUnit.Oz)
-    }
+    private fun createViewModel(repository: FakeUserPreferencesRepository) = PreferencesViewModel(
+        saveInitialUserPreferencesUseCase = SaveInitialUserPreferencesUseCase(repository),
+        volumeMapper = UserVolumeUnitMapper(),
+    )
 
     @Test
     fun `given default state, when updating volume unit, then should update state accordingly`() = runTest {
         // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
 
         // When
-        assertThat(viewModel.uiState.value.selectedVolumeUnit).isEqualTo(UserVolumeUnit.Milliliter)
         viewModel.updateVolumeUnit(UserVolumeUnit.Oz)
 
         // Then
@@ -90,9 +76,10 @@ class PreferencesViewModelTest {
     @Test
     fun `given default state, when enabling notifications, then should update state accordingly`() = runTest {
         // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        assertThat(viewModel.uiState.value.areNotificationsEnabled).isTrue()
 
         // When
-        assertThat(viewModel.uiState.value.areNotificationsEnabled).isTrue()
         viewModel.enableNotifications(false)
 
         // Then
@@ -102,9 +89,10 @@ class PreferencesViewModelTest {
     @Test
     fun `given default state, when updating notification frequency, then should update state accordingly`() = runTest {
         // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        assertThat(viewModel.uiState.value.notificationsFrequency).isEqualTo(2.hours)
 
         // When
-        assertThat(viewModel.uiState.value.notificationsFrequency).isEqualTo(2.hours)
         viewModel.updateNotificationsFrequency(4.hours)
 
         // Then
@@ -112,8 +100,10 @@ class PreferencesViewModelTest {
     }
 
     @Test
-    fun `given default state, when saving preferences, then should trigger use case and navigates to main`() = runTest {
+    fun `given default state, when saving preferences, then should persist them and navigate to main`() = runTest {
         // Given
+        val repository = FakeUserPreferencesRepository()
+        val viewModel = createViewModel(repository)
         val collectedStates = mutableListOf<PreferencesUiState>()
         val stateCollectorJob = launch(UnconfinedTestDispatcher()) {
             viewModel.uiState.toList(collectedStates)
@@ -132,35 +122,32 @@ class PreferencesViewModelTest {
         stateCollectorJob.cancel()
         eventCollectorJob.cancel()
 
+        assertThat(repository.getUserPreferences().first()).isEqualTo(
+            aUserPreferences(
+                dailyTarget = 2000,
+                glassVolume = 250,
+                volumeUnit = VolumeUnit.Milliliter,
+                areNotificationsEnabled = true,
+                notificationsFrequency = 2.hours,
+            )
+        )
         assertThat(collectedStates).containsExactly(
             defaultState,
             defaultState.copy(isSaving = true),
             defaultState.copy(isSaving = false),
         )
         assertThat(collectedEvents).containsExactly(PreferencesEvent.NavigateToMain)
-
-        verify(useCase).invoke(
-            volumeUnit = VolumeUnit.Milliliter,
-            areNotificationsEnabled = true,
-            notificationsFrequency = 2.hours,
-        )
     }
 
     @ParameterizedTest(name = "with {0} message, then should show {1}")
     @MethodSource("saveErrorTestCases")
-    fun `given default state, when save preferences fails, then should notify error`(
+    fun `given default state, when save preferences fails, then should notify error and keep nothing stored`(
         givenException: Exception,
         expectedErrorMessage: String,
     ) = runTest {
         // Given
-        given(
-            useCase.invoke(
-                volumeUnit = VolumeUnit.Milliliter,
-                areNotificationsEnabled = true,
-                notificationsFrequency = 2.hours,
-            )
-        ).willThrow(givenException)
-
+        val repository = FakeUserPreferencesRepository(updateFailure = givenException)
+        val viewModel = createViewModel(repository)
         val collectedStates = mutableListOf<PreferencesUiState>()
         val stateCollectorJob = launch(UnconfinedTestDispatcher()) {
             viewModel.uiState.toList(collectedStates)
@@ -179,6 +166,7 @@ class PreferencesViewModelTest {
         stateCollectorJob.cancel()
         eventCollectorJob.cancel()
 
+        assertThat(repository.getUserPreferences().first()).isNull()
         assertThat(collectedStates).containsExactly(
             defaultState,
             defaultState.copy(isSaving = true),

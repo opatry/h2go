@@ -21,7 +21,7 @@
  */
 
 plugins {
-    kotlin("jvm")
+    alias(libs.plugins.jetbrains.kotlin.jvm)
 }
 
 kotlin {
@@ -29,6 +29,7 @@ kotlin {
 }
 
 dependencies {
+    testRuntimeOnly(libs.junit.platform.launcher)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.test)
     implementation(libs.junit)

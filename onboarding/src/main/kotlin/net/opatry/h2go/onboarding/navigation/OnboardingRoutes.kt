@@ -22,14 +22,15 @@
 
 package net.opatry.h2go.onboarding.navigation
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
 object OnboardingRoutes {
 
     @Serializable
-    data object Welcome
+    data object Welcome : NavKey
 
     @Serializable
-    data object Preferences
+    data object Preferences : NavKey
 }

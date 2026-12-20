@@ -22,13 +22,13 @@
 
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.jetbrains.kotlin.android)
     alias(libs.plugins.jetbrains.kotlin.compose.compiler)
 }
 
 android {
     namespace = "net.opatry.h2go.designsystem"
     compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
 
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
@@ -44,6 +44,7 @@ android {
 }
 
 dependencies {
+    testRuntimeOnly(libs.junit.platform.launcher)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.androidx.ui.tooling.preview.android)
