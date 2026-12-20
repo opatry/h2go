@@ -1,0 +1,24 @@
+H₂Go! vous aide à boire assez d’eau sans y penser. Un verre bu ? Un appui, et c’est noté.
+
+Un appui, un verre
+Chaque verre bu se remplit à l’écran : vous voyez d’un coup d’œil combien il en reste pour atteindre votre objectif. Un appui de trop ? Retirez un verre tout aussi facilement.
+
+Directement sur l’écran d’accueil
+Ajoutez le widget pour voir votre progression et ajouter un verre sans ouvrir l’application.
+
+Adapté à vos habitudes
+• Fixez votre objectif quotidien
+• Choisissez la taille de votre verre
+• Comptez en millilitres ou en onces
+
+Des rappels en douceur
+Si vous n’avez pas ajouté de verre depuis un moment, H₂Go! vous fait signe. Vous choisissez la fréquence, ou désactivez les rappels.
+
+Suivez vos progrès
+Des graphiques simples montrent votre consommation au fil des semaines et des mois, à côté de votre objectif. Un verre oublié hier ? Vous pouvez encore l’ajouter.
+
+Simple, tout simplement
+Aucun compte à créer. Thèmes clair et sombre.
+
+H₂Go! est open source. Consultez le code ou partagez vos idées sur GitHub :
+https://github.com/opatry/h2go

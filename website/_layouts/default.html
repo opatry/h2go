@@ -5,20 +5,31 @@
   <title>{{ page.title | default: site.title | escape }}</title>
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4FC3F7">
+  <meta name="theme-color" content="#0D47A1">
   <link rel="manifest" href="{{ "/manifest.json" | relative_url }}">
   <meta name="description" content="{{ site.description | escape }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
   <link rel="stylesheet" href="{{ "/styles.css" | relative_url }}">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Sans:400,400i,600,600i">
-  <link rel="shortcut icon" href="{{ "/favicon.ico" | prepend: site.baseurl | prepend: site.url }}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+  <link rel="icon" href="{{ "/icon.png" | relative_url }}" type="image/png" sizes="512x512">
+  <link rel="icon" href="{{ "/favicon.svg" | relative_url }}" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="{{ "/apple-touch-icon.png" | relative_url }}">
 </head>
 
 <body>
+  {%- if page.layout == "home" %}
+  <header class="hero">
+    {% include hero.svg %}
+    <div class="hero-text">
+      <h1 class="wordmark" aria-label="{{ site.title | escape }}">H<sub>2</sub>Go!</h1>
+      <p>Your minimalist companion for daily water tracking.</p>
+    </div>
+  </header>
+  {%- endif %}
   <div class="container">
-    {%- unless page.url == "/" -%}
+    {%- unless page.layout == "home" -%}
     <header class="site-header">
-      <a class="site-title" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>
+      <a class="site-title" href="{{ "/" | relative_url }}"><img src="{{ "/favicon.svg" | relative_url }}" alt="" width="40" height="40"> {{ site.title | escape }}</a>
     </header>
     {%- endunless -%}
 

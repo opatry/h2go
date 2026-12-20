@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.onboarding.R
 import net.opatry.h2go.onboarding.presentation.WelcomeUiState
 import net.opatry.h2go.onboarding.presentation.WelcomeViewModel
@@ -107,7 +108,7 @@ internal fun WelcomeScreen(
 @PreviewLightDark
 @Composable
 private fun WelcomeScreenContentPreview() {
-    MaterialTheme {
+    H2GoTheme {
         Surface {
             WelcomeScreen(
                 onContinueClicked = {},

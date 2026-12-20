@@ -1,1 +1,1 @@
-• General performance improvements and under-the-hood optimizations
+• Fixes and small improvements to keep logging your water quick and easy

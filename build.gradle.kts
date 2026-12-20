@@ -42,6 +42,7 @@ val koverProjects = listOf(
     projects.h2goApp,
     projects.preferences,
     projects.onboarding,
+    projects.designSystem,
 )
 
 dependencies {
@@ -62,6 +63,8 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.onboarding.di.*",
     "net.opatry.h2go.onboarding.navigation.*",
     "net.opatry.h2go.onboarding.ui.*",
+    // composable applying the theme, needs an Android runtime; colors and typography are tested on their own
+    "net.opatry.h2go.designsystem.ThemeKt",
 )
 
 kover {

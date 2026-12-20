@@ -45,6 +45,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.designSystem)
     implementation(projects.preferences)
 
     implementation(platform(libs.koin.bom))

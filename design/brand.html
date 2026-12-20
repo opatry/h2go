@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>H2Go brand reference</title>
+<meta name="claude:search" content="Brand reference for H2Go, an Android water tracking app. Shows the tilted glass icon and its layers, launcher masks and themed versions, brand colours and light and dark colour roles, title and content fonts with the type scale, store graphics, IDE icons, usage rules and where each file lives. Click a colour to copy it. Also: style guide, brand book, design tokens.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"M PLUS Rounded 1c";font-weight:700;src:url(../design-system/src/main/res/font/m_plus_rounded_1c_bold.ttf)}
+@font-face{font-family:"M PLUS Rounded 1c";font-weight:800;src:url(../design-system/src/main/res/font/m_plus_rounded_1c_extra_bold.ttf)}
+@font-face{font-family:"Nunito Sans";font-weight:400;src:url(../design-system/src/main/res/font/nunito_sans_regular.ttf)}
+@font-face{font-family:"Nunito Sans";font-weight:600;src:url(../design-system/src/main/res/font/nunito_sans_semi_bold.ttf)}
+@font-face{font-family:"Nunito Sans";font-weight:700;src:url(../design-system/src/main/res/font/nunito_sans_bold.ttf)}
+:root{color-scheme:light dark;--bg:light-dark(#f8fcff,#071a2b);--ink:light-dark(#0a2a4f,#e1f6ff);--soft:light-dark(#40525f,#b7c9d6);--line:light-dark(#bfcdd7,#3a5062);--tint:light-dark(#e1f6ff,#0f273d);--link:light-dark(#0d47a1,#40c4ff);--title:"M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--title);margin:0;line-height:1.12}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:800;margin-bottom:10px}
+h3{font-size:20px;font-weight:700;margin:40px 0 14px}
+p{margin:0;max-width:66ch}
+img,svg{display:block;max-width:100%}
+p,button.sw b{overflow-wrap:anywhere}
+code{font:inherit;font-weight:600;overflow-wrap:anywhere}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.in{max-width:1200px;margin:auto}
+.tint{background:var(--tint)}
+.soft{color:var(--soft)}
+#hero{position:relative;background:linear-gradient(135deg,#0d47a1,#0a2a4f);color:#e1f6ff;overflow:hidden}
+#hero>svg{display:block;width:100%;height:clamp(380px,44vw,560px);max-width:none}
+#hero .txt{position:absolute;inset:0;padding:clamp(28px,4vw,56px) max(5vw,16px);display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#hero .txt>*{pointer-events:auto}
+h1{font-weight:800;font-size:clamp(56px,11vw,148px);letter-spacing:-.025em;line-height:1}
+h1 sub{font-size:.55em;vertical-align:baseline;position:relative;top:.33em}
+#hero p{font-size:18px;max-width:24ch;margin-top:20px}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px}
+@media(max-width:760px){#hero{display:flex;flex-direction:column-reverse}#hero .txt{position:static;gap:20px;padding-bottom:0}#hero>svg{height:300px}}
+nav a{color:#e1f6ff;font-weight:700;line-height:44px}
+.grid{display:grid;gap:clamp(16px,2.4vw,28px);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:24px}
+figure{margin:0}figcaption{font-size:14px;line-height:1.4;margin-top:10px;color:var(--soft)}figcaption b{display:block;color:var(--ink);font-size:15px}
+.grid img{width:100%}
+.chk{background:repeating-conic-gradient(light-dark(#dfe9f0,#1b3349) 0 25%,transparent 0 50%) 0 0/20px 20px}
+.mask{overflow:hidden;aspect-ratio:1}.mask svg{width:100%;height:100%}
+.ide{display:grid;place-items:center;aspect-ratio:1}.ide img{width:50%}
+#brandc{display:grid;grid-template-columns:2fr 1.5fr 1.2fr 1.2fr 1.2fr;margin-top:24px}
+#brandc button{height:clamp(170px,20vw,230px);padding:18px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left}
+button.sw{border:0;font:400 14px/1.35 "Nunito Sans",system-ui,sans-serif;cursor:pointer;border-radius:0}
+button.sw b{font-size:17px;font-weight:700;display:block}
+@media(max-width:720px){#brandc{grid-template-columns:1fr}#brandc button{height:92px}}
+#roles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,40px)}
+@media(max-width:760px){#roles{grid-template-columns:1fr}}
+.scheme{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.scheme button{padding:10px 14px;min-height:64px;text-align:left}
+.scheme button b{font-size:14px}
+.spec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);margin-top:24px}
+@media(max-width:760px){.spec{grid-template-columns:1fr}}
+.spec .big{font-size:clamp(44px,6vw,76px);line-height:1.05;margin:0 0 10px;overflow-wrap:anywhere}
+.scale{display:grid;grid-template-columns:11em 6.5em minmax(0,1fr);gap:0 20px;align-items:baseline}
+.scale>*{padding:10px 0}.scale .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:620px){.scale{grid-template-columns:1fr auto;gap:0 12px}.scale>*{padding:8px 0 0}.scale .s{grid-column:1/-1;padding:0 0 10px;white-space:normal;line-height:1.2}}
+#apps{display:flex;flex-wrap:wrap;gap:clamp(20px,3vw,40px);margin-top:24px}
+#weights{display:flex;flex-wrap:wrap;gap:24px clamp(28px,5vw,72px);margin-top:28px}#weights figure{display:flex;gap:16px;align-items:center}#weights figcaption{margin:0}#weights svg{width:var(--s);height:var(--s);flex:none}
+#glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:24px 12px}#glyphs figure{display:grid;justify-items:start}#glyphs svg{width:32px;height:32px}
+#apps figure{flex:1 1 200px;max-width:270px}#apps img{border-radius:18px;border:1px solid var(--line)}
+@media(max-width:620px){#apps{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+ul{margin:0;padding-left:1.2em;max-width:66ch}li{margin:6px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px)}@media(max-width:720px){.two{grid-template-columns:1fr}}
+#store{display:grid;grid-template-columns:minmax(0,2.05fr) minmax(0,1fr);gap:clamp(16px,2.4vw,28px);margin-top:24px}@media(max-width:620px){#store{grid-template-columns:1fr}#store figure:last-child{max-width:240px}}
+table{border-collapse:collapse;width:100%;margin-top:20px}td,th{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700}
+@media(max-width:600px){thead{display:none}tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}td{border:0;padding:1px 0}td:first-child{font-weight:700}}
+#said{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0a2a4f;color:#e1f6ff;padding:10px 20px;border-radius:22px;font-weight:700;border:1px solid #40c4ff}#said:empty{display:none}
+</style>
+</head>
+<body>
+<section id="hero">
+<svg viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path id="w1" fill="#0277bd" fill-opacity=".45"/><path id="w2" fill="#0288d1" fill-opacity=".5"/><g transform="translate(590 -110) scale(6.4)"><path fill="#E1F6FF" d="M19.79,66.84L28.25,33A4.1,4.1 0 0 1 33.63,30.14L79.01,46.66A4.1,4.1 0 0 1 81.29,52.31L75.24,64.72Q74.62,64.3 74,63.8Q66,57.4 58,63.8Q50,70.2 42,63.8Q34,57.4 26,63.8Q22.9,66.28 19.79,66.84Z"/><path fill="#40C4FF" d="M20,66Q23,65.4 26,63Q34,56.6 42,63Q50,69.4 58,63Q66,56.6 74,63Q74.77,63.61 75.54,64.11L67.87,79.82Q62.94,80.75 58,76.8Q50,70.4 42,76.8Q34,83.2 26,76.8Q22.05,73.64 18.1,73.6Z"/><path fill="#0288D1" d="M18.3,72.8Q22.15,72.92 26,76Q34,82.4 42,76Q50,69.6 58,76Q63.15,80.12 68.31,78.93L52.18,111.98A8.2,8.2 0 0 1 42.01,116.09L17.35,107.11A8.2,8.2 0 0 1 12.15,97.41Z"/><path fill="#40C4FF" d="M70.54,39.14A6.16,6.16 0 0 0 76.14,32.46C75.98,30.71 74.96,29.12 73.08,27.87C71.21,26.62 69.71,24.63 69.08,22.48C68.83,24.71 67.7,26.93 66.07,28.49C64.44,30.04 63.71,31.78 63.86,33.54A6.16,6.16 0 0 0 70.54,39.14Z"/></g></svg>
+<div class="txt"><div><h1>H<sub>2</sub>Go!</h1><p>Brand reference: icon, colours, type and store assets.</p></div>
+<nav aria-label="Sections"><a href="#icon">App icon</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#icons">Icons</a><a href="#app">In the app</a><a href="#storeassets">Store</a><a href="#files">Files</a></nav></div>
+</section>
+
+<section class="band" id="icon"><div class="in">
+<h2>A glass that tilts, water that stays level</h2>
+<p>The icon is built from Lucide’s glass-water and droplet glyphs, filled instead of outlined. The glass leans 20° and runs off the bottom edge.</p>
+<h3>Launcher masks</h3><div class="grid" id="masks"></div>
+<h3>Adaptive icon layers, 108 dp</h3><div class="grid">
+<figure><img src="icon/icon-background.svg" alt="Blue gradient background layer"><figcaption><b>Background</b>Deep blue to navy, diagonal</figcaption></figure>
+<figure><img class="chk" src="icon/icon-foreground.svg" alt="Glass, water and drop on a transparent layer"><figcaption><b>Foreground</b>Glass, two water tones, drop</figcaption></figure>
+<figure><img src="icon/icon-monochrome-light.svg" alt="Themed icon in light colours"><figcaption><b>Monochrome, light</b>Android picks the tint from the wallpaper</figcaption></figure>
+<figure><img src="icon/icon-monochrome-dark.svg" alt="Themed icon in dark colours"><figcaption><b>Monochrome, dark</b>Same layer, dark tint</figcaption></figure>
+</div>
+<h3>Project icon in JetBrains IDEs</h3><div class="grid" style="max-width:420px">
+<figure><div class="ide" style="background:#f7f8fa"><img src="../.idea/icon.svg" alt="IDE icon for light themes"></div><figcaption><b>Light theme</b></figcaption></figure>
+<figure><div class="ide" style="background:#2b2d30"><img src="../.idea/icon_dark.svg" alt="IDE icon for dark themes"></div><figcaption><b>Dark theme</b>Brighter ground, pale drop</figcaption></figure></div>
+<div class="two"><div><h3>Do</h3><ul><li>Keep the waterline horizontal, whatever the glass does.</li><li>Let the glass run off an edge.</li><li>Leave clear space between the drop and the rim.</li><li>Use the flat fills shown here.</li></ul></div>
+<div><h3>Don’t</h3><ul><li>Centre the whole glass inside the tile.</li><li>Add an outline, a shadow or a gloss.</li><li>Place the foreground on Ice or white, where the glass disappears.</li><li>Recolour the water outside the brand blues.</li></ul></div></div>
+</div></section>
+
+<section class="band tint" id="colour"><div class="in">
+<h2>Five blues, from navy to ice</h2>
+<p>These come straight from the icon. Click any colour on this page to copy its hex value.</p>
+<div id="brandc"></div>
+<h3>App colour roles</h3>
+<p class="soft">Material 3 roles as set in <code>Color.kt</code>. Each text role keeps a contrast of at least 4.5 to 1 on its background, checked by a unit test. Dynamic colour is off, so the brand shows on every device.</p>
+<div id="roles"><div><h3>Light</h3><div class="scheme" id="light"></div></div><div><h3>Dark</h3><div class="scheme" id="dark"></div></div></div>
+</div></section>
+
+<section class="band" id="type"><div class="in">
+<h2>Round for titles, calm for content</h2>
+<div class="spec">
+<div><p class="big" style="font-family:var(--title);font-weight:800">M PLUS Rounded 1c</p><p style="font:700 22px/1.4 var(--title)">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 éèêàçœ H₂O</p><p class="soft" style="margin-top:14px">Wordmark, large numbers, screen titles. ExtraBold 800, Bold 700 for the smaller ones. Never for paragraphs.</p></div>
+<div><p class="big" style="font-weight:700">Nunito Sans</p><p style="font-size:22px;line-height:1.4">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 éèêàçœ H₂O</p><p class="soft" style="margin-top:14px">Section titles, body text, buttons and labels. Regular 400, SemiBold 600, Bold 700.</p></div>
+</div>
+<h3>Type scale</h3><div class="scale" id="scale"></div>
+<p class="soft" style="margin-top:18px">Both fonts use the SIL Open Font License. The bundled files are cut down to Latin characters, which covers English and French.</p>
+</div></section>
+
+<section class="band tint" id="icons"><div class="in">
+<h2>Lucide icons, stroke 2</h2>
+<p>Every icon in the app comes from Lucide. Its round line ends echo the title font, and a stroke of 2 at 24 dp sits well beside SemiBold labels.</p>
+<div id="weights"></div>
+<h3>First set</h3><div id="glyphs"></div>
+<p class="soft" style="margin-top:24px">To add one, list it in <code>tools/lucide/generate-lucide-icons.mjs</code> and run the script. It creates <code>LucideIcons.GlassWater</code> and the like in the <code>:lucide-icons</code> module.</p>
+</div></section>
+
+<section class="band" id="app"><div class="in">
+<h2>In the app</h2>
+<p>Onboarding screens captured on an Android emulator with the brand theme applied.</p>
+<div id="apps"><figure><img src="screens/welcome-light.png" alt="Welcome screen, light theme"><figcaption><b>Welcome</b>Light theme</figcaption></figure><figure><img src="screens/preferences-light.png" alt="Preferences screen, light theme"><figcaption><b>Preferences</b>Light theme</figcaption></figure><figure><img src="screens/welcome-dark.png" alt="Welcome screen, dark theme"><figcaption><b>Welcome</b>Dark theme</figcaption></figure><figure><img src="screens/preferences-dark.png" alt="Preferences screen, dark theme"><figcaption><b>Preferences</b>Dark theme</figcaption></figure></div>
+</div></section>
+
+<section class="band tint" id="storeassets"><div class="in">
+<h2>Store assets</h2>
+<div id="store">
+<figure><img src="../fastlane/metadata/store/en-US/images/featureGraphic.png" alt="Feature graphic with the H2Go wordmark and the tilted glass"><figcaption><b>Feature graphic</b>1024 × 500 px, PNG without transparency</figcaption></figure>
+<figure><img src="../fastlane/metadata/store/en-US/images/icon.png" alt="Store icon, full square"><figcaption><b>Store icon</b>512 × 512 px, full square. Google Play rounds the corners.</figcaption></figure>
+</div>
+<h3>Screenshots</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><figure><img src="../fastlane/metadata/store/en-US/images/phoneScreenshots/1_welcome.png" alt="Store screenshot: Welcome"><figcaption><b>Welcome</b>English</figcaption></figure><figure><img src="../fastlane/metadata/store/en-US/images/phoneScreenshots/2_preferences.png" alt="Store screenshot: Preferences"><figcaption><b>Preferences</b>English</figcaption></figure><figure><img src="../fastlane/metadata/store/fr-FR/images/phoneScreenshots/1_welcome.png" alt="Store screenshot: Welcome"><figcaption><b>Welcome</b>French</figcaption></figure><figure><img src="../fastlane/metadata/store/fr-FR/images/phoneScreenshots/2_preferences.png" alt="Store screenshot: Preferences"><figcaption><b>Preferences</b>French</figcaption></figure></div>
+<h3>Website</h3><div class="grid" style="max-width:560px"><figure><img src="../website/icon.png" alt="Website icon with rounded corners"><figcaption><b>Icon</b>512 px, also the favicon shape</figcaption></figure><figure><img src="../website/icon-maskable.png" alt="Website icon with extra room around the glass"><figcaption><b>Maskable icon</b>Extra room, for launchers that crop</figcaption></figure></div>
+</div></section>
+
+<section class="band" id="files"><div class="in">
+<h2>Where the files live</h2>
+<table><thead><tr><th>Asset</th><th>Path in the repository</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table>
+</div></section>
+<div id="said" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const FG=`<path fill="#E1F6FF" d="M19.79,66.84L28.25,33A4.1,4.1 0 0 1 33.63,30.14L79.01,46.66A4.1,4.1 0 0 1 81.29,52.31L75.24,64.72Q74.62,64.3 74,63.8Q66,57.4 58,63.8Q50,70.2 42,63.8Q34,57.4 26,63.8Q22.9,66.28 19.79,66.84Z"/><path fill="#40C4FF" d="M20,66Q23,65.4 26,63Q34,56.6 42,63Q50,69.4 58,63Q66,56.6 74,63Q74.77,63.61 75.54,64.11L67.87,79.82Q62.94,80.75 58,76.8Q50,70.4 42,76.8Q34,83.2 26,76.8Q22.05,73.64 18.1,73.6Z"/><path fill="#0288D1" d="M18.3,72.8Q22.15,72.92 26,76Q34,82.4 42,76Q50,69.6 58,76Q63.15,80.12 68.31,78.93L52.18,111.98A8.2,8.2 0 0 1 42.01,116.09L17.35,107.11A8.2,8.2 0 0 1 12.15,97.41Z"/><path fill="#40C4FF" d="M70.54,39.14A6.16,6.16 0 0 0 76.14,32.46C75.98,30.71 74.96,29.12 73.08,27.87C71.21,26.62 69.71,24.63 69.08,22.48C68.83,24.71 67.7,26.93 66.07,28.49C64.44,30.04 63.71,31.78 63.86,33.54A6.16,6.16 0 0 0 70.54,39.14Z"/>`,LIGHT={"primary": "#0D47A1", "onPrimary": "#FFFFFF", "primaryContainer": "#BFE9FF", "onPrimaryContainer": "#0A2A4F", "inversePrimary": "#40C4FF", "secondary": "#0277BD", "onSecondary": "#FFFFFF", "secondaryContainer": "#D2EFFD", "onSecondaryContainer": "#0A2A4F", "tertiary": "#00696F", "onTertiary": "#FFFFFF", "tertiaryContainer": "#9CF0F7", "onTertiaryContainer": "#002022", "error": "#BA1A1A", "onError": "#FFFFFF", "errorContainer": "#FFDAD6", "onErrorContainer": "#410002", "background": "#F8FCFF", "onBackground": "#0A2A4F", "surface": "#F8FCFF", "onSurface": "#0A2A4F", "surfaceVariant": "#DCE8F0", "onSurfaceVariant": "#40525F", "surfaceTint": "#0D47A1", "inverseSurface": "#1B2D3D", "inverseOnSurface": "#ECF4FA", "outline": "#6F8290", "outlineVariant": "#BFCDD7", "scrim": "#000000", "surfaceBright": "#F8FCFF", "surfaceDim": "#D3E1EA", "surfaceContainerLowest": "#FFFFFF", "surfaceContainerLow": "#F0F8FD", "surfaceContainer": "#E9F4FB", "surfaceContainerHigh": "#E1EFF8", "surfaceContainerHighest": "#D9EAF4"},DARK={"primary": "#40C4FF", "onPrimary": "#00324A", "primaryContainer": "#0D47A1", "onPrimaryContainer": "#E1F6FF", "inversePrimary": "#0D47A1", "secondary": "#8CCBF0", "onSecondary": "#00344D", "secondaryContainer": "#14507A", "onSecondaryContainer": "#D2EFFD", "tertiary": "#7FD5DD", "onTertiary": "#00363A", "tertiaryContainer": "#004F54", "onTertiaryContainer": "#9CF0F7", "error": "#FFB4AB", "onError": "#690005", "errorContainer": "#93000A", "onErrorContainer": "#FFDAD6", "background": "#071A2B", "onBackground": "#E1F6FF", "surface": "#071A2B", "onSurface": "#E1F6FF", "surfaceVariant": "#2B4052", "onSurfaceVariant": "#B7C9D6", "surfaceTint": "#40C4FF", "inverseSurface": "#E1F6FF", "inverseOnSurface": "#1B2D3D", "outline": "#8296A4", "outlineVariant": "#3A5062", "scrim": "#000000", "surfaceBright": "#2B455E", "surfaceDim": "#071A2B", "surfaceContainerLowest": "#041320", "surfaceContainerLow": "#0B2135", "surfaceContainer": "#0F273D", "surfaceContainerHigh": "#173149", "surfaceContainerHighest": "#203B54"};
+const wave=(y,s,c)=>{let x=c-7.5*s;while(x>-5)x-=10*s;return `M${x} ${y}q${2.5*s} ${2*s} ${5*s} 0${`t${5*s} 0`.repeat(Math.ceil(1400/(5*s))+2)}V540H${x}z`};
+$('#w1').setAttribute('d',wave(372,20,300));$('#w2').setAttribute('d',wave(446,20,400));
+const onto=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.3?'#0a2a4f':'#ffffff'};
+let n=0;
+const icon=()=>{const i='b'+n++;return `<svg viewBox="18 18 72 72" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#0d47a1"/><stop offset="1" stop-color="#0a2a4f"/></linearGradient></defs><path fill="url(#${i})" d="M0 0h108v108H0z"/>${FG}</svg>`};
+$('#masks').innerHTML=[['Circle','50%'],['Squircle','32%'],['Rounded square','18%'],['Store, uncropped','0']].map(([l,r])=>`<figure><div class="mask" style="border-radius:${r}">${icon()}</div><figcaption><b>${l}</b></figcaption></figure>`).join('');
+const sw=(name,hex,text,note='')=>`<button type="button" class="sw" data-hex="${hex}" style="background:${hex};color:${text}"><b>${name}</b>${hex}${note?`<span>${note}</span>`:''}</button>`;
+$('#brandc').innerHTML=[['Deep blue','#0D47A1','Icon ground, primary in light theme'],['Navy','#0A2A4F','Gradient end, text'],['Ocean','#0288D1','Deep water. Not for small white text'],['Aqua','#40C4FF','Water, drop, primary in dark theme'],['Ice','#E1F6FF','Glass, wordmark']].map(([a,h,t])=>sw(a,h,onto(h),t)).join('');
+const PAIRS=[['primary','onPrimary'],['primaryContainer','onPrimaryContainer'],['secondary','onSecondary'],['secondaryContainer','onSecondaryContainer'],['tertiary','onTertiary'],['tertiaryContainer','onTertiaryContainer'],['error','onError'],['errorContainer','onErrorContainer'],['surface','onSurface'],['surfaceVariant','onSurfaceVariant'],['surfaceContainer','onSurface'],['surfaceContainerHighest','onSurfaceVariant'],['inverseSurface','inverseOnSurface'],['outline','surface']];
+const roles=(el,c)=>$(el).innerHTML=PAIRS.map(([b,f])=>sw(b,c[b],b==='outline'?onto(c[b]):c[f])).join('');
+roles('#light',LIGHT);roles('#dark',DARK);
+const T='var(--title)',C='"Nunito Sans"';
+$('#scale').innerHTML=[['Display large',57,64,T,800,'1.5 L'],['Display medium',45,52,T,800,'1.5 L today'],['Display small',36,44,T,800,'1.5 L today'],['Headline large',32,40,T,800,'Start your healthy journey'],['Headline medium',28,36,T,800,'Your preferences'],['Headline small',24,32,T,700,'Your preferences'],['Title large',22,28,T,700,'Today'],['Title medium',16,24,C,700,'Volume unit'],['Title small',14,20,C,700,'Notifications'],['Body large',16,24,C,400,'Just one tap to log your water.'],['Body medium',14,20,C,400,'Right from the app or your home screen.'],['Body small',12,16,C,400,'Every 2 hours'],['Label large',14,20,C,600,'Continue'],['Label medium',12,16,C,600,'Milliliters'],['Label small',11,16,C,600,'Oz']].map(([l,s,h,f,w,t])=>`<b>${l}</b><span class="soft">${s}/${h} sp</span><span class="s" style='font:${w} ${s}px/${h/s} ${f}'>${t}</span>`).join('');
+const ICONS={"GlassWater": "<path d=\"M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z\" /> <path d=\"M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0\" />", "Droplet": "<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />", "Plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "Minus": "<path d=\"M5 12h14\" />", "Settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "Bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />", "Target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />", "ChartColumn": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"M18 17V9\" /> <path d=\"M13 17V5\" /> <path d=\"M8 17v-3\" />", "CalendarDays": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "ArrowLeft": "<path d=\"m12 19-7-7 7-7\" /> <path d=\"M19 12H5\" />", "ChevronLeft": "<path d=\"m15 18-6-6 6-6\" />", "ChevronRight": "<path d=\"m9 18 6-6-6-6\" />", "Check": "<path d=\"M20 6 9 17l-5-5\" />", "X": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "Info": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />", "CircleAlert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />"};
+const lu=(k,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+$('#weights').innerHTML=[['GlassWater',2,24,'Regular, 2','Default, around 24 dp'],['GlassWater',1.5,64,'Light, 1.5','48 dp and more'],['GlassWater',2.5,24,'Bold, 2.5','Selected item only']].map(([k,w,z,a,b])=>`<figure style="--s:${z}px">${lu(k,w)}<figcaption><b>${a}</b>${b}</figcaption></figure>`).join('');
+$('#glyphs').innerHTML=Object.keys(ICONS).map(k=>`<figure>${lu(k,2)}<figcaption>${k}</figcaption></figure>`).join('');
+const RES='h2go-app/src/main/res/',IMG='fastlane/metadata/store/en-US/images/';
+$('#rows').innerHTML=[['Icon masters',['design/icon/'],'SVG: full, background, foreground, monochrome light and dark'],['Launcher icon',[RES+'mipmap-anydpi/ic_launcher.xml'],'Adaptive, no bitmaps. Needs Android 8 or later'],['Launcher layers',[RES+'drawable/ic_launcher_*.xml'],'Background, foreground, monochrome'],['Theme',['design-system/src/main/kotlin/net/opatry/h2go/designsystem/'],'Color.kt, Type.kt, Theme.kt. Source of truth for colours'],['System bar colours',[RES+'values/colors.xml',RES+'values-night/colors.xml'],'Keep in sync with Color.kt'],['Fonts',['design-system/src/main/res/font/'],'Licences in design-system/licenses/'],['Store icon',[IMG+'icon.png'],'512 × 512'],['Feature graphic',[IMG+'featureGraphic.png'],'Master: design/icon/feature-graphic.html'],['Store generator',['tools/store/'],'One command renders every graphic, see its README'],['App icons set',['lucide-icons/'],'Generated by tools/lucide/generate-lucide-icons.mjs'],['Website',['website/icon.png','website/icon-maskable.png','website/favicon.svg','website/styles.css'],'Colours in styles.css and manifest.json.html'],['IDE icons',['.idea/icon.svg','.idea/icon_dark.svg'],'Light and dark IDE themes']].map(([a,p,t])=>`<tr><td>${a}</td><td>${p.map(x=>`<code>${x}</code>`).join('<br>')}</td><td>${t}</td></tr>`).join('');
+let timer;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-hex]');if(!b)return;
+ let m=b.dataset.hex+' copied';try{await navigator.clipboard.writeText(b.dataset.hex)}catch{m='Copy was blocked: '+b.dataset.hex}
+ $('#said').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('#said').textContent='',1800)});
+}
+</script>
+</body>
+</html>

@@ -1,16 +1,24 @@
-<b>H₂Go!</b> is a simple and intuitive task management app designed to seamlessly sync with Google Tasks while offering full offline-first capabilities.
-This app was built to showcase my expertise in modern Android development, using the latest tools and best practices.
+H₂Go! helps you drink enough water without thinking about it. Had a glass? Tap once, it's logged.
 
-Key Features:
+One tap, one glass
+Each glass you drink fills up on screen, so you see at a glance how many are left to reach your goal. Tapped by mistake? Remove a glass just as easily.
 
-•	1-Tap Logging: Add water instantly from the app or home screen widget.
-•	Live-Updating Widget: Your progress, always visible on your home screen.
-•	Historical Insights: Visualize your consistency with daily, weekly, and monthly charts.
-•	Full Personalization: Customize your daily goals, glass size, and units (ml/oz).
-•	Smart Reminders: Get gentle nudges when it's time to drink.
-•	Data Backup & Restore: Never lose your progress (via Google Drive).
+Right on your home screen
+Add the widget to see your progress and log a glass without opening the app.
 
-If you’re interested in learning more about how this project was built or in seeing the full codebase,
-visit the project’s GitHub repository!
+Made for your habits
+• Set your own daily goal
+• Choose the size of your glass
+• Count in milliliters or ounces
 
+Gentle reminders
+If you haven't logged a glass for a while, H₂Go! gives you a nudge. You choose how often, or turn reminders off.
+
+See how you're doing
+Simple charts show your consumption over the weeks and months, next to your goal. Forgot a glass yesterday? You can still add it.
+
+Simple by design
+No account to create. Light and dark themes.
+
+H₂Go! is open source. Read the code or share your ideas on GitHub:
 https://github.com/opatry/h2go

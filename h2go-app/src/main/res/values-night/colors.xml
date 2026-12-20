@@ -22,11 +22,10 @@
 
 <resources>
     <!--
-    To be kept in sync with Compose counterparts `Color.kt` & `Theme.kt`
+    To be kept in sync with `Color.kt` in `:design-system`
     -->
 
-    <!-- FIXME Material3 theme -->
-    <color name="primary">#FFFFFFFF</color>
+    <color name="primary">#FF40C4FF</color>
 
-    <color name="surface_color">#FF222222</color>
+    <color name="surface_color">#FF071A2B</color>
 </resources>

@@ -54,6 +54,12 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Use Material 3 components and `MaterialTheme` roles rather than literal colors, shapes, and sizes where a token fits.
 - Snackbar, not Toast, for in-app feedback.
 
+## Icons
+
+- Lucide only, never Material Icons (no `androidx.compose.material.icons` imports).
+- Add an icon by editing the `ICONS` manifest in `tools/lucide/generate-lucide-icons.mjs` and running the generator. Generated files are never hand-edited.
+- Stroke width is 2 (Lucide's default) around 24 dp. Use `"<id>#light"` (1.5) for icons of 48 dp and more, and `"<id>#bold"` (2.5) to mark a selected item.
+
 ## Dependency injection — Koin
 
 - Koin 4 DSL. Declare one module per feature and compose them in the app module.

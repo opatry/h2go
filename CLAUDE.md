@@ -10,6 +10,8 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:h2go-app` — the application: UI, navigation, DI, persistence, widget.
 - `:onboarding` — onboarding feature module.
 - `:preferences` — preferences feature module.
+- `:design-system` — `H2GoTheme`: brand colors, fonts and typography. Brand reference: `design/brand.html`.
+- `:lucide-icons` — generated `ImageVector` extension properties for Lucide icons.
 - `:detekt-rules` — custom detekt rules.
 - `:test-util`, `:android-test-util` — shared test utilities.
 
@@ -20,6 +22,9 @@ This repository is self-contained: it never assumes any other checkout exists on
 ./gradlew test                                          # JVM unit tests
 ./gradlew koverXmlReportCoverage koverLogCoverage koverVerifyCoverage   # coverage report + floors
 ./gradlew detekt                                        # static analysis (detekt + ktlint)
+node tools/lucide/generate-lucide-icons.mjs             # generate missing icons (downloads SVGs)
+node tools/lucide/generate-lucide-icons.mjs --check     # list icons stale vs latest lucide-static
+node tools/store/generate.mjs                           # render store graphics and icons, see tools/store/README.md
 ```
 
 ## Facts that bite

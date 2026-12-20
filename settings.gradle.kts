@@ -43,6 +43,8 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "H2Go"
 
 include(":detekt-rules")
+include(":design-system")
+include(":lucide-icons")
 include(":h2go-app")
 include(":preferences")
 include(":onboarding")

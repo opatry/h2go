@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>H2Go icon ideas</title>
+<meta name="claude:search" content="A sheet of eight launcher icon concepts for H2Go, an Android water tracking app, all drawn from Lucide icons with off-centre, cropped layouts. Switch the launcher mask shape, compare concepts on light and dark home screens, check small sizes and themed versions, and copy each one as SVG. Also: app icon exploration, logo proposals, adaptive icon prototype.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a26);--ink:light-dark(#0a2a4f,#e8f6fd);--soft:light-dark(#47617c,#a3bccd);--line:light-dark(#cfdde6,#27404f);--on:light-dark(#0277bd,#40c4ff);--onink:light-dark(#fff,#06202f);--themebg:light-dark(#cbe6f5,#173a4d);--themefg:light-dark(#0b4a6b,#b9e6fb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1200px;margin:auto}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 8px}
+h3{font-size:23px;line-height:1.2;font-weight:800;margin:0}
+p{margin:0;max-width:66ch}
+svg{display:block;width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--on);outline-offset:4px}
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:clamp(24px,3vw,40px)}
+header p{margin-top:10px;color:var(--soft)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+legend{font-size:14px;color:var(--soft);padding:0 0 4px}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+fieldset span{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;font-weight:700}
+fieldset input:checked+span{background:var(--on);color:var(--onink)}
+fieldset input:focus-visible+span{outline:3px solid var(--on);outline-offset:3px}
+/* launcher mask */
+.ic{display:block;clip-path:url(#squircle)}
+[data-mask=circle] .ic{clip-path:circle(50%)}
+[data-mask=rounded] .ic{clip-path:inset(0 round 20%)}
+#sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+#sheet a{text-decoration:none;text-align:center;font-weight:700;font-size:17px}
+#sheet .ic{margin-bottom:10px}
+@media(max-width:620px){#sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#homes{display:grid;grid-template-columns:1fr 1fr}
+#homes>div{padding:clamp(28px,4vw,56px) max(3vw,14px)}
+#homes h2{font-size:20px}
+.wl{background:linear-gradient(160deg,#f6d9c4,#f3efe6 55%,#cfe3dc);color:#23303a}
+.wd{background:linear-gradient(160deg,#1b2430,#31323f 60%,#4a3a41);color:#fff}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,72px));gap:22px clamp(14px,3vw,36px);justify-content:center;text-align:center;font-size:13px;line-height:1.3;margin-top:20px}
+.apps .ic{margin:0 auto 6px;width:60px}
+@media(max-width:620px){#homes{grid-template-columns:1fr}}
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,5vw,72px) clamp(28px,5vw,72px);margin-top:32px}
+@media(max-width:820px){#list{grid-template-columns:1fr}}
+article{display:flex;flex-direction:column;gap:14px;scroll-margin-top:24px}
+.row{display:flex;gap:clamp(12px,2.4vw,24px);align-items:end}
+.row figure{margin:0;font-size:13px;color:var(--soft);line-height:1.3}
+.row svg+figcaption,.row .ic+figcaption{margin-top:8px}
+.full{flex:0 1 168px}.full svg{border-radius:6px}
+.s72{flex:0 1 72px}.s48{flex:0 0 48px}.s24{flex:0 0 28px}.s24 .ic{width:24px}
+.th .ic{background:var(--themebg);color:var(--themefg)}
+dl{margin:0;display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:4px 12px;font-size:15px}
+dt{color:var(--soft)}dd{margin:0}
+button{font:700 15px/1 inherit;font-family:inherit;height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--on);background:none;color:var(--ink);cursor:pointer;align-self:start}
+button:hover{background:var(--on);color:var(--onink)}
+#pick{background:#0a2a4f;color:#fff}
+#pick .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,5vw,64px);align-items:center}
+#pickart{display:flex;gap:18px}
+#pickart>*{flex:1 1 0;max-width:170px}
+#pick p+p{margin-top:12px}
+@media(max-width:620px){#pick .in{grid-template-columns:1fr}}
+footer{font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body data-mask="squircle">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="squircle" clipPathUnits="objectBoundingBox"><path d="M.5 0C.89 0 1 .11 1 .5S.89 1 .5 1 0 .89 0 .5 .11 0 .5 0z"/></clipPath></svg>
+
+<section class="band"><div class="in">
+<header>
+<div><h1>H2Go icon ideas</h1><p>Eight launcher icons drawn from Lucide glyphs. Each one fills the canvas instead of sitting in the middle of it.</p></div>
+<fieldset id="masks"><legend>Launcher mask</legend>
+<label><input type="radio" name="mask" id="m-squircle" value="squircle" checked><span>Squircle</span></label>
+<label><input type="radio" name="mask" id="m-circle" value="circle"><span>Circle</span></label>
+<label><input type="radio" name="mask" id="m-rounded" value="rounded"><span>Rounded square</span></label>
+</fieldset>
+</header>
+<div id="sheet"></div>
+</div></section>
+
+<section id="homes" aria-label="Home screen comparison">
+<div class="wl"><h2>At launcher size, light wallpaper</h2><div class="apps"></div></div>
+<div class="wd"><h2>At launcher size, dark wallpaper</h2><div class="apps"></div></div>
+</section>
+
+<section class="band"><div class="in">
+<h2>Each idea up close</h2>
+<p>The full canvas is the 108 dp adaptive icon layer. The dashed circle is the 72 dp area a circular launcher mask shows; the rest only appears when the icon moves.</p>
+<div id="list"></div>
+</div></section>
+
+<section class="band" id="pick"><div class="in">
+<div id="pickart"></div>
+<div id="picktext"></div>
+</div></section>
+
+<footer class="band"><div class="in">Glyphs from Lucide 1.94 (ISC licence), recoloured, scaled, cropped and, where noted, edited.</div></footer>
+
+<script>
+{
+// Lucide 1.94 source paths, on their 24 x 24 grid
+const DROP='M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z';
+const GLASS='M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z';
+const PLUS='M5 12h14M12 5v14';
+const RAILS='M19 5a2 2 0 0 0-2 2v19M9 5a2 2 0 0 0-2 2v19';
+
+// Put glyph point (cx,cy) at canvas point (x,y)
+const at=(x,y,s,r=0,cx=12,cy=15)=>`transform="translate(${x} ${y}) rotate(${r}) scale(${s}) translate(${-cx} ${-cy})"`;
+const drop=(x,y,s,r,attr)=>`<path d="${DROP}" ${at(x,y,s,r)} ${attr}/>`;
+// Lucide "waves" curve (q2.5 2 5 0 t5 0) scaled by s, closed down to the canvas edge
+const wave=(y,s,x=-30)=>`M${x} ${y}q${2.5*s} ${2*s} ${5*s} 0${`t${5*s} 0`.repeat(Math.ceil(170/(5*s)))}V140H${x}z`;
+const lin=(id,a,b,v='x1="0" y1="0" x2="1" y2="1"')=>`<linearGradient id="${id}" ${v}><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const full=f=>`<rect width="108" height="108" fill="${f}"/>`;
+const ln='fill="none" stroke-linecap="round" stroke-linejoin="round"';
+
+const ideas=[
+{id:'tilt',name:'Tilted glass',glyphs:'glass-water, droplet',
+ idea:'The glass leans in from the corner mid-sip while the water stays level. One drop escapes over the rim.',
+ weak:'The most literal of the eight, so it relies on the crop and tilt to stand apart.',
+ art:u=>`<defs>${lin(u+'a','#7fe0ff','#22a7ee')}<clipPath id="${u}c"><path d="${GLASS}" ${at(42,70,3.75,20,12,12.5)}/></clipPath></defs>${full(`url(#${u}a)`)}
+ <path d="${GLASS}" ${at(42,70,3.75,20,12,12.5)} fill="#fff" fill-opacity=".38"/>
+ <g clip-path="url(#${u}c)"><path d="${wave(60,3,-26)}" fill="#0288d1"/><path d="${wave(72,3,-14)}" fill="#01579b"/></g>
+ <path d="${GLASS}" ${at(42,70,3.75,20,12,12.5)} ${ln} stroke="#fff" stroke-width="1.5"/>
+ ${drop(72,32.5,.85,20,'fill="#fff"')}`,
+ mono:u=>`<defs><clipPath id="${u}c"><path d="${GLASS}" ${at(42,70,3.75,20,12,12.5)}/></clipPath></defs><g clip-path="url(#${u}c)"><path d="${wave(60,3,-26)}" fill="currentColor" opacity=".5"/></g><path d="${GLASS}" ${at(42,70,3.75,20,12,12.5)} ${ln} stroke="currentColor" stroke-width="1.5"/>${drop(72,32.5,.85,20,'fill="currentColor"')}`},
+
+{id:'ripple',name:'Ripple',glyphs:'droplet, repeated at five scales',
+ idea:'A drop lands low on the right and its own outline spreads to the opposite corner. The background is the ripple.',
+ weak:'All blue, so it needs the white drop to hold contrast on blue wallpapers.',
+ art:u=>full('#0a2a4f')+[[8.4,'#0d47a1'],[6.5,'#0277bd'],[4.9,'#03a0e8'],[3.5,'#40c4ff'],[2.15,'#fff']].map(([s,c])=>drop(65,65,s,-45,`fill="${c}"`)).join(''),
+ mono:()=>[[6.5,.16],[4.9,.26],[3.5,.4],[2.15,1]].map(([s,o])=>drop(65,65,s,-45,`fill="currentColor" fill-opacity="${o}"`)).join('')},
+
+{id:'go',name:'Go',glyphs:'droplet, turned to fly tip-last',
+ idea:'Plays on the name: the drop shoots up and away, leaving bands of water behind it. Lime replaces the blue most water apps use.',
+ weak:'Lime is loud and may tire next to the calmer in-app theme.',
+ art:u=>`<defs>${lin(u+'a','#c6ff4a','#76f003')}</defs>${full(`url(#${u}a)`)}
+ <g transform="translate(64 44) rotate(-45)"><path d="M-110-18.9H0V-5H-110z" fill="#40c4ff"/><path d="M-110-6.3H0V6.3H-110z" fill="#0288d1"/><path d="M-110 6H0V18.9H-110z" fill="#0d47a1"/></g>
+ ${drop(64,44,2.7,-135,'fill="#fff" stroke="#fff" stroke-width=".1"')}`,
+ mono:()=>`<g transform="translate(64 44) rotate(-45)" fill="currentColor"><path d="M-110-18.9H-6V-6.3H-110z" opacity=".22"/><path d="M-110-6.3H-6V6.3H-110z" opacity=".5"/><path d="M-110 6.3H-6V18.9H-110z" opacity=".35"/></g>${drop(64,44,2.7,-135,'fill="currentColor"')}`},
+
+{id:'dawn',name:'First glass',glyphs:'droplet, waves',
+ idea:'The drop rises over the waterline like a morning sun, and shifts sideways below it the way things do in water.',
+ weak:'Can be read as a weather or travel app. The coral sky is outside your current palette.',
+ art:u=>`<defs>${lin(u+'a','#ff8a6b','#ffd9a0','x1="0" y1="0" x2="0" y2=".6"')}<clipPath id="${u}c"><path d="${wave(59,3.4,-28)}"/></clipPath></defs>${full(`url(#${u}a)`)}
+ ${drop(63,57,2.7,0,'fill="#fff"')}<path d="${wave(59,3.4,-28)}" fill="#0288d1"/>
+ <g clip-path="url(#${u}c)">${drop(56,57,2.7,0,'fill="#40c4ff"')}</g><path d="${wave(76,3.4,-12)}" fill="#0a2a4f"/>`,
+ mono:u=>`<defs><clipPath id="${u}c"><path d="${wave(64,3.4,-28)}"/></clipPath><mask id="${u}m"><rect width="108" height="108" fill="#fff"/><path d="${wave(59,3.4,-28)}" fill="#000"/></mask></defs><g mask="url(#${u}m)">${drop(63,57,2.7,0,'fill="currentColor"')}</g><g clip-path="url(#${u}c)">${drop(56,57,2.7,0,'fill="currentColor" fill-opacity=".55"')}</g><path d="${wave(76,3.4,-12)}" fill="currentColor" fill-opacity=".3"/>`},
+
+{id:'ladder',name:'Pool H',glyphs:'waves-ladder with one rung removed, droplet',
+ idea:'Take one rung off the Lucide pool ladder and it becomes an H. The water and the drop supply the rest of H2O.',
+ weak:'Read without the name beside it, it may suggest a swimming app.',
+ art:u=>`<defs>${lin(u+'a','#ffffff','#c5ecfd','x1="0" y1="0" x2="0" y2=".7"')}<clipPath id="${u}c"><path d="${wave(64,3.4,-20)}"/></clipPath></defs>${full(`url(#${u}a)`)}
+ <g ${at(45,52,3.15,0,12,12)} ${ln} stroke="#0a2a4f" stroke-width="2.5"><path d="${RAILS}M7 12.6h10"/></g>
+ <path d="${wave(64,3.4,-20)}" fill="#29b6f6"/><g clip-path="url(#${u}c)"><g ${at(48,52,3.15,0,12,12)} ${ln} stroke="#0277bd" stroke-width="2.5"><path d="${RAILS}"/></g></g>
+ <path d="${wave(82,3.4,-4)}" fill="#0288d1"/>${drop(77,50,.95,0,'fill="#0288d1"')}`,
+ mono:u=>`<defs><mask id="${u}m"><rect width="108" height="108" fill="#fff"/><path d="${wave(64,3.4,-20)}" fill="#000"/></mask></defs><g mask="url(#${u}m)"><g ${at(45,52,3.15,0,12,12)} ${ln} stroke="currentColor" stroke-width="2.5"><path d="${RAILS}M7 12.6h10"/></g></g><path d="${wave(67,3.4,-20)}" fill="currentColor" fill-opacity=".45"/>${drop(77,50,.95,0,'fill="currentColor"')}`},
+
+{id:'molecule',name:'H2O bubbles',glyphs:'bubbles, slightly resized, with two bonds added',
+ idea:'Lucide’s bubbles are one large circle and two small ones, which is a water molecule. Two bonds make it explicit.',
+ weak:'Says water to anyone who remembers chemistry, and science app to some others.',
+ art:u=>`<defs>${lin(u+'a','#00c2f0','#0d47a1')}${lin(u+'o','#ffffff','#b9e9ff')}${lin(u+'h','#b6ff5c','#76f003')}</defs>${full(`url(#${u}a)`)}
+ <g ${at(54,54,3.75,0,11.2,11)}><path d="M18.5 8.5 7.5 16.5V4.5" ${ln} stroke="#fff" stroke-width="1.5"/><circle cx="7.5" cy="16.5" r="6.2" fill="url(#${u}o)"/><circle cx="17.8" cy="9" r="3.7" fill="url(#${u}h)"/><circle cx="7.5" cy="4.9" r="2.7" fill="url(#${u}h)"/><path d="M7.6 13.6A3.1 3.1 0 0 1 10.6 16.6" ${ln} stroke="#0288d1" stroke-width="1.3"/></g>`,
+ mono:()=>`<g ${at(54,54,3.75,0,11.2,11)}><path d="M17.8 9 7.5 16.5V4.9" ${ln} stroke="currentColor" stroke-width="1.5" opacity=".55"/><circle cx="7.5" cy="16.5" r="6.2" fill="currentColor"/><circle cx="17.8" cy="9" r="3.7" fill="currentColor"/><circle cx="7.5" cy="4.9" r="2.7" fill="currentColor"/></g>`},
+
+{id:'tally',name:'Daily tally',glyphs:'droplet, repeated as a pattern',
+ idea:'The day’s glasses as a pattern that runs off every edge. Full drops are done, outlines are left, and the lime one is your next tap.',
+ weak:'The busiest one. Below 32 px the outlines fade and only the fill pattern remains.',
+ art:u=>`<defs>${lin(u+'a','#0288d1','#0a3a78','x1="0" y1="0" x2="0" y2="1"')}</defs>${full(`url(#${u}a)`)}`+tally('#fff','#7fd4ff','#8cff2e'),
+ mono:()=>tally('currentColor','currentColor','currentColor',.5)},
+
+{id:'peek',name:'Peek',glyphs:'droplet, plus',
+ idea:'A drop with a face leans in from the edge and eyes the plus, hinting at the one-tap add. Closest to the friendly mascot in your spec.',
+ weak:'Playful first. It sets a tone the rest of the app would have to follow.',
+ art:u=>`<defs>${lin(u+'a','#d9f6ff','#6fdcff')}${lin(u+'b','#29b6f6','#0277bd')}</defs>${full(`url(#${u}a)`)}
+ ${drop(64,77,4.3,-14,`fill="url(#${u}b)"`)}<path d="${PLUS}" ${at(36,44,.95,0,12,12)} ${ln} stroke="#0a2a4f" stroke-width="4.6"/>
+ <g fill="#fff"><ellipse cx="51" cy="67" rx="6.6" ry="7.6"/><ellipse cx="69" cy="64" rx="6.6" ry="7.6"/></g><g fill="#0a2a4f"><circle cx="48.6" cy="64.6" r="3.7"/><circle cx="66.4" cy="61.6" r="3.7"/></g>
+ <path d="M57 78.5q5.5 4 10-1.6" ${ln} stroke="#fff" stroke-width="2.8"/>`,
+ mono:u=>`<defs><mask id="${u}m"><rect width="108" height="108" fill="#fff"/><g><ellipse cx="51" cy="67" rx="6.6" ry="7.6"/><ellipse cx="69" cy="64" rx="6.6" ry="7.6"/><path d="M57 78.5q5.5 4 10-1.6" ${ln} stroke="#000" stroke-width="2.8"/></g></mask></defs><g mask="url(#${u}m)">${drop(64,77,4.3,-14,'fill="currentColor"')}</g><g fill="currentColor"><circle cx="48.6" cy="64.6" r="3.7"/><circle cx="66.4" cy="61.6" r="3.7"/></g><path d="${PLUS}" ${at(36,44,.95,0,12,12)} ${ln} stroke="currentColor" stroke-width="4.6"/>`}
+];
+
+// Staggered drops: rows fill from the bottom, the lime one is next
+function tally(done,left,next,o=1){
+  let s='';
+  for(let r=0;r<5;r++)for(let c=-1;c<5;c++){
+    const x=12+c*25+(r%2?12.5:0),y=4+r*25.5;
+    const isNext=r===2&&c===2;
+    const full=r>2||(r===2&&c<2);
+    s+=isNext?drop(x,y,1.5,0,`fill="${next}"`):full?drop(x,y,1.32,0,`fill="${done}" fill-opacity="${o}"`):drop(x,y,1.2,0,`${ln} stroke="${left}" stroke-opacity="${o}" stroke-width="2"`);
+  }
+  return s;
+}
+
+// The shipped launcher icon, from ic_launcher_foreground.xml
+const current={art:()=>full('#fff')+`<path transform="scale(.1125) translate(257.28 257.28) scale(.464)" fill="#4fc3f7" d="M491,760Q503,759 511.5,750.5Q520,742 520,730Q520,716 511,707.5Q502,699 488,700Q447,703 401,677.5Q355,652 343,585Q341,574 332.5,567Q324,560 313,560Q299,560 290,570.5Q281,581 284,595Q301,686 364,725Q427,764 491,760ZM480,880Q343,880 251.5,786Q160,692 160,552Q160,452 239.5,334.5Q319,217 480,80Q641,217 720.5,334.5Q800,452 800,552Q800,692 708.5,786Q617,880 480,880ZM480,800Q584,800 652,729.5Q720,659 720,552Q720,479 659.5,387Q599,295 480,186Q361,295 300.5,387Q240,479 240,552Q240,659 308,729.5Q376,800 480,800ZM480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Q480,480 480,480Z"/>`};
+let n=0;
+const VIS='18 18 72 72';
+const svg=(body,vb,label)=>`<svg viewBox="${vb}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'}>${body}</svg>`;
+const icon=(i,kind='art',label='')=>`<span class="ic">${svg(i[kind]('u'+n++),VIS,label)}</span>`;
+const by=id=>ideas.find(i=>i.id===id);
+const $=s=>document.querySelector(s);
+
+$('#sheet').innerHTML=ideas.map(i=>`<a href="#${i.id}">${icon(i)}${i.name}</a>`).join('');
+document.querySelectorAll('.apps').forEach(e=>e.innerHTML=ideas.map(i=>`<div>${icon(i)}${i.name}</div>`).join('')+`<div>${icon(current)}Current</div>`);
+$('#list').innerHTML=ideas.map(i=>`<article id="${i.id}"><h3>${i.name}</h3>
+<div class="row"><figure class="full">${svg(i.art('u'+n++)+'<circle cx="54" cy="54" r="36" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="54" cy="54" r="36" fill="none" stroke="#0a2a4f" stroke-width="1.6" stroke-dasharray="3 3"/>','0 0 108 108',i.name+', full canvas')}<figcaption>Full canvas</figcaption></figure>
+<figure class="s72 th">${icon(i,'mono',i.name+', themed')}<figcaption>Themed</figcaption></figure>
+<figure class="s48">${icon(i)}<figcaption>48 px</figcaption></figure><figure class="s24">${icon(i)}<figcaption>24</figcaption></figure></div>
+<p>${i.idea}</p><dl><dt>Lucide</dt><dd>${i.glyphs}</dd><dt>Weak point</dt><dd>${i.weak}</dd></dl>
+<button type="button" id="copy-${i.id}" data-id="${i.id}">Copy SVG</button></article>`).join('');
+
+$('#pickart').innerHTML=icon(by('ripple'))+icon(by('ladder'));
+$('#picktext').innerHTML=`<h2>Start with Ripple, keep Pool H as the bold option</h2><p>Ripple is built from a single Lucide glyph, stays readable at 24 px, works in every mask and keeps the drop your users already know.</p><p>Pool H is the only one that carries the app’s initial, so it is the hardest to confuse with another water tracker.</p>`;
+
+$('#masks').addEventListener('change',e=>document.body.dataset.mask=e.target.value);
+$('#list').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=by(b.dataset.id);
+  const code=`<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">${i.art(i.id+'-')}</svg>`;
+  try{await navigator.clipboard.writeText(code);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}
+  setTimeout(()=>b.textContent='Copy SVG',1800);
+});
+}
+</script>
+</body>
+</html>

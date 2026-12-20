@@ -22,10 +22,10 @@
 
 <resources>
     <!--
-    To be kept in sync with Compose counterparts `Color.kt` & `Theme.kt`
+    To be kept in sync with `Color.kt` in `:design-system`
     -->
 
-    <color name="primary">#FF4FC3F7</color>
+    <color name="primary">#FF0D47A1</color>
 
-    <color name="surface_color">#FFFFFFFF</color>
+    <color name="surface_color">#FFF8FCFF</color>
 </resources>

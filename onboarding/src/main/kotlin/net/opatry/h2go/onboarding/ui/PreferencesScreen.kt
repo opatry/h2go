@@ -62,6 +62,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.onboarding.R
 import net.opatry.h2go.onboarding.presentation.PreferencesEvent
 import net.opatry.h2go.onboarding.presentation.PreferencesUiState
@@ -283,7 +284,7 @@ private fun PreferencesScreenPreview(
     @PreviewParameter(PreferencesPreviewParameterProvider::class)
     uiState: PreferencesUiState
 ) {
-    MaterialTheme {
+    H2GoTheme {
         Surface {
             PreferencesScreen(
                 uiState = uiState,

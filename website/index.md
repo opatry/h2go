@@ -1,6 +1,6 @@
 ---
 layout: home
-title: H₂Go! 💧
+title: H₂Go!
 ---
 
 **Your minimalist companion for daily water tracking.**

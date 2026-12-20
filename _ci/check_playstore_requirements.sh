@@ -7,7 +7,7 @@ origin=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit
 # shellcheck disable=SC1091
 . "${origin}/utils.sh"
 
-langs=("en-US") # "fr-FR"
+langs=("en-US" "fr-FR")
 
 # Play Store requirements: https://support.google.com/googleplay/android-developer/answer/113469?hl=en#details
 app_name_char_count_limit=30
@@ -35,7 +35,7 @@ for lang in "${langs[@]}"; do
 
     grep -q '[[:blank:]]$' "${file}" && warn "${YELLOW}${filepath}${RESET} has trailing spaces"
 
-    char_count=$(wc -m < "${file}" | awk '{print $1}')
+    char_count=$(LC_ALL=C.UTF-8 wc -m < "${file}" | awk '{print $1}')
     if [ "${char_count}" -gt "${limit}" ]; then
       error "${YELLOW}${filepath}${RESET} is too long (${RED_BOLD}${char_count}${RESET} vs ${GREEN}${limit}${RESET})"
       ((error_count+=1))

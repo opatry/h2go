@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>H2Go tilted glass</title>
+<meta name="claude:search" content="Eight refinements of one launcher icon concept for H2Go, a water tracking app: a Lucide glass tilted and cropped while its water stays level. Compare crops, palettes and accents, see each at small and themed sizes and on home screens, then adjust tilt, size, position, water level and line weight with sliders and copy the SVG. Also: app icon variations, adaptive icon tuner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a26);--ink:light-dark(#0a2a4f,#e8f6fd);--soft:light-dark(#47617c,#a3bccd);--line:light-dark(#b9cbd8,#34505f);--on:light-dark(#0277bd,#40c4ff);--onink:light-dark(#fff,#06202f);--bench:light-dark(#c9edfc,#0e3349);--themebg:light-dark(#cbe6f5,#173a4d);--themefg:light-dark(#0b4a6b,#b9e6fb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1200px;margin:auto}
+h1{font-size:clamp(32px,4.6vw,48px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 8px}
+h3{font-size:20px;line-height:1.2;font-weight:800;margin:0}
+p{margin:0;max-width:66ch}
+svg{display:block;width:100%;height:auto}
+:focus-visible{outline:3px solid var(--on);outline-offset:4px}
+header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:clamp(24px,3vw,40px)}
+header p{margin-top:10px;color:var(--soft)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+legend{font-size:14px;color:var(--soft);padding:0 0 4px}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+fieldset span{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;font-weight:700}
+fieldset input:checked+span{background:var(--on);color:var(--onink)}
+fieldset input:focus-visible+span{outline:3px solid var(--on);outline-offset:3px}
+.ic{display:block;clip-path:url(#squircle)}
+[data-mask=circle] .ic{clip-path:circle(50%)}
+[data-mask=rounded] .ic{clip-path:inset(0 round 20%)}
+.th{background:var(--themebg);color:var(--themefg)}
+#sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(28px,3.4vw,48px) clamp(18px,2.6vw,36px)}
+#sheet article{display:flex;flex-direction:column;gap:10px}
+#sheet p{font-size:15px;line-height:1.45}
+#sheet .why{color:var(--soft)}
+.row{display:flex;gap:12px;align-items:center}
+.row .ic:nth-child(1),.row .ic:nth-child(2){width:48px}.row .ic:nth-child(3){width:24px}
+@media(max-width:860px){#sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button{font:inherit;font-size:15px;font-weight:700;line-height:1;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--on);background:none;color:inherit;cursor:pointer}
+button:hover{background:var(--on);color:var(--onink)}
+#sheet button{margin-top:auto;align-self:start}
+#homes{display:grid;grid-template-columns:1fr 1fr}
+#homes>div{padding:clamp(28px,4vw,56px) max(3vw,14px)}
+#homes h2{font-size:20px}
+.wl{background:linear-gradient(160deg,#f6d9c4,#f3efe6 55%,#cfe3dc);color:#23303a}
+.wd{background:linear-gradient(160deg,#1b2430,#31323f 60%,#4a3a41);color:#fff}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,84px));gap:22px clamp(10px,2.6vw,30px);justify-content:center;text-align:center;font-size:13px;line-height:1.3;margin-top:20px}
+.apps .ic{margin:0 auto 6px;width:60px}
+@media(max-width:620px){#homes{grid-template-columns:1fr}}
+#bench{background:var(--bench)}
+#bench .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,72px);align-items:center}
+#stage{display:flex;gap:20px;align-items:end}
+#stage>.ic:first-child{flex:1 1 0;max-width:380px}
+#stage>div{flex:0 0 72px;display:grid;gap:14px;justify-items:center}
+#stage>div .ic:nth-child(1),#stage>div .ic:nth-child(2){width:72px}#stage>div .ic:nth-child(3){width:48px}#stage>div .ic:nth-child(4){width:24px}
+#sliders{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin:20px 0}
+#sliders label{display:grid;grid-template-columns:1fr auto;font-weight:700;font-size:15px}
+#sliders output{font-weight:500;font-variant-numeric:tabular-nums}
+#sliders input{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--on);font-size:16px}
+#acts{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:720px){#bench .in{grid-template-columns:1fr}}
+@media(max-width:420px){#sliders{grid-template-columns:1fr}}
+#pick p+p{margin-top:10px}
+footer{font-size:14px;color:var(--soft);padding-top:0!important}
+</style>
+</head>
+<body data-mask="squircle">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="squircle" clipPathUnits="objectBoundingBox"><path d="M.5 0C.89 0 1 .11 1 .5S.89 1 .5 1 0 .89 0 .5 .11 0 .5 0z"/></clipPath></svg>
+
+<section class="band"><div class="in">
+<header>
+<div><h1>H2Go tilted glass</h1><p>Eight refinements of one idea: the glass tilts, the water stays level.</p></div>
+<fieldset id="masks"><legend>Launcher mask</legend>
+<label><input type="radio" name="mask" id="m-squircle" value="squircle" checked><span>Squircle</span></label>
+<label><input type="radio" name="mask" id="m-circle" value="circle"><span>Circle</span></label>
+<label><input type="radio" name="mask" id="m-rounded" value="rounded"><span>Rounded square</span></label>
+</fieldset>
+</header>
+<div id="sheet"></div>
+</div></section>
+
+<section id="homes" aria-label="Home screen comparison">
+<div class="wl"><h2>At launcher size, light wallpaper</h2><div class="apps"></div></div>
+<div class="wd"><h2>At launcher size, dark wallpaper</h2><div class="apps"></div></div>
+</section>
+
+<section class="band" id="bench"><div class="in">
+<div id="stage"></div>
+<div>
+<h2 id="benchname"></h2>
+<p>Adjust the geometry, then copy the result. The small previews follow along.</p>
+<div id="sliders"></div>
+<div id="acts"><button type="button" id="copy">Copy SVG</button><button type="button" id="reset">Reset sliders</button></div>
+</div>
+</div></section>
+
+<section class="band" id="pick"><div class="in">
+<h2>One tap is the one to finish</h2>
+<p>It shows both what the app tracks and what you do in it: a glass, plus one. White on navy keeps the outline crisp, and the lime plus survives at 24 px, where a small drop turns into a dot.</p>
+<p>If you want something more graphic, No outline is the runner-up. It drops the line altogether and reads as three flat shapes.</p>
+</div></section>
+<footer class="band"><div class="in">Glass, drop and plus from Lucide 1.94 (ISC licence). The waterline uses the curve of Lucide’s waves.</div></footer>
+
+<script>
+{
+const DROP='M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z';
+const GLASS='M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z';
+const PLUS='M5 12h14M12 5v14';
+const f=v=>+v.toFixed(2);
+const at=(x,y,s,r,cx,cy)=>`transform="translate(${f(x)} ${f(y)}) rotate(${r}) scale(${s}) translate(${-cx} ${-cy})"`;
+const round='stroke-linecap="round" stroke-linejoin="round"';
+// Lucide "waves" curve at scale s, with a crest at x = c, closed below the canvas
+const wave=(y,s,c)=>{let x=c-7.5*s;while(x>-5)x-=10*s;return `M${f(x)} ${f(y)}q${2.5*s} ${2*s} ${5*s} 0${`t${5*s} 0`.repeat(Math.ceil(150/(5*s))+2)}V140H${f(x)}z`};
+
+/* Geometry: x,y centre of the glass, s scale, r tilt, lv water level, w line weight (Lucide units)
+   Water: a wave scale, c crest position, gap distance to the darker second layer (0 for none)
+   Extras sit at canvas positions and follow the glass when it is adjusted */
+const V=[
+{id:'settled',name:'Settled',g:{x:42,y:75,s:3.65,r:18,lv:66,w:1.8},a:2.8,c:52,gap:0,
+ bg:['#0295dd','#01508f'],air:['#fff',.14],water:['#7fe0ff'],line:'#fff',ex:[{t:'drop',x:69,y:33,s:.88,r:-5,f:'#fff'}],
+ what:'The original, tidied. A deeper ground, a heavier line, one body of water and more room around the drop.',why:'Safe, but still the most expected.'},
+{id:'tap',name:'One tap',g:{x:39,y:78,s:3.6,r:18,lv:69,w:1.8},a:2.8,c:50,gap:0,
+ bg:['#0d4fa8','#0a2a4f'],air:['#fff',.1],water:['#40c4ff'],line:'#fff',ex:[{t:'plus',x:72,y:35,s:1,r:0,f:'#8cff2e',w:4.6}],
+ what:'The drop becomes a lime plus. The icon now says what the app does: add a glass.',why:'A plus can look like a medical or “new item” sign.'},
+{id:'flat',name:'No outline',g:{x:43,y:75,s:4.1,r:20,lv:63,w:0},a:3.2,c:34,gap:13,
+ bg:['#0d47a1','#0a2a4f'],air:['#e1f6ff',1],water:['#40c4ff','#0288d1'],line:'none',ex:[{t:'drop',x:70,y:33,s:.88,r:-5,f:'#40c4ff'}],
+ what:'No line at all. The glass is a pale shape cut out of navy, and the water does the drawing.',why:'Furthest from the Lucide line style.'},
+{id:'crop',name:'Close crop',g:{x:23,y:79,s:6.2,r:18,lv:59,w:1.5},a:4.2,c:40,gap:17,
+ bg:['#b4ff4a','#76f003'],air:['#fff',1],water:['#40c4ff','#0288d1'],line:'#0a2a4f',ex:[],
+ what:'Zoomed until only one corner of the rim is left. The glass wall splits the icon into lime and blue.',why:'Close to abstract; some will not see a glass.'},
+{id:'slosh',name:'Slosh',g:{x:65,y:78,s:3.7,r:-17,lv:66,w:1.7},a:6.5,c:45,gap:15,
+ bg:['#effbff','#8fe0ff'],air:['#fff',.65],water:['#29b6f6','#0277bd'],line:'#0a2a4f',ex:[{t:'drop',x:39,y:33,s:.88,r:4,f:'#0288d1'},{t:'drop',x:53,y:27.5,s:.55,r:-10,f:'#29b6f6'}],
+ what:'Leans the other way with a bigger wave, throwing two drops out of the rim. The liveliest version.',why:'The second drop disappears at small sizes.'},
+{id:'sip',name:'Last sip',g:{x:35,y:43,s:3.6,r:58,lv:47,w:1.8},a:1.6,c:40,gap:0,
+ bg:['#4fd0ff','#0277bd'],air:['#fff',.22],water:['#fff'],line:'#fff',ex:[{t:'drop',x:77,y:68,s:1,r:0,f:'#fff'}],
+ what:'Tipped far enough for the water to reach the lip, where a single drop falls. One colour on blue.',why:'Reads as pouring out, not drinking.'},
+{id:'swap',name:'Colour swap',g:{x:45,y:66,s:3.9,r:20,lv:58,w:0},a:3.4,c:30,gap:0,swap:1,
+ bg:['#e6f8ff','#e6f8ff'],air:['#0277bd',1],water:['#e6f8ff'],line:'none',ex:[],
+ what:'One waterline runs edge to edge and the two colours trade places inside the glass.',why:'Takes a second look to decode.'},
+{id:'morning',name:'Morning',g:{x:41,y:76,s:3.8,r:18,lv:66,w:1.6},a:3,c:50,gap:12,
+ bg:['#ff7f66','#ffd08f'],air:['#fff',.35],water:['#0295dd','#0a3a78'],line:'#fff',ex:[{t:'drop',x:68,y:42,s:1.65,r:0,f:'#ffdf5e',behind:1}],
+ what:'A coral sky with a large drop rising behind the rim like the sun. Warm among blue water apps.',why:'Coral is not in your current palette.'}
+];
+const ORIG={g:{x:42,y:70,s:3.75,r:20,lv:60,w:1.5},a:3,c:46.5,gap:12,bg:['#7fe0ff','#22a7ee'],air:['#fff',.38],water:['#0288d1','#01579b'],line:'#fff',ex:[{t:'drop',x:72,y:32.5,s:.85,r:20,f:'#fff'}]};
+
+// Move an extra with the glass: undo the default placement, apply the current one
+function follow(e,d,g){
+  const t=-d.r*Math.PI/180,X=(e.x-d.x)/d.s,Y=(e.y-d.y)/d.s,u=X*Math.cos(t)-Y*Math.sin(t),v=X*Math.sin(t)+Y*Math.cos(t),q=g.r*Math.PI/180;
+  return[g.x+g.s*(u*Math.cos(q)-v*Math.sin(q)),g.y+g.s*(u*Math.sin(q)+v*Math.cos(q))];
+}
+function draw(v,id,g=v.g,mono=false){
+  const T=at(g.x,g.y,g.s,g.r,12,12.5),cc='currentColor';
+  const w1=wave(g.lv,v.a,v.c),w2=v.gap?wave(g.lv+v.gap,v.a,v.c+5*v.a):'';
+  const ex=b=>v.ex.filter(e=>!!e.behind===b).map(e=>{const[x,y]=follow(e,v.g,g),c=mono?cc:e.f;
+    return e.t==='drop'?`<path d="${DROP}" ${at(x,y,e.s,e.r,12,15)} fill="${c}"/>`:`<path d="${PLUS}" ${at(x,y,e.s,e.r,12,12)} fill="none" ${round} stroke="${c}" stroke-width="${e.w}"/>`}).join('');
+  const clip=`<clipPath id="${id}c"><path d="${GLASS}" ${T}/></clipPath>`;
+  const line=g.w>0?`<path d="${GLASS}" ${T} fill="none" stroke-linejoin="round" stroke="${mono?cc:v.line==='none'?'#fff':v.line}" stroke-width="${g.w}"/>`:'';
+  const not=(n,d)=>`<mask id="${id}${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108"><path d="M0 0h108v108H0z" fill="#fff"/>${d}</mask>`;
+  if(mono){
+    if(v.swap)return `<defs>${not('g',`<path d="${GLASS}" ${T} fill="#000"/>`)}${not('w',`<path d="${w1}" fill="#000"/>`)}</defs><g mask="url(#${id}g)"><path d="${w1}" fill="${cc}"/></g><g mask="url(#${id}w)"><path d="${GLASS}" ${T} fill="${cc}"/></g>${line}`;
+    const flat=!(g.w>0);
+    return `<defs>${clip}${not('g',`<path d="${GLASS}" ${T} fill="#000"/>`)}</defs><g mask="url(#${id}g)">${ex(true)}</g>${flat?`<path d="${GLASS}" ${T} fill="${cc}" fill-opacity=".3"/>`:''}<g clip-path="url(#${id}c)"><path d="${w1}" fill="${cc}" fill-opacity="${flat?1:.5}"/></g>${line}${ex(false)}`;
+  }
+  return `<defs><linearGradient id="${id}a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${v.bg[0]}"/><stop offset="1" stop-color="${v.bg[1]}"/></linearGradient>${clip}</defs><path d="M0 0h108v108H0z" fill="url(#${id}a)"/>${v.swap?`<path d="${w1}" fill="${v.air[0]}"/>`:''}${ex(true)}<path d="${GLASS}" ${T} fill="${v.air[0]}" fill-opacity="${v.air[1]}"/><g clip-path="url(#${id}c)"><path d="${w1}" fill="${v.water[0]}"/>${w2?`<path d="${w2}" fill="${v.water[1]}"/>`:''}</g>${line}${ex(false)}`;
+}
+
+let n=0;
+const $=s=>document.querySelector(s);
+const ic=(v,g,mono)=>`<span class="ic${mono?' th':''}"><svg viewBox="18 18 72 72" aria-hidden="true">${draw(v,'u'+n++,g,mono)}</svg></span>`;
+const by=id=>V.find(v=>v.id===id);
+
+$('#sheet').innerHTML=V.map(v=>`<article>${ic(v)}<h3>${v.name}</h3><div class="row">${ic(v,v.g,true)}${ic(v)}${ic(v)}</div><p>${v.what}</p><p class="why">${v.why}</p><button type="button" id="adjust-${v.id}" data-id="${v.id}" aria-label="Adjust ${v.name}">Adjust</button></article>`).join('');
+document.querySelectorAll('.apps').forEach(e=>e.innerHTML=V.map(v=>`<div>${ic(v)}${v.name}</div>`).join('')+`<div>${ic(ORIG)}Original</div>`);
+
+const S=[['r','Tilt',-70,70,1,'°'],['s','Size',2.8,8,.05,''],['x','Left to right',5,95,1,''],['y','Up and down',25,105,1,''],['lv','Water level',25,90,1,''],['w','Line weight',0,3,.1,'']];
+$('#sliders').innerHTML=S.map(([k,l,a,b,st])=>`<label for="s-${k}">${l}<output id="o-${k}" for="s-${k}"></output><input type="range" id="s-${k}" data-k="${k}" min="${a}" max="${b}" step="${st}"></label>`).join('');
+let cur=by('tap'),g={...cur.g};
+function bench(){
+  $('#benchname').textContent='Adjust '+cur.name;
+  $('#stage').innerHTML=ic(cur,g)+`<div>${ic(cur,g,true)}${ic(cur,g)}${ic(cur,g)}${ic(cur,g)}</div>`;
+  for(const[k,,,,,u]of S){$('#s-'+k).value=g[k];$('#o-'+k).textContent=f(g[k])+u}
+}
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=by(b.dataset.id);g={...cur.g};bench();$('#bench').scrollIntoView({block:'start'})});
+$('#sliders').addEventListener('input',e=>{g[e.target.dataset.k]=+e.target.value;bench()});
+$('#reset').addEventListener('click',()=>{g={...cur.g};bench()});
+const mask=m=>{document.body.dataset.mask=m;$('#m-'+m).checked=true};
+$('#masks').addEventListener('change',e=>mask(e.target.value));
+$('#copy').addEventListener('click',async e=>{
+  const b=e.currentTarget,code=`<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">${draw(cur,'h2go-',g)}</svg>`;
+  try{await navigator.clipboard.writeText(code);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}
+  setTimeout(()=>b.textContent='Copy SVG',1800);
+});
+// Keep the bench as it was when a new version of the page loads
+const hot=window.claude?.hot;
+const start=d=>{if(d?.id&&by(d.id)){cur=by(d.id);g={...cur.g,...d.g};mask(d.mask||'squircle')}bench()};
+hot?.snapshot?.(()=>({id:cur.id,g,mask:document.body.dataset.mask}));
+bench();
+if(hot?.ready)hot.ready(start);else if(hot?.data)start(hot.data);
+}
+</script>
+</body>
+</html>

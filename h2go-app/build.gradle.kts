@@ -104,6 +104,8 @@ android {
 }
 
 dependencies {
+    implementation(projects.designSystem)
+    implementation(projects.lucideIcons)
     implementation(projects.preferences)
     implementation(projects.onboarding)
 
