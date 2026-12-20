@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H₂Go! app prototype</title>
+<meta name="claude:search" content="Clickable phone prototype of H₂Go!, an Android water tracker. Tap through onboarding, the daily glass grid, history charts, settings, credits, the home screen widget and a reminder, walk the twelve-step user journey from install, then switch scenarios and layout options beside the phone. A phone mock-up on a pale aqua ground with rising water.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#bfe9ff,#0a2a4f);--ink:light-dark(#0a2a4f,#e1f6ff);--soft:light-dark(#274a68,#b7d3e6);--rule:light-dark(#8ccbeb,#24507c);--on:light-dark(#0d47a1,#40c4ff);--onon:light-dark(#fff,#00324a);
+/* app colours: DARK and LIGHT schemes of design/brand.html */
+--primary:light-dark(#0d47a1,#40c4ff);--onPrimary:light-dark(#fff,#00324a);--surface:light-dark(#f8fcff,#071a2b);--onSurface:light-dark(#0a2a4f,#e1f6ff);--variant:light-dark(#40525f,#b7c9d6);--outline:light-dark(#6f8290,#8296a4);--outlineV:light-dark(#bfcdd7,#3a5062);--card:light-dark(#e9f4fb,#0f273d);--cardHigh:light-dark(#e1eff8,#173149);--secC:light-dark(#d2effd,#14507a);--onSecC:light-dark(#0a2a4f,#d2effd);--water:light-dark(#bfe9ff,#0d3a72);--error:light-dark(#ba1a1a,#ffb4ab);--inv:light-dark(#1b2d3d,#e1f6ff);--onInv:light-dark(#ecf4fa,#1b2d3d);--invP:light-dark(#40c4ff,#0d47a1);
+--title:"M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:disabled{cursor:default;opacity:.35}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+svg{display:block;flex:none}
+.lu{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* page */
+main{display:grid;grid-template-columns:minmax(0,1fr) 392px minmax(0,1fr);grid-template-areas:"map phone side";gap:clamp(20px,4vw,64px);max-width:1240px;margin:auto;padding:24px max(16px,3vw)}
+#map{grid-area:map}#side{grid-area:side}#phone{grid-area:phone}
+main h1{font:800 34px/1.05 var(--title);margin-bottom:8px}
+#map h2,#side h2{font:700 18px/1.2 var(--title);margin:24px 0 8px}
+#map p,#side p,#side li{color:var(--soft)}
+#side ul{margin:8px 0 0;padding-left:20px}#side li{margin-bottom:6px}
+#side h2:first-child{margin-top:0;font-size:26px}
+#side .q{color:var(--ink);font-weight:600}
+.jump button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:4px 14px;border-radius:22px}
+.jump button span{color:var(--soft);font-size:14px}
+.jump [aria-current]{background:var(--on);color:var(--onon);font-weight:700}.jump [aria-current] span{color:inherit}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:44px;padding:4px 16px;border-radius:22px;border:1.5px solid var(--rule)}
+.pick [aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--onon);font-weight:700}
+.lab{display:block;font-weight:700;margin:12px 0 6px}
+@media(max-width:1060px){main{grid-template-columns:minmax(0,392px) minmax(0,1fr);grid-template-areas:"phone side" "phone map";grid-template-rows:auto 1fr;gap:20px 28px}}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"phone" "side" "map";grid-template-rows:none;padding:12px}}
+
+.play{min-height:48px;margin-top:16px;padding:4px 22px;border-radius:24px;background:var(--on);color:var(--onon);font-weight:700}
+.tour{background:var(--surface);color:var(--onSurface);border-radius:24px;padding:18px 20px;margin-bottom:24px}.tour span{font-weight:700;font-size:14px}.tour .pick{margin-top:12px}#side .tour h2{font-size:22px;margin:2px 0 6px}
+#story{padding:24px 0 40px}#story>h2,#story>p{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}#story>h2{font:800 28px/1.1 var(--title);margin-bottom:6px}
+#strip{position:relative;display:flex;gap:22px;list-style:none;margin:0;padding:22px max(16px,calc((100vw - 1240px)/2 + 3vw)) 12px;overflow-x:auto}
+#strip li{position:relative;flex:none;width:194px}#strip li>b{display:block;margin:12px 0 2px}#strip li>p{font-size:14px;color:var(--soft)}
+#strip li>button{position:absolute;inset:0;border-radius:24px}
+.shot{width:388px;height:800px;zoom:.5;border:8px solid #0b141c;border-radius:46px;background:#0b141c}[data-on] .shot{outline:8px solid var(--on);outline-offset:4px}
+.shot *{animation:none!important;transition:none!important}
+
+/* device */
+#phone{position:sticky;top:20px;align-self:start;width:100%;max-width:392px;margin:0 auto;height:clamp(640px,calc(100dvh - 48px),840px);border:10px solid #0b141c;border-radius:48px;background:#0b141c;box-shadow:0 18px 40px #0a2a4f55}
+@media(max-width:640px){#phone{position:relative;top:0;height:760px}}
+.scr{position:relative;display:flex;flex-direction:column;height:100%;border-radius:38px;overflow:hidden;background:var(--surface);color:var(--onSurface);isolation:isolate}
+.bar{display:flex;justify-content:space-between;align-items:center;width:100%;height:40px;padding:0 22px;font-size:14px;font-weight:700;z-index:1;flex:none}
+.bar svg{width:17px;height:17px}.bar span{display:flex;gap:6px}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;z-index:1}
+.keys{display:flex;justify-content:space-evenly;height:44px;z-index:1;flex:none}
+.keys button{width:80px;display:grid;place-items:center}.keys svg{width:19px;height:19px}
+.home .bar,.home .keys{color:#fff}
+
+/* app parts */
+.top{display:flex;align-items:center;height:60px;padding:0 6px 0 18px;gap:2px;flex:none}
+.top.bk{padding-left:4px}
+.top h2{flex:1;font:700 22px/1.15 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;flex:none}
+.ib:hover:not(:disabled){background:color-mix(in srgb,currentColor 9%,transparent)}
+.body{flex:1;min-height:0;overflow-y:auto;padding:0 16px 16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;width:100%;border-radius:28px;background:var(--primary);color:var(--onPrimary);font-weight:700;padding:0 24px}
+.btn.text{background:none;color:var(--primary);min-height:48px;width:auto;padding:0 14px}
+.btn:active{transform:scale(.98)}
+.foot{padding:8px 16px 10px;flex:none}
+.water{position:absolute;inset:auto 0 0;height:0;z-index:0;background:var(--water);transition:height .7s cubic-bezier(.3,1.3,.5,1)}
+.water svg{position:absolute;bottom:calc(100% - 1px);left:0;width:200%;height:18px;fill:var(--water);animation:w 9s linear infinite}
+@keyframes w{to{transform:translateX(-50%)}}
+.date{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.date p{text-align:center;font-weight:600}
+.hero{text-align:center;padding:6px 16px 14px}
+.hero strong{display:block;font:800 60px/1 var(--title);font-variant-numeric:tabular-nums}
+.hero em{font-style:normal;font-weight:600}
+.hero p{margin-top:8px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;padding-top:4px}
+.grid>*{display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:600;min-height:88px;align-content:start;border-radius:14px}
+.grid svg.g{width:52px;height:60px}
+.grid .plus{position:relative}.grid .plus .lu{position:absolute;top:18px}
+.w.in{animation:fill .6s cubic-bezier(.3,.8,.4,1)}.w.out{transform:translateY(52px)}@keyframes fill{from{transform:translateY(52px)}}
+.w.out{animation:drain .5s ease-in}@keyframes drain{from{transform:none}}
+.seg{display:flex;border:1px solid var(--outline);border-radius:24px;overflow:hidden}
+.seg button{flex:1;min-height:46px;text-align:center;font-weight:600}
+.seg button+button{border-left:1px solid var(--outline)}
+.seg [aria-pressed=true]{background:var(--secC);color:var(--onSecC);font-weight:700}
+.rng{display:flex;align-items:center;justify-content:space-between;margin:8px 0}.rng b{font-family:var(--title);font-size:17px}
+.chart{position:relative;display:flex;height:210px;margin-top:22px;border-bottom:1.5px solid var(--outline)}
+.chart button{position:relative;flex:1;height:100%;border-radius:8px 8px 0 0}
+.chart button:disabled{opacity:1}
+.chart i{position:absolute;bottom:0;left:14%;right:14%;border-radius:6px 6px 0 0;background:#40c4ff}
+.chart .met i{background:var(--primary)}.dk .chart button:not(.met) i{background:#1d6fa8}
+.chart [aria-pressed=true]{background:var(--cardHigh)}
+.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.ln path{fill:none;stroke:var(--onSurface);stroke-width:2;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.ax{display:flex;font-size:13px;color:var(--variant);margin:4px 0 12px}.ax span{flex:1;text-align:center;white-space:nowrap;overflow:visible}
+.key{font-size:14px;color:var(--variant)}
+.pickd{display:flex;align-items:center;gap:12px;width:100%;background:var(--cardHigh);border-radius:20px;padding:12px 16px;margin:12px 0;min-height:68px}
+.pickd>span{flex:1}.pickd b{display:block}
+.fig{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:4px 2px}.fig b{display:block;font:800 26px/1.1 var(--title)}.fig span{font-size:14px;color:var(--variant)}
+h3.s{font:700 14px/1.2 "Nunito Sans";color:var(--primary);padding:20px 4px 8px}
+.rows{display:flex;flex-direction:column;gap:2px}.rows>*{flex:none}
+.row{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;padding:8px 16px;background:var(--cardHigh);border-radius:5px}
+.rows>:first-child{border-radius:20px 20px 5px 5px}.rows>:last-child{border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.row .lu{width:20px;height:20px;color:var(--variant)}.row>span:not(.sw){flex:1}.row small,.small{display:block;font-size:14px;color:var(--variant)}
+.link{color:var(--primary);font-weight:700;min-height:44px}.swb{min-height:48px;display:grid;place-items:center}
+.sw{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--outline)}
+[aria-checked=true]>.sw{background:var(--primary);border-color:var(--primary)}[aria-checked=true]>.sw::after{left:22px;top:2px;width:24px;height:24px;background:var(--onPrimary)}
+.exp{height:0;overflow:hidden}.exp.on{height:auto}
+.rows .exp:not(.on){margin-top:-2px}.exp .row{border-radius:5px 5px 20px 20px}.rows>:first-child{transition:border-radius .3s}.rows:has(.exp:not(.on))>:first-child{border-radius:20px}
+.sl{display:block}.sl input{width:100%;margin:0;height:36px;accent-color:var(--primary)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step .ib{background:var(--secC);color:var(--onSecC)}.step b{font:800 30px/1.1 var(--title);white-space:nowrap}
+.field{padding:12px 0 20px}.field>b{display:block;margin-bottom:8px}
+.over{position:absolute;inset:0;z-index:5;display:flex;background:#0007}
+.sheet{align-self:end;width:100%;background:var(--card);border-radius:28px 28px 0 0;padding:24px 20px 28px}
+.sheet h2,.dlg h2{font:700 22px/1.2 var(--title);margin-bottom:14px}
+.dlg{margin:auto 24px;background:var(--cardHigh);border-radius:28px;padding:24px}.dlg div{display:flex;justify-content:flex-end;margin-top:16px}
+.opt{display:flex;align-items:center;gap:16px;min-height:56px;width:100%;padding:0 6px}.opt[role=radio]::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--outline)}.opt[role=radio][aria-checked=true]::before{border:6px solid var(--primary)}
+.snack{position:absolute;left:14px;right:14px;bottom:124px;z-index:4;display:flex;align-items:center;min-height:52px;padding:4px 6px 4px 18px;border-radius:8px;background:var(--inv);color:var(--onInv)}
+.snack span{flex:1}.snack button{color:var(--invP);font-weight:700;min-height:44px;padding:0 14px}
+.nav{display:flex;background:var(--card);height:72px;flex:none}.nav button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:700}.nav span{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}.nav [aria-current] span{background:var(--secC);color:var(--onSecC)}
+
+/* home screen */
+.home .scr{background:linear-gradient(170deg,#0288d1,#0d47a1 45%,#0a2a4f)}
+.launch{flex:1;display:flex;flex-direction:column;padding:24px 18px;color:#fff}
+.wid{position:relative;overflow:hidden;height:164px;border-radius:28px;background:var(--surface);color:var(--onSurface);display:flex;align-items:flex-end;padding:16px;isolation:isolate}
+.wid .lv{position:absolute;inset:auto 0 0;background:var(--water);z-index:-1;transition:height .6s}
+.wid .open{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}.wid strong{display:block;font:800 38px/1 var(--title)}
+.wid .ib{width:56px;height:56px;border-radius:28px;margin-left:8px;background:var(--secC);color:var(--onSecC)}.wid .ib.p{background:var(--primary);color:var(--onPrimary)}
+.app{display:grid;justify-items:center;gap:6px;margin-top:auto;align-self:center;font-size:14px;font-weight:600}
+.icon{width:64px;height:64px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#0d47a1,#0a2a4f)}.icon svg{width:100%;height:100%}
+.app .icon{box-shadow:0 0 0 1.5px #ffffff55}
+.welcome{flex:1;display:flex;flex-direction:column;text-align:center;padding:28px 24px 12px;gap:12px;position:relative;color:#e1f6ff}
+.welcome h2{font:800 36px/1.12 var(--title)}.welcome .btn{margin-top:auto;background:#e1f6ff;color:#0a2a4f}
+.art{position:absolute;bottom:-17%;left:41.5%;height:72%;transform:translateX(-50%)}
+.wel .scr{background:linear-gradient(135deg,#0d47a1,#0a2a4f)}.wel .bar,.wel .keys{color:#fff}
+.shade{align-self:start;width:100%;background:var(--surface);border-radius:0 0 28px 28px;padding:44px 14px 22px}
+.noti{background:var(--cardHigh);border-radius:24px;padding:16px}.noti header{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:6px}.noti .icon{width:24px;height:24px}
+.url{display:flex;align-items:center;background:var(--card);flex:none;padding-right:14px}.url b{display:block;font-size:15px}
+.doc h2{font:800 26px/1.2 var(--title);margin:20px 0 8px}.doc h3{font:700 17px/1.2 var(--title);margin:18px 0 4px}
+.prov{display:flex;align-items:center;gap:12px;font-weight:700;position:sticky;top:0;background:var(--surface);padding:12px 0 8px;z-index:1}
+.prov span{width:34px;height:34px;border-radius:10px;background:var(--secC);color:var(--onSecC);display:grid;place-items:center;font:800 15px var(--title)}
+.chip{display:inline-block;border:1px solid var(--outline);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:600;margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="map">
+    <h1>H₂Go! prototype</h1>
+    <p>The phone works: tap it like the real app. Drinking data is made up.</p>
+    <button class="play" data-a="step2:0">Walk the journey from install</button>
+    <h2>Jump to a screen</h2>
+    <nav class="jump" id="jump" aria-label="Screens"></nav>
+  </div>
+  <div id="phone"><div class="scr"></div></div>
+  <div id="side"></div>
+</main>
+<section id="story"><h2>The whole journey</h2><p>From install to everyday use. Tap any step to open it in the phone and carry on from there.</p><ol id="strip" tabindex="0" aria-label="Journey steps"></ol></section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="cup"><path d="M5 3H47L42.500 52a6 6 0 0 1-6 5.500H15.500a6 6 0 0 1-6-5.500Z"/></clipPath></svg>
+<script>
+{
+const $=s=>document.querySelector(s), OZ=29.5735;
+const P={back:'<path d="m12 19-7-7 7-7M19 12H5"/>',left:'<path d="m15 18-6-6 6-6"/>',right:'<path d="m9 18 6-6-6-6"/>',plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>',
+gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/>',glass:'<path d="M5.1 2h13.8a1 1 0 0 1 1 1.1l-1.7 17.1a2 2 0 0 1-2 1.8H7.8a2 2 0 0 1-2-1.8L4.1 3.1a1 1 0 0 1 1-1.1ZM5 12a5 5 0 0 1 7 0 5 5 0 0 0 7 0"/>',
+bell:'<path d="M10.3 21a2 2 0 0 0 3.4 0M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.500 18 8A6 6 0 0 0 6 8c0 4.500-1.400 6-2.700 7.300"/>',bellCheck:'<path d="M10.268 21a2 2 0 0 0 3.464 0M15 8l2 2 4-4M16.860 4.480A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .740-1.673 22 22 0 0 1-.824-.900"/>',bellOff:'<path d="M10.268 21a2 2 0 0 0 3.464 0M17 17H4a1 1 0 0 1-.740-1.673C4.590 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742M2 2l20 20M8.668 3.010A6 6 0 0 1 18 8c0 2.687.770 4.653 1.707 6.050"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',ruler:'<path d="M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',monitor:'<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+up:'<path d="M12 13v8M4 14.900A7 7 0 1 1 15.700 8h1.800a4.500 4.500 0 0 1 2.500 8.200M8 17l4-4 4 4"/>',down:'<path d="M12 13v8l-4-4M12 21l4-4M4.400 15.300A7 7 0 1 1 15.700 8h1.800a4.500 4.500 0 0 1 2.400 8.300"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
+shield:'<path d="M20 13c0 5-3.500 7.500-7.700 9a1 1 0 0 1-.600 0C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.600 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"/>',copyright:'<circle cx="12" cy="12" r="10"/><path d="M14.830 14.830a4 4 0 1 1 0-5.660"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+wifi:'<path d="M12 20h.01M2 8.800a15 15 0 0 1 20 0M5 12.900a10 10 0 0 1 14 0M8.500 16.400a5 5 0 0 1 7 0"/>',batt:'<rect width="16" height="10" x="2" y="7" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',tri:'<path d="M18 4v16L5 12z"/>',circ:'<circle cx="12" cy="12" r="8"/>'};
+const ic=n=>`<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+const ICON='<div class="icon"><svg viewBox="18 18 72 72" aria-hidden="true"><path fill="#E1F6FF" d="M19.790,66.840L28.250,33A4.100,4.100 0 0 1 33.630,30.140L79.010,46.660A4.100,4.100 0 0 1 81.290,52.310L75.240,64.720Q74.620,64.300 74,63.800Q66,57.400 58,63.800Q50,70.200 42,63.800Q34,57.400 26,63.800Q22.900,66.280 19.790,66.840Z"/><path fill="#40C4FF" d="M20,66Q23,65.400 26,63Q34,56.600 42,63Q50,69.400 58,63Q66,56.600 74,63Q74.770,63.610 75.540,64.110L67.870,79.820Q62.940,80.750 58,76.800Q50,70.400 42,76.800Q34,83.200 26,76.800Q22.050,73.640 18.100,73.600Z"/><path fill="#0288D1" d="M18.300,72.800Q22.150,72.920 26,76Q34,82.400 42,76Q50,69.600 58,76Q63.150,80.120 68.310,78.930L52.180,111.980A8.200,8.200 0 0 1 42.010,116.090L17.350,107.110A8.200,8.200 0 0 1 12.150,97.410Z"/><path fill="#40C4FF" d="M70.540,39.140A6.160,6.160 0 0 0 76.140,32.460C75.980,30.710 74.960,29.120 73.080,27.870C71.210,26.620 69.710,24.630 69.080,22.480C68.830,24.710 67.700,26.930 66.070,28.490C64.440,30.040 63.710,31.780 63.860,33.540A6.160,6.160 0 0 0 70.540,39.140Z"/></svg></div>';
+const ART=`<svg class="art" viewBox="8 20 78 98" aria-hidden="true">${ICON.match(/<path.*\/>/)[0]}</svg>`;
+const CUP='M5 3H47L42.500 52a6 6 0 0 1-6 5.500H15.500a6 6 0 0 1-6-5.500Z';
+const cup=(full,mv='')=>`<svg class="g" viewBox="0 0 52 60" aria-hidden="true"><path d="${CUP}" fill="var(--surface)" fill-opacity=".55"/>${full===1||mv?`<g clip-path="url(#cup)"><rect class="w ${mv}" x="0" y="8.5" width="52" height="52" fill="#0288d1"/></g>`:''}<path d="${CUP}" fill="none" stroke="${full===1?'#0288d1':'var(--outline)'}" stroke-width="2"${full==='+'?' stroke-dasharray="4 4"':''}/></svg>`;
+
+/* dates and sample data */
+const D=k=>new Date(k+'T12:00'), K=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const plus=(k,n)=>{const d=D(k);d.setDate(d.getDate()+n);return K(d)}, F=(k,o)=>D(k).toLocaleDateString('en-GB',o);
+const T=K(new Date());
+const fresh=()=>{
+  const log={},tgt={};let r=7;
+  for(let i=1;i<=420;i++){r=(r*1103515245+12345)%2147483648;const k=plus(T,-i),x=r/2147483648;
+    tgt[k]=i>75?1750:2000;log[k]=Array(x<.05?0:5+Math.floor(x*5.500)).fill(250)}
+  log[T]=Array(5).fill(250);
+  return{stack:[{s:'home'},{s:'day',d:T}],ob:true,unit:'ml',target:2000,glass:250,rem:true,freq:2,perm:'granted',theme:'system',log,tgt,range:'week',off:0,sel:T,nav:'icons',add:'button',due:true,backup:'',dlg:null,shade:false,snack:null,scen:'behind'}};
+let S=fresh(), pop=-1, drain=false, was=null, timer, lvl=0, wl=0;
+const top=()=>S.stack[S.stack.length-1], sum=k=>(S.log[k]||[]).reduce((a,b)=>a+b,0), tg=k=>k===T?S.target:(S.tgt[k]||S.target);
+const num=ml=>S.unit==='ml'?Math.round(ml):Math.round(ml/OZ), vol=ml=>`${num(ml)} ${S.unit}`;
+const gl=n=>`${n} ${n===1?'glass':'glasses'}`, hrs=()=>S.freq===1?'Every hour':`Every ${S.freq} hours`;
+const blocked=()=>S.rem&&S.perm!=='granted';
+
+/* screens */
+const bar=(t,extra='')=>`<div class="top bk"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><h2>${t}</h2>${extra}</div>`;
+const tabs=s=>S.nav==='bar'?`<nav class="nav" aria-label="Main">${[['day','Today','glass'],['history','History','chart']].map(([k,l,i])=>`<button data-a="tab:${k}" ${k===s?'aria-current="page"':''}><span>${ic(i)}</span>${l}</button>`).join('')}</nav>`:'';
+const stepper=(k,v)=>`<div class="step"><button class="ib" data-a="step:${k}:-1" aria-label="Less">${ic('minus')}</button><b>${vol(v)}</b><button class="ib" data-a="step:${k}:1" aria-label="More">${ic('plus')}</button></div>`;
+const units=()=>`<div class="seg">${[['ml','Millilitres'],['oz','Ounces']].map(([u,l])=>`<button data-a="unit:${u}" aria-pressed="${S.unit===u}">${l}</button>`).join('')}</div>`;
+const slider=()=>`<span class="sl"><label for="freq">${hrs()}</label><input id="freq" type="range" min="1" max="6" value="${S.freq}"></span>`;
+const period=h=>{const on=S.rem&&(!S.ob||!blocked());return`<div class="exp${on?' on':''}" ${on?'':'inert'}><div>${h}</div></div>`};
+const row=(i,l,sub,a,end='')=>`<button class="row" data-a="${a}">${ic(i)}<span>${l}${sub?`<small>${sub}</small>`:''}</span>${end&&ic(end)}</button>`;
+
+const V={
+home(){const c=sum(T),p=Math.min(100,c/S.target*100);return`<div class="launch">${S.ob?`<div class="wid"><div class="lv" style="height:${p}%"></div><button class="open" data-a="launch" aria-label="Open H₂Go!"><span><b>Today</b></span><span><strong>${num(c)}</strong>of ${vol(S.target)}</span></button><button class="ib" data-a="rm:${T}:last" ${c?'':'disabled'} aria-label="Remove a glass">${ic('minus')}</button><button class="ib p" data-a="add:${T}" aria-label="Add a glass">${ic('plus')}</button></div>`
+ :`<button class="wid" data-a="launch"><span><strong>H₂Go!</strong>Tap to set up and start tracking</span></button>`}<button class="app" data-a="launch">${ICON}H₂Go!</button></div>`},
+welcome:()=>`${ART}<div class="welcome"><h2>Start your healthy journey</h2><p>Just one tap to log your water, right from the app or your home screen.</p><button class="btn" data-a="go:setup">Continue</button></div>`,
+setup:()=>`${bar('Your preferences')}<div class="body"><div class="field"><b>Volume unit</b>${units()}</div><div class="field"><b>Daily target</b>${stepper('target',S.target)}</div><div class="field"><b>Your usual glass</b>${stepper('glass',S.glass)}</div><div class="field"><button class="opt" style="padding:0" role="switch" aria-checked="${S.rem}" data-a="rem" id="swrem"><span style="flex:1"><b>Remind me to drink</b><span class="small">${S.rem?'':'You can turn this on later'}</span></span><span class="sw"></span></button>${period(slider())}</div></div><div class="foot"><button class="btn" data-a="done">Start tracking</button></div>`,
+day(){const k=top().d,e=S.log[k]||[],c=sum(k),t=tg(k),left=Math.max(0,Math.ceil((t-c-1)/S.glass)),now=k===T,root=S.stack.length<3;
+ const msg=!now?(c>=t?'Goal reached that day':left?`${gl(left)} short of the goal`:''):c>=t?"Goal reached! You're awesome!":!e.length?'Ready for your first glass?':left<4?`Just ${left} more ${left===1?'glass':'glasses'} to hit your target!`:`${gl(e.length)} down, keep it flowing`;
+ return`${root?`<div class="top"><h2>${now?'Today':F(k,{weekday:'long'})}</h2>${S.nav==='icons'?`<button class="ib" data-a="go:history" aria-label="History">${ic('chart')}</button>`:''}<button class="ib" data-a="go:settings" aria-label="Settings">${ic('gear')}</button></div>`:bar(now?'Today':F(k,{weekday:'long'}))}
+ <div class="date"><button class="ib" data-a="day:-1" aria-label="Previous day">${ic('left')}</button><p>${F(k,{day:'numeric',month:'long',year:'numeric'})}</p><button class="ib" data-a="day:1" aria-label="Next day" ${now?'disabled':''}>${ic('right')}</button></div>
+ <div class="hero" aria-live="polite"><strong>${num(c)}</strong><em>of ${vol(t)}</em><p>${msg}</p></div>
+ <div class="body"><div class="grid">${e.map((g,i)=>`<button data-a="rm:${k}:${i}" aria-label="Remove this ${vol(g)} glass">${cup(1,i===pop?'in':'')}${vol(g)}</button>`).join('')}${Array.from({length:Math.max(left,drain?1:0)},(_,i)=>`<button data-a="add:${k}" aria-label="Fill a glass">${cup(0,!i&&drain?'out':'')}</button>`).join('')}${S.add==='tile'?`<button class="plus" data-a="add:${k}" aria-label="Add a glass">${cup('+')}${ic('plus')}Add</button>`:''}</div></div>
+ ${S.add==='button'?`<div class="foot"><button class="btn" data-a="add:${k}">${ic('plus')}Add a glass, ${vol(S.glass)}</button></div>`:''}${root?tabs('day'):''}`},
+history(){const r=S.range;let days=[],label,ax;
+ if(r==='year'){const y=D(T).getFullYear()+S.off;label=y;
+  days=Array.from({length:12},(_,m)=>{const ks=Object.keys(S.log).filter(k=>k<=T&&k.startsWith(`${y}-${String(m+1).padStart(2,'0')}`)),a=f=>ks.length?ks.reduce((s,k)=>s+f(k),0)/ks.length:0;return{k:`${y}-${String(m+1).padStart(2,'0')}-01`,v:a(sum),t:a(tg),off:!ks.length}});ax=[...'JFMAMJJASOND']}
+ else{let a,n;if(r==='week'){a=plus(T,-((D(T).getDay()+6)%7)+7*S.off);n=7;label=`${F(a,{day:'numeric',month:'short'})} – ${F(plus(a,6),{day:'numeric',month:'short',year:'numeric'})}`}
+  else{const d=D(T);d.setDate(1);d.setMonth(d.getMonth()+S.off);a=K(d);n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();label=F(a,{month:'long',year:'numeric'})}
+  days=Array.from({length:n},(_,i)=>{const k=plus(a,i);return{k,v:sum(k),t:tg(k),off:k>T||!S.log[k]}});ax=days.map((d,i)=>r==='week'?F(d.k,{weekday:'short'}):i%7?'':i+1)}
+ // days without data still carry the target, so the line spans the whole chart
+ days.forEach((d,i)=>{if(d.off)d.t=d.k>T?S.target:0});for(let i=days.length-2;i>=0;i--)if(!days[i].t)days[i].t=days[i+1].t;
+ const real=days.filter(d=>!d.off),max=Math.max(...days.map(d=>Math.max(d.v,d.t)),1)*1.080;
+ const sel=real.find(d=>d.k===S.sel)||real[real.length-1];
+ const first=Object.keys(S.log).sort()[0],met=real.filter(d=>d.v>=d.t-1).length;
+ return`${S.nav==='bar'?`<div class="top"><h2>History</h2><button class="ib" data-a="go:settings" aria-label="Settings">${ic('gear')}</button></div>`:bar('History')}<div class="body"><div class="seg">${['week','month','year'].map(x=>`<button data-a="range:${x}" aria-pressed="${x===r}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+ <div class="rng"><button class="ib" data-a="off:-1" aria-label="Earlier" ${days[0].k<=first?'disabled':''}>${ic('left')}</button><b>${label}</b><button class="ib" data-a="off:1" aria-label="Later" ${S.off?'':'disabled'}>${ic('right')}</button></div>
+ <p class="key">Dashed line: your target${r==='year'?', bars are daily averages':''}</p>
+ <div class="chart">${days.map(d=>`<button data-a="sel:${d.k}" class="${d.v>=d.t-1?'met':''}" aria-pressed="${d===sel}" ${d.off?'disabled':''} aria-label="${F(d.k,r==='year'?{month:'long'}:{day:'numeric',month:'long'})}, ${vol(d.v)}">${d.off?'':`<i style="height:${d.v/max*100}%"></i>`}</button>`).join('')}<svg class="ln" viewBox="0 0 ${days.length} 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${100-days[0].t/max*100}${days.map((d,i)=>`V${100-d.t/max*100}H${i+1}`).join('')}"/></svg></div><div class="ax">${ax.map(x=>`<span>${x}</span>`).join('')}</div>
+ ${sel?`<button class="pickd" data-a="${r==='year'?'month':'open'}:${sel.k}"><span><b>${F(sel.k,r==='year'?{month:'long',year:'numeric'}:{weekday:'long',day:'numeric',month:'long'})}</b>${vol(sel.v)} of ${vol(sel.t)}${r==='year'?' a day':''}</span>${r==='year'?'See month':'Edit day'}${ic('right')}</button>
+ <div class="fig"><div><b>${vol(real.reduce((a,d)=>a+d.v,0)/real.length)}</b><span>daily average</span></div><div><b>${met} of ${real.length}</b><span>${r==='year'?'months on target':'days on target'}</span></div></div>`:'<p>Nothing logged in this period.</p>'}</div>${tabs('history')}`},
+settings(){const th={system:['monitor','Same as phone'],light:['sun','Light'],dark:['moon','Dark']}[S.theme];
+ return`${bar('Settings')}<div class="body"><h3 class="s">Hydration</h3><div class="rows">${row('target','Daily target',vol(S.target),'dlg:target')}${row('glass','Glass size',vol(S.glass),'dlg:glass')}${row('ruler','Volume unit',S.unit==='ml'?'Millilitres':'Ounces','dlg:unit')}</div>
+ <h3 class="s">Reminders</h3><div class="rows"><div class="row">${ic(!S.rem?'bellOff':blocked()?'bell':'bellCheck')}<span>Drink reminders<small>${blocked()?'Your phone is blocking notifications for H₂Go!':S.rem?'When nothing is logged for a while':'Off'}</small>${blocked()?'<button class="link" data-a="go:sys">Open system settings</button>':''}</span><button role="switch" aria-checked="${S.rem}" aria-label="Drink reminders" data-a="rem" id="swrem" class="swb"><span class="sw"></span></button></div>${period(`<div class="row">${slider()}</div>`)}</div>
+ <h3 class="s">Appearance</h3><div class="rows">${row(th[0],'Theme',th[1],'dlg:theme')}</div>
+ <h3 class="s">Your data</h3><div class="rows">${row('up','Back up to Google Drive',S.backup||'Never backed up','backup')}${row('down','Restore a backup','','dlg:restore')}</div>
+ <h3 class="s">About</h3><div class="rows">${row('info','Version','0.1.0','copy','copy')}${row('shield','Privacy policy','','go:privacy','ext')}${row('copyright','Credits','Open source libraries','go:credits','right')}</div></div>`},
+credits:()=>`${bar('Credits')}<div class="body">${CREDITS.map(([p,m,l])=>`<div class="prov"><span>${m}</span>${p}</div><div class="rows">${l.map(([n,d,v,li,u])=>`<a class="row" style="color:inherit;text-decoration:none" href="${u}" target="_blank" rel="noopener"><span>${n}<small>${d}</small><span class="chip">${li}</span></span><small>${v}</small>${ic('ext')}</a>`).join('')}</div>`).join('')}</div>`,
+privacy:()=>`<div class="url"><button class="ib" data-a="back" aria-label="Close browser">${ic('x')}</button><span><b>Privacy Policy</b><span class="small">opatry.github.io/h2go</span></span></div><div class="body doc"><h2>Privacy Policy</h2><p>This privacy policy applies to the H₂Go! app for mobile devices.</p><h3>Data protection</h3><p>Access to data is limited to the local device. We do not store or process any user data on external servers.</p><h3>Data retention and deletion</h3><p>If you uninstall the app, all locally stored data is automatically deleted from your device.</p><p class="small" style="margin-top:20px">Shortened here. The app opens the full page on the website.</p></div>`,
+sys:()=>`${bar('App notifications')}<div class="body"><div class="rows"><button class="row" role="switch" aria-checked="${S.perm==='granted'}" data-a="sysperm"><span>All H₂Go! notifications<small>This screen belongs to Android</small></span><span class="sw"></span></button></div></div>`};
+
+const CREDITS=[
+['The Android Open Source Project','A',[['Compose Material 3','Material Design components','1.3.2','Apache 2.0','https://developer.android.com/jetpack/androidx/releases/compose-material3'],['Navigation 3','Screen navigation','1.2.2','Apache 2.0','https://developer.android.com/jetpack/androidx/releases/navigation3'],['Room','Local database','2.8.5','Apache 2.0','https://developer.android.com/jetpack/androidx/releases/room']]],
+['JetBrains','J',[['Kotlin','Programming language','2.4.21','Apache 2.0','https://kotlinlang.org'],['kotlinx.coroutines','Asynchronous programming','1.11.0','Apache 2.0','https://github.com/Kotlin/kotlinx.coroutines'],['kotlinx-datetime','Dates and times','0.6.2','Apache 2.0','https://github.com/Kotlin/kotlinx-datetime']]],
+['Koin','K',[['Koin','Dependency injection','4.2.2','Apache 2.0','https://insert-koin.io']]],
+['Lucide','L',[['Lucide','Icon set','','ISC','https://lucide.dev']]],
+['Mike Penz','M',[['AboutLibraries','Collects this list','15.3.0','Apache 2.0','https://github.com/mikepenz/AboutLibraries']]],
+['Fonts','F',[['M PLUS Rounded 1c','Titles','','OFL 1.1','https://fonts.google.com/specimen/M+PLUS+Rounded+1c'],['Nunito Sans','Text','','OFL 1.1','https://fonts.google.com/specimen/Nunito+Sans']]]];
+
+/* overlays */
+const radio=(a,cur,o)=>o.map(([v,l])=>`<button class="opt" role="radio" aria-checked="${v===cur}" data-a="${a}:${v}">${l}</button>`).join('');
+const dlg={
+target:()=>`<div class="sheet"><h2>Daily target</h2>${stepper('target',S.target)}<p class="small" style="margin-top:14px">Applies from today. Past days keep the target they had.</p></div>`,
+glass:()=>`<div class="sheet"><h2>Glass size</h2>${stepper('glass',S.glass)}<p class="small" style="margin-top:14px">Used for the next glasses. The ones you logged keep their size.</p></div>`,
+unit:()=>`<div class="sheet"><h2>Volume unit</h2>${radio('unit',S.unit,[['ml','Millilitres'],['oz','Ounces']])}</div>`,
+theme:()=>`<div class="sheet"><h2>Theme</h2>${radio('theme',S.theme,[['system','Same as phone'],['light','Light'],['dark','Dark']])}</div>`,
+perm:()=>`<div class="dlg"><h2>Allow H₂Go! to send you notifications?</h2><div><button class="btn text" data-a="perm:denied">Don't allow</button><button class="btn text" data-a="perm:granted">Allow</button></div></div>`,
+restore:()=>`<div class="dlg"><h2>Restore this backup?</h2><p>${S.backup?`${S.backup}. It replaces`:'No backup yet. Restoring one replaces'} the history and settings on this phone.</p><div><button class="btn text" data-a="close">Cancel</button><button class="btn text" data-a="restore" ${S.backup?'':'disabled'}>Restore</button></div></div>`};
+const shade=()=>`<div class="shade">${S.ob&&S.rem&&!blocked()&&S.due?`<div class="noti"><header>${ICON}<b>H₂Go!</b> now</header><b>Time for a glass?</b><p>Nothing logged for ${S.freq===1?'an hour':S.freq+' hours'}. You're at ${num(sum(T))} of ${vol(S.target)}.</p><button class="btn text" style="margin:6px 0 -8px -14px" data-a="nadd">Add a glass</button></div>`:`<p style="text-align:center">${S.due===false?`Glass added, ${num(sum(T))} of ${vol(S.target)}`:'No notifications'}</p>`}</div>`;
+
+/* notes beside the phone */
+const MAP=[['Outside the app',[['home','Home screen widget','v1.1'],['reminder','Reminder','v1.2']]],['First launch',[['welcome','Welcome','v1.0'],['setup','Preferences','v1.0']]],['Tracking',[['today','Today','v1.0'],['past-day','Past day','v1.1'],['history','History','v1.1']]],['Settings',[['app-settings','Settings','v1.2'],['credits','Credits','new'],['privacy','Privacy policy','new']]]];
+const N={
+home:['Home screen widget',['The water level is the progress, like in the app.','Tap the number to open the app. Plus and minus log without opening it.','Before setup, the whole widget opens onboarding.'],'Is minus worth the space, or is plus enough?'],
+reminder:['Reminder',['Comes only when nothing is logged for the chosen time.','"Add a glass" logs it without opening the app.'],'Should reminders stop at night, and once the goal is reached?'],
+welcome:['Welcome',['Shown only when no preferences are saved, decided before the first screen.','Full-screen brand gradient, with the glass from the icon running off the bottom edge. It looks the same in light and dark.'],'Is this screen needed, or could Preferences greet people directly?'],
+setup:['Preferences',['Adds the daily target and glass size that the current app lacks.','Unit follows the phone region. Reminders start off, and Android asks for permission only when they are turned on.'],'Should weight and gender suggest a target here (issue 13)?'],
+today:['Today',['The screen fills with water as you drink.','Tap an empty glass to fill one, a full glass to drain one, with Undo. The spec asks for a confirmation dialog. The bottom button stays, as the obvious way in.','The arrows reach yesterday without opening History.'],'Try both layout options below: which add control and navigation feel right?'],
+'past-day':['Past day',['The same screen as Today with another date, so there is nothing new to learn.','Each day keeps the target it had at the time.'],'How far back should editing go?'],
+history:['History',['Strong bars met the target, pale ones fell short. The dashed line shows when the target changed: look at Month or Year, further back.','Tap a bar for its total, then open the day to edit it.'],'Are the average and days on target enough, or do you want streaks?'],
+'app-settings':['Settings',['A full screen rather than the bottom sheet in the spec. Changes apply at once, with no Save.','The bell shows the state: checked, crossed out, or plain when Android blocks it. The way out sits in the same item, like in family-app (situation: Reminders blocked).','Theme is phone, light or dark, without Material You.','Your data arrives with v1.3 and stays hidden until then.'],'For the spec, later: backup and restore, or one Google Drive sync switch?'],
+credits:['Credits',['Grouped by maker with sticky headers and license tags, like family-app.','Built from AboutLibraries data. The app would list every dependency; this is a selection.'],'Reuse the maker logos from family-app in place of these initials?'],
+privacy:['Privacy policy',['Opens the existing website page in a browser tab, so there is one text to maintain.'],'The published text mentions Firebase and analytics. Will the app use them?']};
+const name=()=>S.shade?'reminder':({day:top().d===T?'today':'past-day',settings:'app-settings',sys:'app-settings'})[top().s]||top().s;
+const SC=[['new','New user'],['behind','Afternoon, behind'],['last','One glass to go'],['blocked','Reminders blocked']];
+
+function side(){const n=name(),[t,pts,q]=N[n],pick=(a,cur,o)=>`<div class="pick">${o.map(([v,l])=>`<button data-a="${a}:${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`;
+ $('#side').innerHTML=`${S.step>=0?`<div class="tour"><span>Step ${S.step+1} of ${J.length}</span><h2>${J[S.step][0]}</h2><p>${J[S.step][1]}</p><div class="pick"><button data-a="step2:${S.step-1}" ${S.step?'':'disabled'}>Back</button><button data-a="step2:${S.step+1}" aria-pressed="true" ${S.step<J.length-1?'':'disabled'}>Next step</button><button data-a="leave">Leave</button></div></div>`:''}<h2>${t}</h2><ul>${pts.map(x=>`<li>${x}</li>`).join('')}</ul><p class="q">${q}</p><h2>Situation</h2>${pick('scen',S.scen,SC)}<h2>Layout options</h2><span class="lab">Add a glass with</span>${pick('opt:add',S.add,[['button','Bottom button'],['tile','Plus in the grid (spec)']])}<span class="lab">Reach History from</span>${pick('opt:nav',S.nav,[['icons','Top icon'],['bar','Bottom bar (spec)']])}`;
+ $('#jump').innerHTML=MAP.map(([g,l])=>`<b class="lab">${g}</b>${l.map(([k,x,v])=>`<button data-a="jump:${k}" ${k===n?'aria-current="true"':''}>${x}<span>${v}</span></button>`).join('')}`).join('')}
+
+const frame=()=>{const t=top();return `<div class="water" style="height:${lvl*.86}%"><svg viewBox="0 0 800 18" preserveAspectRatio="none"><path d="M0 9Q50-6 100 9T200 9T300 9T400 9T500 9T600 9T700 9T800 9V18H0Z"/></svg></div><button class="bar" data-a="shade" aria-label="Open notifications"><span>14:40</span><span>${ic('wifi')}${ic('batt')}</span></button><div class="view">${V[t.s]()}</div><div class="keys"><button data-a="back" aria-label="Android back">${ic('tri')}</button><button data-a="home" aria-label="Android home">${ic('circ')}</button></div>${S.snack?`<div class="snack" role="status"><span>${S.snack.t}</span>${S.snack.u?'<button data-a="undo">Undo</button>':''}</div>`:''}${S.dlg||S.shade?`<div class="over" data-a="close">${S.shade?shade():dlg[S.dlg]()}</div>`:''}`};
+let last='';
+function draw(){
+ const t=top(),scr=$('#phone .scr'),id=JSON.stringify(t),act=document.activeElement?.dataset?.a,aid=document.activeElement?.id,inScr=scr.contains(document.activeElement),y=id===last?$('#phone .body')?.scrollTop:0;
+ const forced=S.theme!=='system';$('#phone').style.colorScheme=forced?S.theme:'';
+ const root=document.documentElement.dataset.theme,dk=forced?S.theme==='dark':root?root==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+ $('#phone').className=(t.s==='home'?'home ':t.s==='welcome'?'wel ':'')+(dk?'dk':'');
+ const L=t.s==='day'?Math.min(100,sum(t.d)/tg(t.d)*100):0;
+ scr.innerHTML=frame();
+ if(!L)$('#phone .water').style.visibility='hidden';
+ const ex=$('#phone .exp'),on=ex?.classList.contains('on');if(ex&&was&&was.s===t.s&&was.on!==on&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const f=[{height:'0px',opacity:0},{height:ex.firstChild.scrollHeight+'px',opacity:1}];ex.animate(on?f:f.reverse(),{duration:300,easing:'ease'})}was=ex?{s:t.s,on}:null;
+ const lv=$('#phone .lv');if(lv){const h=lv.style.height;lv.style.height=wl+'%';lv.offsetHeight;lv.style.height=h;wl=parseFloat(h)}$('#phone .water').offsetHeight;$('#phone .water').style.height=L*.86+'%';lvl=L;
+ if(y)$('#phone .body').scrollTop=y;last=id;pop=-1;if(drain){drain=false;if(sum(t.d)>=tg(t.d)-1)setTimeout(draw,520)}
+ side();story();
+ const f=aid&&document.getElementById(aid)||act&&[...document.querySelectorAll(inScr?'#phone [data-a]':'main>div:not(#phone) [data-a]')].find(e=>e.dataset.a===act);f?.focus({preventScroll:true});
+ const h='#'+name();if(location.hash!==h)try{history.replaceState(null,'',h)}catch{}
+ window.claude?.hot?.snapshot?.(()=>({...S,day:T}));
+}
+/* the journey: every step sets the app up from scratch, so any step can be opened directly */
+const J=[
+['Installed','Nothing is set up yet. The widget and the icon both open onboarding.',()=>{S.stack=[{s:'home'}]}],
+['Welcome','One sentence says what the app does.',()=>{}],
+['Preferences','Unit, target and glass are filled in already, so one tap is enough.',()=>{S.stack=[{s:'home'},{s:'setup'}]}],
+['Reminders, if wanted','Turning reminders on is the only thing that brings up the Android question.',()=>{S.stack=[{s:'home'},{s:'setup'}];S.rem=true;S.dlg='perm'}],
+['First day, empty','The main screen, ready for the first glass.',()=>{J0();app([])}],
+['Logging','Each tap fills a glass and raises the water.',()=>{J0(5);app([])}],
+['Reminder','Too long without a glass: log it right from the notification.',()=>{J0(5);S.due=true;S.stack=[{s:'home'}];S.shade=true}],
+['Widget','Or log it from the home screen.',()=>{J0(6);S.stack=[{s:'home'}]}],
+['Goal reached','The screen is full.',()=>{J0(8);app([])}],
+['Weeks later, History','Which days met the target, and the average.',()=>{weeks();app([{s:'history'}])}],
+['Fixing yesterday','Open a day from its bar and add the forgotten glass.',()=>{weeks();app([{s:'history'},{s:'day',d:plus(T,-1)}])}],
+['Settings','Change the target, reminders or theme at any time.',()=>{weeks();app([{s:'settings'}])}]];
+const J0=(n=0)=>Object.assign(S,{ob:true,rem:true,perm:'granted',log:{[T]:Array(n).fill(250)}}), weeks=()=>{const{nav,add,theme}=S;S=Object.assign(fresh(),{nav,add,theme,scen:''});S.log[plus(T,-1)]=Array(7).fill(250)};
+const setStep=i=>{A.scen('new');S.scen='';J[i][2]();S.step=i};
+let shotKey='';
+function story(){
+ const key=[S.nav,S.add,S.theme,$('#phone').classList.contains('dk')].join();
+ if(key!==shotKey){shotKey=key;const keep=S,dk=$('#phone').classList.contains('dk')?'dk ':'';
+  $('#strip').innerHTML=J.map(([t,c],i)=>{setStep(i);const x=top(),L=x.s==='day'?Math.min(100,sum(x.d)/tg(x.d)*100)*.86:0;
+   const h=frame().replace(/ id="[^"]*"/g,'').replace(/(class="water" style="height:)[^"]*/,`$1${L}%${L?'':';visibility:hidden'}`);
+   return`<li><div class="shot ${dk}${x.s==='home'?'home':x.s==='welcome'?'wel':''}" style="color-scheme:${S.theme==='system'?'inherit':S.theme}" inert><div class="scr">${h}</div></div><button data-a="step2:${i}" aria-label="Open step ${i+1}, ${t}"></button><b>${i+1}. ${t}</b><p>${c}</p></li>`}).join('');
+  S=keep}
+ [...$('#strip').children].forEach((e,i)=>e.toggleAttribute('data-on',i===S.step));
+}
+function snack(t,u){clearTimeout(timer);S.snack={t,u};timer=setTimeout(()=>{S.snack=null;draw()},5000)}
+const app=s=>S.stack=[{s:'home'},{s:'day',d:T},...s];
+const addTo=k=>{(S.log[k]=S.log[k]||[]).push(S.glass);pop=S.log[k].length-1;S.snack=null};
+const snap=(v,st)=>Math.max(1,Math.round(v/st))*st;
+const steps=()=>S.unit==='ml'?{target:250,glass:50}:{target:4*OZ,glass:OZ};
+const A={
+back(){if(S.dlg||S.shade){S.dlg=null;S.shade=false}else if(S.stack.length===2&&top().s==='day'&&top().d!==T)top().d=T;else if(S.stack.length>1)S.stack.pop()},
+home(){S.stack=[{s:'home'}];S.dlg=null;S.shade=false},
+launch(){S.ob?app([]):S.stack=[{s:'home'},{s:'welcome'}]},
+go(s){if(s==='setup')S.stack.pop();S.stack.push({s})},
+tab(s){S.stack=s==='day'?[{s:'home'},{s:'day',d:T}]:[{s:'home'},{s:'day',d:T},{s}]},
+done(){S.ob=true;app([])},
+add(k){addTo(k)},
+nadd(){addTo(T);S.due=false},
+rm(k,i){const l=S.log[k];i=i==='last'?l.length-1:+i;const g=l.splice(i,1)[0];if(top().s!=='home')drain=true,snack('Glass removed',{k,i,g})},
+undo(){const u=S.snack.u;S.log[u.k].splice(u.i,0,u.g);pop=S.log[u.k].length-1;S.snack=null},
+day(n){pop=-1;const d=plus(top().d,+n);if(d<=T)top().d=d;S.snack=null},
+range(r){S.range=r;S.off=0},off(n){S.off+=+n},sel(k){S.sel=k},
+open(d){S.stack.push({s:'day',d})},
+month(k){const a=D(k),b=D(T);S.range='month';S.off=(a.getFullYear()-b.getFullYear())*12+a.getMonth()-b.getMonth()},
+dlg(k){S.dlg=k},close(){S.dlg=null;S.shade=false},
+step(k,n){const st=steps()[k],lim=k==='target'?[500,6000]:[50,1000],v=snap(S[k],st)+n*st;if(v>=lim[0]&&v<=lim[1])S[k]=v},
+unit(u){if(u!==S.unit){S.unit=u;for(const k of['target','glass'])S[k]=snap(S[k],steps()[k])}S.dlg=null},
+theme(t){S.theme=t;S.dlg=null},
+rem(){S.rem=!S.rem;if(S.rem&&S.perm==='ask')S.dlg='perm'},
+perm(p){S.perm=p;S.dlg=null},sysperm(){S.perm=S.perm==='granted'?'denied':'granted'},
+shade(){S.shade=true},
+backup(){S.backup='Last backup today, 14:40';S.saved=JSON.stringify({log:S.log,tgt:S.tgt,target:S.target,glass:S.glass,unit:S.unit});snack('Backed up to Google Drive')},
+restore(){Object.assign(S,JSON.parse(S.saved));S.dlg=null;snack('Backup restored')},
+copy(){snack('Version copied')},
+opt(k,v){S[k]=v;if(name()!=='today')app([])},
+scen(x){const{nav,add,theme}=S;S=Object.assign(fresh(),{nav,add,theme,scen:x});clearTimeout(timer);
+ if(x==='new')Object.assign(S,{ob:false,log:{[T]:[]},tgt:{},rem:false,perm:'ask',due:null,stack:[{s:'home'},{s:'welcome'}]});
+ if(x==='last')S.log[T]=Array(7).fill(250);
+ if(x==='blocked'){S.perm='denied';app([{s:'settings'}])}},
+leave(){delete S.step},
+step2(i){setStep(+i);const b=$('#strip'),e=b.children[i];b.scrollTo({left:e.offsetLeft-b.clientWidth/2+e.clientWidth/2,behavior:'smooth'})},
+jump(n){delete S.step;S.dlg=null;S.shade=false;S.snack=null;
+ if(n==='welcome'||n==='setup'){if(S.ob)A.scen('new');S.stack=[{s:'home'},{s:n}];return}
+ if(!S.ob&&n!=='home'&&n!=='privacy'&&n!=='credits')A.scen('behind');
+ ({home(){A.home()},reminder(){A.home();S.due=true;if(!S.rem||blocked()){S.rem=true;S.perm='granted'}S.shade=true},today(){app([])},'past-day'(){app([{s:'history'},{s:'day',d:plus(T,-1)}])},history(){app([{s:'history'}])},'app-settings'(){app([{s:'settings'}])},credits(){app([{s:'settings'},{s:'credits'}])},privacy(){app([{s:'settings'},{s:'privacy'}])}})[n]?.()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.classList.contains('over')&&e.target!==b)return;
+ const[f,...x]=b.dataset.a.split(':');A[f](...x);draw()});
+document.addEventListener('input',e=>{if(e.target.id==='freq'){S.freq=+e.target.value;$('label[for=freq]').textContent=hrs()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){A.back();draw()}});
+const fromHash=()=>{const n=location.hash.slice(1);if(N[n]&&n!==name()){A.jump(n);draw()}};
+addEventListener('hashchange',fromHash);
+const mo=new MutationObserver(draw);mo.observe(document.documentElement,{attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+const start=d=>{if(d?.stack&&d.day===T){S={...fresh(),...d,snack:null};draw()}else{const n=location.hash.slice(1);if(N[n])A.jump(n);draw()}};
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
