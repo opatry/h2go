@@ -106,7 +106,7 @@ android {
 
 dependencies {
     constraints {
-        implementation("androidx.concurrent:concurrent-futures:1.2.0") {
+        implementation(libs.androidx.concurrent.futures) {
             because("androidx.compose.ui:ui-test-junit4 needs 1.2.0; the androidTest classpath must match the runtime one")
         }
     }
@@ -145,11 +145,14 @@ dependencies {
 
     ksp(libs.androidx.room.compiler)
 
+    implementation(platform(libs.compose.bom))
     implementation(libs.androidx.ui.tooling.preview.android)
-    implementation(libs.androidx.ui.tooling)
+    debugImplementation(platform(libs.compose.bom))
+    debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     androidTestImplementation(projects.androidTestUtil)
+    androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
 

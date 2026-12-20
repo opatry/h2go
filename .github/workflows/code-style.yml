@@ -13,8 +13,7 @@ jobs:
     - name: 🕵🏻‍♂️ Detekt
       run: |
         ./gradlew --no-daemon --parallel --console=plain \
-          detektAll \
-          -x detektRelease -x detektReleaseUnitTest
+          detektAll
         echo "### Detekt Report" >> $GITHUB_STEP_SUMMARY
         if [ -f build/reports/detekt/detekt.txt ]; then
           echo '```' >> $GITHUB_STEP_SUMMARY
