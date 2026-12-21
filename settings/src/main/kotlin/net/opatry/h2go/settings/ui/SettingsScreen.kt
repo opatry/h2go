@@ -120,6 +120,7 @@ fun SettingsScreen(
     onOpenPrivacyPolicy: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    developerSection: (@Composable () -> Unit)? = null,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -148,6 +149,7 @@ fun SettingsScreen(
         onOpenCredits = onOpenCredits,
         onOpenPrivacyPolicy = onOpenPrivacyPolicy,
         onOpenNotificationSettings = onOpenNotificationSettings,
+        developerSection = developerSection,
     )
 }
 
@@ -166,6 +168,7 @@ internal fun SettingsScreen(
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    developerSection: (@Composable () -> Unit)? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val clipboard = LocalClipboard.current
@@ -204,6 +207,7 @@ internal fun SettingsScreen(
                 onOpenCredits = onOpenCredits,
                 onOpenPrivacyPolicy = onOpenPrivacyPolicy,
                 onOpenNotificationSettings = onOpenNotificationSettings,
+                developerSection = developerSection,
             )
         }
     }
@@ -242,6 +246,7 @@ private fun SettingsContent(
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    developerSection: (@Composable () -> Unit)?,
 ) {
     val preferences = ready.preferences
     Column(
@@ -354,6 +359,7 @@ private fun SettingsContent(
                 )
             }
         }
+        developerSection?.invoke()
     }
 }
 

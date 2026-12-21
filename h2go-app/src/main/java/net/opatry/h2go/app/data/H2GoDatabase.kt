@@ -31,6 +31,9 @@ import net.opatry.h2go.tracking.data.DailyRecordDao
 import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.GlassEntity
 
+/** File name of the database of the user, in the app's database folder. */
+const val DATABASE_NAME = "database"
+
 @Database(
     entities = [
         UserPreferencesEntity::class,

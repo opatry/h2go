@@ -24,11 +24,12 @@ package net.opatry.h2go.app.data.di
 
 import androidx.room.Room
 import net.opatry.h2go.app.data.H2GoDatabase
+import net.opatry.h2go.app.dev.databaseName
 import org.koin.dsl.module
 
 val databaseModule = module {
     single {
-        Room.databaseBuilder<H2GoDatabase>(get(), "database")
+        Room.databaseBuilder<H2GoDatabase>(get(), databaseName(get()))
             .build()
     }
 

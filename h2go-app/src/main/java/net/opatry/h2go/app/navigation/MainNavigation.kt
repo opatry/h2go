@@ -32,6 +32,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import net.opatry.h2go.app.dev.devToolsEntries
+import net.opatry.h2go.app.dev.devToolsSettingsSection
 import net.opatry.h2go.app.platform.appVersionName
 import net.opatry.h2go.app.platform.openInCustomTab
 import net.opatry.h2go.app.platform.rememberNotificationSettings
@@ -101,6 +103,8 @@ fun MainNavigation(
                 )
             }
 
+            devToolsEntries(backStack)
+
             settingsEntries(
                 appVersion = appVersion,
                 onBack = { backStack.removeLastOrNull() },
@@ -108,6 +112,7 @@ fun MainNavigation(
                 onOpenUrl = { url -> context.openInCustomTab(url) },
                 onRequestNotificationPermission = requestNotificationPermission,
                 onOpenNotificationSettings = openNotificationSettings,
+                developerSection = devToolsSettingsSection(backStack),
             )
         },
     )
