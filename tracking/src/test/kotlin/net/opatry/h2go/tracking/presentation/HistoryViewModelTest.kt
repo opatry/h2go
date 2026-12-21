@@ -203,6 +203,57 @@ class HistoryViewModelTest {
     }
 
     @Test
+    fun `given a year, when drilling down into a month, then should show that month`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+        viewModel.selectRange(HistoryRangeOption.Year)
+        runCurrent()
+
+        // When
+        viewModel.drillDown(LocalDate(2026, 10, 1))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.range).isEqualTo(HistoryRangeOption.Month)
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 10, 1))
+    }
+
+    @Test
+    fun `given a month, when drilling down into a day, then should show the week of that day`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+        viewModel.selectRange(HistoryRangeOption.Month)
+        runCurrent()
+
+        // When
+        viewModel.drillDown(LocalDate(2026, 12, 16))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.range).isEqualTo(HistoryRangeOption.Week)
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 14))
+    }
+
+    @Test
+    fun `given a week, when drilling down, then should stay on the week`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+
+        // When
+        viewModel.drillDown(LocalDate(2026, 12, 16))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.range).isEqualTo(HistoryRangeOption.Week)
+    }
+
+    @Test
     fun `given a week, when switching to month, then should show the month of its first day`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()

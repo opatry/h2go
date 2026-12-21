@@ -108,6 +108,18 @@ class HistoryViewModel(
         selection.update { it.copy(start = history.period.next().start) }
     }
 
+    /** Opens the finer period of the bar at [date]: a month of the year, or the week of a day of the month. */
+    fun drillDown(date: LocalDate) {
+        val history = shown ?: return
+        val range = when (history.period.range) {
+            HistoryRange.Year -> HistoryRange.Month
+            HistoryRange.Month -> HistoryRange.Week
+            HistoryRange.Week -> return
+        }
+        selectedDate.value = null
+        selection.update { Selection(range, start = date) }
+    }
+
     fun selectBar(date: LocalDate) {
         selectedDate.value = date
     }

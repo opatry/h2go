@@ -67,6 +67,7 @@ import net.opatry.h2go.tracking.presentation.HistoryRangeOption
 import net.opatry.h2go.tracking.presentation.HistoryUiState
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
 import net.opatry.h2go.tracking.ui.component.HistoryChart
+import net.opatry.h2go.tracking.ui.component.SwipeablePeriod
 import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.ChevronLeft
 import net.opatry.lucideicons.ChevronRight
@@ -98,6 +99,7 @@ fun HistoryScreen(
         onShowPrevious = viewModel::showPrevious,
         onShowNext = viewModel::showNext,
         onSelectBar = viewModel::selectBar,
+        onDrillDown = viewModel::drillDown,
         onOpenDay = onOpenDay,
         onBack = onBack,
     )
@@ -111,6 +113,7 @@ internal fun HistoryScreen(
     onShowPrevious: () -> Unit,
     onShowNext: () -> Unit,
     onSelectBar: (LocalDate) -> Unit,
+    onDrillDown: (LocalDate) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -125,7 +128,14 @@ internal fun HistoryScreen(
             HistoryUiState.Idle -> Box(modifier = modifier)
             is HistoryUiState.Ready -> HistoryContent(
                 state = uiState,
-                callbacks = HistoryCallbacks(onSelectRange, onShowPrevious, onShowNext, onSelectBar, onOpenDay),
+                callbacks = HistoryCallbacks(
+                    onSelectRange,
+                    onShowPrevious,
+                    onShowNext,
+                    onSelectBar,
+                    onDrillDown,
+                    onOpenDay
+                ),
                 modifier = modifier,
             )
         }
@@ -137,6 +147,7 @@ private data class HistoryCallbacks(
     val onShowPrevious: () -> Unit,
     val onShowNext: () -> Unit,
     val onSelectBar: (LocalDate) -> Unit,
+    val onDrillDown: (LocalDate) -> Unit,
     val onOpenDay: (LocalDate) -> Unit,
 )
 
@@ -165,23 +176,41 @@ private fun HistoryContent(
             onShowPrevious = callbacks.onShowPrevious,
             onShowNext = callbacks.onShowNext,
         )
+        SwipeablePeriod(
+            periodKey = state.periodStart to state.range,
+            canGoPrevious = state.canGoPrevious,
+            canGoNext = state.canGoNext,
+            onShowPrevious = callbacks.onShowPrevious,
+            onShowNext = callbacks.onShowNext,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+        ) {
+            if (state.hasData) {
+                HistoryChart(
+                    bars = state.bars,
+                    labelOf = { date -> formatters.labelOf(state.range, date) },
+                    describe = { bar -> describeBar(bar, state.isOunce, formatters) },
+                    selectedDate = state.selectedBar?.date,
+                    onSelect = { date ->
+                        // A year is a set of months to open, not a day to inspect.
+                        if (state.range == HistoryRangeOption.Year) {
+                            callbacks.onDrillDown(date)
+                        } else {
+                            callbacks.onSelectBar(date)
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                H2GoEmptyState(
+                    icon = LucideIcons.ChartColumnLight,
+                    title = stringResource(R.string.tracking_history_empty),
+                    description = stringResource(R.string.tracking_history_empty_description),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
         if (state.hasData) {
-            HistoryChart(
-                bars = state.bars,
-                labelOf = { date -> formatters.labelOf(state.range, date) },
-                describe = { bar -> describeBar(bar, state.isOunce, formatters) },
-                selectedDate = state.selectedBar?.date,
-                onSelect = callbacks.onSelectBar,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-            )
-            Summary(state, onOpenDay = callbacks.onOpenDay)
-        } else {
-            H2GoEmptyState(
-                icon = LucideIcons.ChartColumnLight,
-                title = stringResource(R.string.tracking_history_empty),
-                description = stringResource(R.string.tracking_history_empty_description),
-                modifier = Modifier.weight(1f),
-            )
+            Summary(state, onOpenDay = callbacks.onOpenDay, onShowWeek = callbacks.onDrillDown)
         }
     }
 }
@@ -223,6 +252,7 @@ private fun PeriodNavigation(
 private fun Summary(
     state: HistoryUiState.Ready,
     onOpenDay: (LocalDate) -> Unit,
+    onShowWeek: (LocalDate) -> Unit,
 ) {
     val selected = state.selectedBar
     Column(
@@ -243,6 +273,11 @@ private fun Summary(
             if (state.range != HistoryRangeOption.Year) {
                 TextButton(onClick = { onOpenDay(selected.date) }) {
                     Text(text = stringResource(R.string.tracking_open_day))
+                }
+            }
+            if (state.range == HistoryRangeOption.Month) {
+                TextButton(onClick = { onShowWeek(selected.date) }) {
+                    Text(text = stringResource(R.string.tracking_show_week))
                 }
             }
         }
