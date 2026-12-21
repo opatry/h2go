@@ -41,6 +41,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
     onOpenUrl: (String) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
 ) {
     entry<SettingsRoutes.Settings> {
@@ -51,6 +52,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
             onOpenPrivacyPolicy = { onOpenUrl(LegalLinks.PRIVACY_POLICY) },
             onRequestNotificationPermission = onRequestNotificationPermission,
             onOpenNotificationSettings = onOpenNotificationSettings,
+            onCopyText = onCopyText,
             developerSection = developerSection,
         )
     }

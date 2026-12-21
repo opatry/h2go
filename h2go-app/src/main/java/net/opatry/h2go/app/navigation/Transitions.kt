@@ -42,8 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -123,20 +123,25 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.DisappearingScree
     content: @Composable () -> Unit,
 ) {
     val cardCorner = MaterialTheme.shapes.large.cornerRadius()
-    val cornerRadius by transition.animateDp(
+    val cornerRadius = transition.animateDp(
         transitionSpec = { liftSpec },
         label = "cornerRadius",
     ) { state ->
         if (state == EnterExitState.PostExit) cardCorner else 0.dp
     }
-    val shadowElevation by transition.animateDp(
+    val shadowElevation = transition.animateDp(
         transitionSpec = { liftSpec },
         label = "shadowElevation",
     ) { state ->
         if (state == EnterExitState.PostExit) SHADOW_ELEVATION else 0.dp
     }
     Box(
-        modifier = Modifier.shadow(shadowElevation, RoundedCornerShape(cornerRadius), clip = shadowElevation > 0.dp),
+        // read in the layer: the card changes on every frame of the transition, without recomposing the screen
+        modifier = Modifier.graphicsLayer {
+            this.shadowElevation = shadowElevation.value.toPx()
+            shape = RoundedCornerShape(cornerRadius.value)
+            clip = shadowElevation.value > 0.dp
+        },
     ) {
         content()
     }

@@ -22,18 +22,25 @@
 
 package net.opatry.h2go.designsystem.component
 
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -137,5 +144,58 @@ class PreferenceComponentsTest {
         // Then
         onNodeWithText(resources.getQuantityString(R.plurals.design_system_reminder_frequency, 4, 4)).assertExists()
         assertThat(hours).isEqualTo(4)
+    }
+
+    @Test
+    fun givenSwitchItem_whenTappingItsLabel_thenShouldToggleAndBeAnnouncedAsALabelledSwitch() = runComposeUiTest {
+        // Given
+        var isOn by mutableStateOf(false)
+        setContent {
+            H2GoTheme {
+                H2GoListGroup {
+                    row { shapes ->
+                        H2GoSwitchItem(checked = isOn, onCheckedChange = { isOn = it }, shapes = shapes) {
+                            Text("Reminders")
+                        }
+                    }
+                }
+            }
+        }
+        onNodeWithText("Reminders")
+            .assertIsOff()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+
+        // When
+        onNodeWithText("Reminders").performClick()
+
+        // Then
+        onNodeWithText("Reminders").assertIsOn()
+    }
+
+    @Test
+    fun givenBottomSheet_whenAChoiceClosesIt_thenShouldSlideOutBeforeItIsDismissed() = runComposeUiTest {
+        // Given
+        var isDismissed = false
+        setContent {
+            H2GoTheme {
+                H2GoBottomSheet(title = "Theme", onDismiss = { isDismissed = true }) { close ->
+                    TextButton(onClick = close) { Text("Dark") }
+                }
+            }
+        }
+        waitForIdle()
+        val restingTop = onNodeWithText("Dark").getUnclippedBoundsInRoot().top
+        mainClock.autoAdvance = false
+
+        // When
+        onNodeWithText("Dark").performClick()
+        mainClock.advanceTimeBy(100)
+
+        // Then
+        assertThat(isDismissed).isFalse()
+        assertThat(onNodeWithText("Dark").getUnclippedBoundsInRoot().top).isGreaterThan(restingTop)
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertThat(isDismissed).isTrue()
     }
 }

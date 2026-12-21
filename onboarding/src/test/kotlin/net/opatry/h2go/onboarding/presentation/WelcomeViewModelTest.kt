@@ -23,6 +23,9 @@
 package net.opatry.h2go.onboarding.presentation
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import net.opatry.h2go.onboarding.domain.CheckUserPreferencesExistUseCase
@@ -42,6 +45,10 @@ class WelcomeViewModelTest {
         // Given
         val repository = FakeUserPreferencesRepository(initialPreferences = aUserPreferences())
         val viewModel = WelcomeViewModel(CheckUserPreferencesExistUseCase(repository))
+        val collectedEvents = mutableListOf<WelcomeEvent>()
+        val eventCollectorJob = launch(UnconfinedTestDispatcher()) {
+            viewModel.events.toList(collectedEvents)
+        }
 
         // When
         viewModel.checkUserPreferences()
@@ -49,7 +56,9 @@ class WelcomeViewModelTest {
         // Then
         assertThat(viewModel.uiState.value).isEqualTo(WelcomeUiState.Idle)
         advanceUntilIdle()
-        assertThat(viewModel.uiState.value).isEqualTo(WelcomeUiState.NavigateToMain)
+        eventCollectorJob.cancel()
+        assertThat(collectedEvents).containsExactly(WelcomeEvent.NavigateToMain)
+        assertThat(viewModel.uiState.value).isEqualTo(WelcomeUiState.Idle)
     }
 
     @Test
@@ -57,6 +66,10 @@ class WelcomeViewModelTest {
         // Given
         val repository = FakeUserPreferencesRepository(initialPreferences = null)
         val viewModel = WelcomeViewModel(CheckUserPreferencesExistUseCase(repository))
+        val collectedEvents = mutableListOf<WelcomeEvent>()
+        val eventCollectorJob = launch(UnconfinedTestDispatcher()) {
+            viewModel.events.toList(collectedEvents)
+        }
 
         // When
         viewModel.checkUserPreferences()
@@ -64,6 +77,8 @@ class WelcomeViewModelTest {
         // Then
         assertThat(viewModel.uiState.value).isEqualTo(WelcomeUiState.Idle)
         advanceUntilIdle()
+        eventCollectorJob.cancel()
         assertThat(viewModel.uiState.value).isEqualTo(WelcomeUiState.ShowWelcome)
+        assertThat(collectedEvents).isEmpty()
     }
 }

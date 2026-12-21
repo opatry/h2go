@@ -61,9 +61,9 @@ private val SummaryBottomSpacing = 8.dp
 private val SelectedDayMinHeight = 96.dp
 
 @Composable
-internal fun DailyStats(state: HistoryUiState.Ready) {
+internal fun DailyStats(state: HistoryUiState.Ready, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(bottom = SummaryBottomSpacing)
             .semantics { liveRegion = LiveRegionMode.Polite },
@@ -92,10 +92,11 @@ internal fun SelectedDay(
     state: HistoryUiState.Ready,
     onOpenDay: (LocalDate) -> Unit,
     onShowWeek: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     AnimatedContent(
         targetState = state.selectedBar,
-        modifier = Modifier.fillMaxWidth().heightIn(min = SelectedDayMinHeight),
+        modifier = modifier.fillMaxWidth().heightIn(min = SelectedDayMinHeight),
         contentKey = { bar -> bar?.date },
         transitionSpec = { fadeIn(tween(H2GoMotion.SHORT)) togetherWith fadeOut(tween(H2GoMotion.SHORT)) },
         label = "selectedDay",

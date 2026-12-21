@@ -29,17 +29,21 @@ import kotlin.time.Duration.Companion.hours
 
 /** Settings for previews, so UI files do not need the domain types. */
 internal fun previewSettingsState(
-    volumeUnit: VolumeUnit = VolumeUnit.Milliliter,
+    isOunce: Boolean = false,
     themeMode: ThemeMode = ThemeMode.System,
+    areRemindersEnabled: Boolean = true,
     isReminderBlocked: Boolean = true,
-) = SettingsUiState.Ready(
-    preferences = UserPreferences(
-        dailyTarget = volumeUnit.defaultDailyTarget,
-        glassVolume = volumeUnit.defaultGlassVolume,
-        volumeUnit = volumeUnit,
-        areNotificationsEnabled = true,
-        notificationsFrequency = 2.hours,
-        themeMode = themeMode,
-    ),
-    isReminderBlocked = isReminderBlocked,
-)
+): SettingsUiState.Ready {
+    val volumeUnit = if (isOunce) VolumeUnit.Oz else VolumeUnit.Milliliter
+    return SettingsUiState.Ready(
+        preferences = UserPreferences(
+            dailyTarget = volumeUnit.defaultDailyTarget,
+            glassVolume = volumeUnit.defaultGlassVolume,
+            volumeUnit = volumeUnit,
+            areNotificationsEnabled = areRemindersEnabled,
+            notificationsFrequency = 2.hours,
+            themeMode = themeMode,
+        ),
+        isReminderBlocked = isReminderBlocked,
+    )
+}

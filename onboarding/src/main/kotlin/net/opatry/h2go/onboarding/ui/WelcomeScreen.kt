@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -58,6 +59,7 @@ import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
 import net.opatry.h2go.designsystem.component.H2GoImmersive
 import net.opatry.h2go.onboarding.R
+import net.opatry.h2go.onboarding.presentation.WelcomeEvent
 import net.opatry.h2go.onboarding.presentation.WelcomeUiState
 import net.opatry.h2go.onboarding.presentation.WelcomeViewModel
 import net.opatry.h2go.onboarding.ui.WelcomeScreenTestTag.CONTINUE_BUTTON
@@ -76,12 +78,21 @@ fun WelcomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    when (uiState) {
-        WelcomeUiState.Idle -> LaunchedEffect(uiState) {
-            viewModel.checkUserPreferences()
+    val currentOnNavigateToMain by rememberUpdatedState(onNavigateToMain)
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                WelcomeEvent.NavigateToMain -> currentOnNavigateToMain()
+            }
         }
+    }
+    // After the collector above, so that it cannot miss the event.
+    LaunchedEffect(viewModel) {
+        viewModel.checkUserPreferences()
+    }
 
-        WelcomeUiState.NavigateToMain -> onNavigateToMain()
+    when (uiState) {
+        WelcomeUiState.Idle -> Unit
         WelcomeUiState.ShowWelcome -> WelcomeScreen(onContinueClicked = onContinueClicked)
     }
 }

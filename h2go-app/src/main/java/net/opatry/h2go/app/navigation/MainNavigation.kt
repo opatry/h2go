@@ -39,6 +39,7 @@ import net.opatry.h2go.app.dev.devToolsSettingsSection
 import net.opatry.h2go.app.platform.SystemBarIcons
 import net.opatry.h2go.app.platform.appVersionName
 import net.opatry.h2go.app.platform.openInCustomTab
+import net.opatry.h2go.app.platform.rememberCopyToClipboard
 import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
 import net.opatry.h2go.app.platform.statusBarUsesDarkIcons
@@ -63,6 +64,7 @@ fun MainNavigation(
     val appVersion = remember(context) { context.appVersionName() }
     val requestNotificationPermission = rememberPermissionRequest()
     val openNotificationSettings = rememberNotificationSettings()
+    val copyToClipboard = rememberCopyToClipboard()
 
     val isImmersive = backStack.lastOrNull() in immersiveRoutes
     val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE
@@ -125,6 +127,7 @@ fun MainNavigation(
                 onOpenUrl = { url -> context.openInCustomTab(url) },
                 onRequestNotificationPermission = requestNotificationPermission,
                 onOpenNotificationSettings = openNotificationSettings,
+                onCopyText = copyToClipboard,
                 developerSection = devToolsSettingsSection(backStack),
             )
         },

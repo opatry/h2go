@@ -51,11 +51,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.chartSelection
+import net.opatry.h2go.designsystem.component.H2GoBottomSheet
 import net.opatry.h2go.designsystem.component.H2GoButton
 import net.opatry.h2go.designsystem.component.H2GoEmptyState
 import net.opatry.h2go.designsystem.component.H2GoImmersive
 import net.opatry.h2go.designsystem.component.H2GoListGroup
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
+import net.opatry.h2go.designsystem.component.H2GoSwitchItem
 import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.h2goListItemColors
@@ -130,6 +132,28 @@ private fun Catalogue(bottomPadding: Dp) {
                     row { shapes ->
                         ListItem(onClick = {}, shapes = shapes, colors = h2goListItemColors()) { Text(name) }
                     }
+                }
+            }
+        }
+        CatalogueSection("H2GoSwitchItem") {
+            var isOn by remember { mutableStateOf(true) }
+            H2GoListGroup {
+                row { shapes ->
+                    H2GoSwitchItem(checked = isOn, onCheckedChange = { isOn = it }, shapes = shapes) {
+                        Text("The whole row is the switch")
+                    }
+                }
+                row(visible = isOn) { shapes ->
+                    ListItem(shapes = shapes, colors = h2goListItemColors()) { Text("Shown when it is on") }
+                }
+            }
+        }
+        CatalogueSection("H2GoBottomSheet") {
+            var isOpen by remember { mutableStateOf(false) }
+            H2GoButton(onClick = { isOpen = true }) { Text("Open") }
+            if (isOpen) {
+                H2GoBottomSheet(title = "Title", onDismiss = { isOpen = false }) { close ->
+                    H2GoButton(onClick = close, modifier = Modifier.fillMaxWidth()) { Text("Close") }
                 }
             }
         }

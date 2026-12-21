@@ -23,6 +23,7 @@
 package net.opatry.h2go.app.platform
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -30,7 +31,11 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 
 /**
  * Asks Android for permission to post notifications. Does nothing before Android 13,
@@ -61,3 +66,13 @@ fun rememberNotificationSettings(): () -> Unit {
 
 /** Version name of the installed app, for the settings screen. */
 fun Context.appVersionName(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+
+/** Copies a text to the clipboard. The screen tells the user about it. */
+@Composable
+fun rememberCopyToClipboard(): (String) -> Unit {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    return { text ->
+        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text))) }
+    }
+}

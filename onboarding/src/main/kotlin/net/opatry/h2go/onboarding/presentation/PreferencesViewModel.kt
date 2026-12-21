@@ -24,6 +24,7 @@ package net.opatry.h2go.onboarding.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -79,7 +80,7 @@ class PreferencesViewModel(
     fun savePreferences() {
         val readyState = _uiState.value as? PreferencesUiState.Ready ?: return
         viewModelScope.launch {
-            _uiState.update { readyState.copy(isSaving = true) }
+            setSaving(true)
             val preferences = readyState.preferences
             try {
                 saveInitialUserPreferencesUseCase(
@@ -89,11 +90,22 @@ class PreferencesViewModel(
                     areNotificationsEnabled = preferences.areNotificationsEnabled,
                     notificationsFrequency = preferences.notificationsFrequency,
                 )
-                _uiState.update { readyState.copy(isSaving = false) }
                 _eventsFlow.emit(PreferencesEvent.NavigateToMain)
+            } catch (e: CancellationException) {
+                throw e
             } catch (@Suppress("detekt:TooGenericExceptionCaught") e: Exception) {
-                _uiState.update { readyState.copy(isSaving = false) }
                 _eventsFlow.emit(PreferencesEvent.Error(e.message))
+            } finally {
+                setSaving(false)
+            }
+        }
+    }
+
+    private fun setSaving(isSaving: Boolean) {
+        _uiState.update { state ->
+            when (state) {
+                PreferencesUiState.Idle -> state
+                is PreferencesUiState.Ready -> state.copy(isSaving = isSaving)
             }
         }
     }
