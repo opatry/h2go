@@ -32,11 +32,7 @@ import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.DailyRecordRow
 import net.opatry.h2go.tracking.data.entity.GlassEntity
 
-@Dao
-interface DailyRecordDao {
-    /** One row per glass left on that day, in the order they were logged. Empty when the day has no record. */
-    @Query(
-        """
+private const val RECORD_WITH_GLASSES = """
         SELECT record.*,
             glass.id AS glass_id,
             glass.date AS glass_date,
@@ -47,11 +43,23 @@ interface DailyRecordDao {
             glass.updatedAt AS glass_updatedAt
         FROM daily_record AS record
         LEFT JOIN glass ON glass.date = record.date AND glass.isRemoved = 0
-        WHERE record.date = :date
-        ORDER BY glass.loggedAt, glass.id
-        """
-    )
+"""
+
+@Dao
+interface DailyRecordDao {
+    /** One row per glass left on that day, in the order they were logged. Empty when the day has no record. */
+    @Query(RECORD_WITH_GLASSES + "WHERE record.date = :date ORDER BY glass.loggedAt, glass.id")
     fun getRecord(date: String): Flow<List<DailyRecordRow>>
+
+    /** Rows of the days from [from] to [to] included, in date order then logging order. */
+    @Query(
+        RECORD_WITH_GLASSES + "WHERE record.date BETWEEN :from AND :to ORDER BY record.date, glass.loggedAt, glass.id"
+    )
+    fun getRecords(from: String, to: String): Flow<List<DailyRecordRow>>
+
+    /** Date of the oldest record, or null when nothing was ever logged. */
+    @Query("SELECT MIN(date) FROM daily_record")
+    fun getFirstDate(): Flow<String?>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertRecordIfMissing(record: DailyRecordEntity)

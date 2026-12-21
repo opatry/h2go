@@ -37,6 +37,12 @@ interface DailyRecordRepository {
     /** Returns false when there is no such glass to remove. The glass stays in storage, flagged as removed. */
     suspend fun removeGlass(glassId: String, removedAt: Instant): Boolean
 
+    /** The records from [from] to [to], both included, in date order. Days without a record are absent. */
+    fun observeRecords(from: LocalDate, to: LocalDate): Flow<List<DailyRecord>>
+
+    /** Date of the oldest record, or null when nothing was ever logged. */
+    fun observeFirstRecordDate(): Flow<LocalDate?>
+
     /** Changes the target of [date] if it has a record, and does nothing otherwise. */
     suspend fun updateTarget(date: LocalDate, target: Int, unit: VolumeUnit)
 }

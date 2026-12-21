@@ -43,6 +43,15 @@ class DailyRecordRepositoryImpl(
         .map(mapper::toDomain)
         .distinctUntilChanged()
 
+    override fun observeRecords(from: LocalDate, to: LocalDate): Flow<List<DailyRecord>> =
+        dao.getRecords(from.toString(), to.toString())
+            .map(mapper::toDomainList)
+            .distinctUntilChanged()
+
+    override fun observeFirstRecordDate(): Flow<LocalDate?> = dao.getFirstDate()
+        .map { it?.let(LocalDate::parse) }
+        .distinctUntilChanged()
+
     override suspend fun addGlass(date: LocalDate, target: Int, unit: VolumeUnit, glass: Glass) {
         dao.addGlass(
             record = DailyRecordEntity(date = date.toString(), target = target, unit = unit.name),
