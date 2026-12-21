@@ -183,7 +183,7 @@ class HistoryViewModelTest {
     }
 
     @Test
-    fun `given no record before this week, when showing the previous period, then should stay on this week`() = runViewModelTest {
+    fun `given no record before this week, when showing the previous period, then should stay`() = runViewModelTest {
         // Given
         val viewModel = createViewModel(records = FakeDailyRecordRepository())
         viewModel.loadHistory()
@@ -228,7 +228,7 @@ class HistoryViewModelTest {
     }
 
     @Test
-    fun `given history already loaded, when loading again, then should keep showing the same history`() = runViewModelTest {
+    fun `given history loaded, when loading again, then should keep the same period`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()
         viewModel.loadHistory()
