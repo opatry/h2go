@@ -24,6 +24,8 @@ package net.opatry.h2go.tracking.ui
 
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +51,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
+import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.component.H2GoEmptyState
 import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
@@ -195,10 +198,17 @@ private fun ChartCard(
     formatters: HistoryFormatters,
     modifier: Modifier = Modifier,
 ) {
+    // The card groups the chart with its legend. An empty period has neither, its message sits on the background.
+    val cardColor by animateColorAsState(
+        targetValue = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (state.hasData) 1f else 0f),
+        animationSpec = tween(H2GoMotion.SHORT),
+        label = "chartCard",
+    )
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = cardColor,
+        contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(modifier = Modifier.padding(ChartCardPadding)) {
             SwipeablePeriod(
