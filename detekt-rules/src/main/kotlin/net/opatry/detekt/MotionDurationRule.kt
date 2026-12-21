@@ -49,6 +49,7 @@ class MotionDurationRule(config: Config = Config.empty) : Rule(config) {
         private val durations = listOf(Timing("durationMillis", 0), Timing("delayMillis", 1))
 
         private val firstSpec = listOf(Timing("animationSpec", 0))
+        private val animatedSpec = listOf(Timing("animationSpec", 1))
         private val requiredTimings = mapOf(
             "AnimatedVisibility" to listOf(Timing("enter", 2), Timing("exit", 3)),
             "AnimatedContent" to listOf(Timing("transitionSpec", 2)),
@@ -94,18 +95,18 @@ class MotionDurationRule(config: Config = Config.empty) : Rule(config) {
     }
 
     private fun checkDefaultTiming(name: String, call: KtCallExpression) {
-        val required = requiredTimings[name]
-            ?: listOf(Timing("animationSpec", 1)).takeIf { animateAsState.matches(name) }
-            ?: return
-        val missing = required.filter { call.argumentOf(it) == null }
+        val missing = timingsOf(name).filter { call.argumentOf(it) == null }
         if (missing.isNotEmpty()) {
             call.report("Set ${missing.joinToString(" and ") { it.name }} of $name, with a duration from H2GoMotion")
         }
     }
 
+    private fun timingsOf(name: String): List<Timing> = requiredTimings[name]
+        ?: if (animateAsState.matches(name)) animatedSpec else emptyList()
+
     private fun KtCallExpression.argumentOf(timing: Timing): KtValueArgument? {
         val arguments = valueArguments.filterNot { it is KtLambdaArgument }
-        return arguments.find { it.getArgumentName()?.asName?.asString() == timing.name }
+        return arguments.find { it.getArgumentName()?.run { asName.asString() } == timing.name }
             ?: arguments.getOrNull(timing.position)?.takeUnless { it.isNamed() }
     }
 
