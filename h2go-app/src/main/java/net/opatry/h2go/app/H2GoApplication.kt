@@ -24,6 +24,7 @@ package net.opatry.h2go.app
 
 import android.app.Application
 import net.opatry.h2go.app.data.di.databaseModule
+import net.opatry.h2go.app.dev.devToolsModules
 import net.opatry.h2go.app.di.appModule
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.onboarding.di.onboardingModule
@@ -49,6 +50,7 @@ class H2GoApplication : Application(), KoinStartup, KoinComponent {
     override fun onKoinStartup() = koinConfiguration {
         androidContext(this@H2GoApplication)
         modules(
+            *devToolsModules.toTypedArray(),
             databaseModule,
             preferencesModule,
             onboardingModule,

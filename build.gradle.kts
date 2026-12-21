@@ -56,6 +56,13 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.app.data.H2GoDatabase*",
     "net.opatry.h2go.app.data.di.*",
     "net.opatry.h2go.app.navigation.*",
+    // debug developer tools: menu screens and the database switch need an Android runtime; the fake history is tested
+    "net.opatry.h2go.app.dev.ui.*",
+    "net.opatry.h2go.app.dev.DevMenuViewModel",
+    "net.opatry.h2go.app.dev.DevMenuRoute",
+    "net.opatry.h2go.app.dev.DevToolsKt",
+    "net.opatry.h2go.app.dev.data.DevDataSets*",
+    "net.opatry.h2go.app.dev.data.AppRestartKt",
     "net.opatry.h2go.app.ComposableSingletons*",
     "net.opatry.h2go.app.H2GoApplication",
     // drives the platform splash screen view, needs an Android runtime; its timing is tested on its own
