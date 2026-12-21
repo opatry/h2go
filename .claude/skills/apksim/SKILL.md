@@ -11,30 +11,20 @@ Invoke through the `android` CLI as `android apksim`. Examples set `ANDROID_CLI_
 
 ## When to use it
 
-Good for a quick, device-free check of a debug build: the Today screen, the history, settings, onboarding, a multi-step tap flow, and whether the app starts at all.
+Good for a quick, device-free check of a debug build: onboarding, the Today screen, settings, and multi-step tap flows.
 
-Not enough on its own for:
-- the home screen widget (it is not an in-app screen; check it on a device or emulator),
-- anything that depends on system bars, notifications, intents or the IME,
-- real-device performance, sensors, or fidelity to Android's behavior.
+Not tested on H2Go: the home screen widget, notifications, intents, the IME, and real-device performance. Use an emulator or a device for those.
 
-Use an emulator or a device pass for those.
+## Capabilities
 
-## Capabilities and limits
+Verified on H2Go with the debug build (`net.opatry.h2go.debug`):
+- Launches the app to its first screen in about 0.2 s after the launch (`activityIdle ... 230 ms`); a fresh run (`--fresh`) starts at onboarding.
+- Screenshots (`screenshot`), view-tree dump (`ctl dump-views`, JSON), and input state (`input state`).
+- Taps (`input tap X Y`) reach the app: the onboarding "Continue" button at (540, 2260) moved to the preferences screen. A tap reports `handled=3/3` when consumed.
+- `ctl quit` ends the run cleanly (exit 0); `--timeout` ends it with exit 124.
+- `adbd --instance NAME --headless --no-register --port N` starts and listens; `--no-register` keeps it off the shared adb server.
 
-Ported from the Family App project, where these were checked. Not yet re-verified on H2Go: confirm the first launch on this app before relying on it.
-
-Checked on the other project:
-- Boots the debug APK to its first screen about 2 seconds after launch; images and strings render.
-- Screenshots of the full display, view-tree dump as JSON, touch (`tap`, `swipe`), keys (`BACK`, `ENTER`, ...), text input, logcat.
-- `adbd` exposes an instance to the adb server; `adb devices` lists it and `adb shell` works.
-- Two instances ran at the same time without conflict.
-
-Not tested, from documentation or design:
-- Edge-to-edge with no status or navigation bar unless `--system-bars` is passed.
-- `input tap` reports `handled=N/M` when the app consumed the touch; it does not confirm which element reacted.
-- The IME, predictive back gestures, performance and real sensors are not covered by the runtime's fidelity.
-- More than two concurrent instances, and RAM/CPU per instance, are not measured.
+Not measured: more than one concurrent instance on H2Go, RAM/CPU per instance, `swipe`, `key`, `text`, `logcat`, and `adbd` attached to `adb`.
 
 ## Build
 
@@ -102,4 +92,4 @@ ANDROID_CLI_APKSIM=1 android apksim -- adbd --instance <name> --headless
 
 ## Known noise
 
-The launch log may include `Install failed` and `knownSigner permission` warnings. The app ran in every test on the other project despite them. Exit code 2 is the signal that the app did not start.
+The launch log shows `AconfigStorageReadException` and `android.xr` warnings from the framework. The app ran normally despite them. Exit code 2 is the signal that the app did not start.
