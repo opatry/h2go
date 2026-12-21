@@ -141,13 +141,29 @@ Full reference: `design/brand.html`.
         *   A notification is triggered if no water has been logged within the configured frequency (e.g., 2 hours).
         *   The notification includes an action button to "Add a glass," which updates the daily consumption without opening the app.
 
-### Epic 6: Data Management (V1.1 - Nice to Have)
+### Epic 6: Google Drive Sync (V1.3)
 
-*   **FS-6.1: Backup Data:** As a user, I want an option to back up my consumption history and settings to a remote service (e.g., Google Drive) so I don't lose my data.
-*   **FS-6.2: Restore Data:** As a user who has reinstalled the app or switched devices, I want to restore my data from my cloud backup.
+Sync is optional but encouraged during onboarding: the app stays fully usable offline and without a Google account.
+
+*   **FS-6.1: Sync Data:** As a user, I want my consumption history and settings kept in sync with my Google Drive so I never lose them and find them on all my devices.
     *   **Acceptance Criteria:**
-        *   A "Restore" action in the app settings prompts me to select a backup file.
-        *   Restoring the data overwrites the local database with the contents of the backup.
+        *   Once sync is on, changes are sent automatically. There is no manual backup or restore action.
+        *   Logging water never waits for the network. Changes made offline are synced later.
+        *   Changes from several devices are merged: a glass logged on either device is kept, and a removed glass does not come back.
+        *   The app only accesses its own data in the user's Drive.
+*   **FS-6.2: Set Up Sync During Onboarding:** As a user, when I first open the app, I want to sign in with Google so I get my data back, or start syncing from day one.
+    *   **Acceptance Criteria:**
+        *   Onboarding encourages signing in with Google by explaining the benefits (data kept safe, same data on all devices). Signing in is the main action.
+        *   A visible secondary action skips the step, without a warning or a second prompt.
+        *   If synced data exists, it is restored, sync is turned on, and I go straight to the main screen without the configuration screen.
+        *   If there is none, sync is turned on and I continue to the configuration screen.
+        *   If sign-in is cancelled or fails, I can retry or continue without sync.
+*   **FS-6.3: Manage Sync in Settings:** As a user, I want to turn sync on or off at any time.
+    *   **Acceptance Criteria:**
+        *   A switch turns sync on, asking me to sign in if needed, or off.
+        *   The account in use, the last sync time and any sync problem are visible.
+        *   Turning sync on when both the phone and Drive hold data merges them.
+        *   Turning sync off keeps the data on the phone.
 
 ## 5. Non-Functional Requirements
 
@@ -164,8 +180,8 @@ Full reference: `design/brand.html`.
 *   **Asynchronicity:** Kotlin Coroutines for all background tasks (DB access, etc.).
 *   **Persistence:** Room Persistence Library. DAOs will use `suspend` functions for writes and return `Flow` for reactive reads.
 *   **Date/Time:** `kotlinx-datetime` for all date and time operations.
-*   **I/O:** `kotlinx-io` for any file operations (e.g., backup/restore).
-*   **Serialization:** `kotlinx-serialization` for any JSON parsing (e.g., backup/restore).
+*   **I/O:** `kotlinx-io` for any file operations (e.g., sync).
+*   **Serialization:** `kotlinx-serialization` for any JSON parsing (e.g., sync).
 
 ### 5.3. Platform & Compatibility
 
@@ -183,6 +199,7 @@ Full reference: `design/brand.html`.
 
 1.  **Onboarding Flow:**
     *   `App Launch (First Time)` -> `Welcome Screen` -> `Configuration Screen` -> `Main Dashboard`.
+    *   With sync (V1.3): `Welcome Screen` -> `Google Sign-In (optional)` -> `Main Dashboard` if synced data exists, otherwise `Configuration Screen`.
 2.  **Main App Flow:**
     *   `Main Dashboard (Today)` <-> `History Screen`
     *   `Main Dashboard (Today)` -> `Settings Bottom Sheet`
@@ -215,3 +232,5 @@ Full reference: `design/brand.html`.
 | **QA-5** | History Navigation        | 1. In history, switch between Week/Month/Year views. 2. Verify date range and graph update correctly. 3. Use prev/next arrows and verify navigation.                                                                         | `[ ] PASS` `[ ] FAIL` |
 | **QA-6** | Notifications             | 1. Enable notifications for 1 hour. 2. Log a glass. 3. Wait >1 hour without logging. 4. Verify notification appears. 5. Tap 'Add a glass' action. 6. Verify data updates without app opening.                                | `[ ] PASS` `[ ] FAIL` |
 | **QA-7** | Edit Past Day             | 1. Go to history. 2. Select a past day. 3. Add a glass to that day. 4. Go back to history graph. 5. Verify the bar for that day has updated correctly.                                                                       | `[ ] PASS` `[ ] FAIL` |
+| **QA-8** | Sync, New User            | 1. Launch app first time. 2. Sign in with an account without synced data. 3. Verify config screen appears. 4. Save and log a glass. 5. Verify settings show sync on and a recent sync time.                                  | `[ ] PASS` `[ ] FAIL` |
+| **QA-9** | Sync, Returning User      | 1. Reinstall the app, or use a second device. 2. Sign in with the account from QA-8. 3. Verify main screen opens with previous history and settings. 4. Log a glass offline. 5. Go online and verify it reaches the other device. | `[ ] PASS` `[ ] FAIL` |
