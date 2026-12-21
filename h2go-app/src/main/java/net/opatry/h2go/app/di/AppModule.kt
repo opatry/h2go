@@ -27,9 +27,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import net.opatry.h2go.app.data.credits.AboutLibrariesParser
 import net.opatry.h2go.app.data.credits.ResourceLibrariesRepository
+import net.opatry.h2go.app.diagnostics.buildAppLogger
 import net.opatry.h2go.app.platform.AndroidNotificationPermission
 import net.opatry.h2go.app.presentation.AppViewModel
 import net.opatry.h2go.app.widget.WidgetSync
+import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.settings.domain.LibrariesRepository
 import org.koin.android.ext.koin.androidContext
@@ -37,6 +39,7 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val appModule = module {
+    single<AppLogger> { buildAppLogger() }
     single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
     single<LibrariesRepository> { ResourceLibrariesRepository(androidContext(), AboutLibrariesParser()) }
 

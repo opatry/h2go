@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.UserPreferences
@@ -43,6 +44,7 @@ class SettingsViewModel(
     private val observeUserPreferencesUseCase: ObserveUserPreferencesUseCase,
     private val applyPreferencesUseCase: ApplyPreferencesUseCase,
     private val notificationPermission: NotificationPermission,
+    private val logger: AppLogger,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SettingsUiState>(SettingsUiState.Idle)
@@ -109,6 +111,7 @@ class SettingsViewModel(
         )
         viewModelScope.launch {
             applyPreferencesUseCase(preferences)
+            logger.event("preferences_changed")
         }
     }
 }

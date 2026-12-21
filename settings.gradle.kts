@@ -44,6 +44,7 @@ rootProject.name = "H2Go"
 
 include(":detekt-rules")
 include(":design-system")
+include(":diagnostics")
 include(":lucide-icons")
 include(":h2go-app")
 include(":preferences")

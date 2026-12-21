@@ -43,6 +43,7 @@ import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.tracking.fake.aUserPreferences
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -59,6 +60,7 @@ import kotlin.time.Instant
 class TodayViewModelTest {
     private val preferences = FakeUserPreferencesRepository()
     private val records = FakeDailyRecordRepository()
+    private val logger = RecordingAppLogger()
     private var timeAsleep = Duration.ZERO
     private val viewModels = mutableListOf<TodayViewModel>()
 
@@ -73,6 +75,7 @@ class TodayViewModelTest {
     private fun TestScope.createViewModel(
         startTime: String = "2026-12-21T10:00:00Z",
         preferences: FakeUserPreferencesRepository = this@TodayViewModelTest.preferences,
+        logger: RecordingAppLogger = this@TodayViewModelTest.logger,
     ): TodayViewModel {
         val origin = currentTime
         val clock = object : Clock {
@@ -83,6 +86,7 @@ class TodayViewModelTest {
             observeDayUseCase = ObserveDayUseCase(records, preferences),
             addGlassUseCase = AddGlassUseCase(records, preferences, clock),
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
+            logger = logger,
         ).also(viewModels::add)
     }
 
@@ -128,6 +132,39 @@ class TodayViewModelTest {
         assertThat(viewModel.ready.consumedVolume).isEqualTo(250)
         assertThat(viewModel.ready.glasses.map { it.volume }).containsExactly(250)
         assertThat(viewModel.ready.emptyGlassCount).isEqualTo(7)
+    }
+
+    @Test
+    fun `given today loaded, when adding a glass, then should log glass_added`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+
+        // When
+        viewModel.addGlass()
+        runCurrent()
+
+        // Then
+        assertThat(logger.events).containsExactly(RecordingAppLogger.Event("glass_added", emptyMap()))
+    }
+
+    @Test
+    fun `given a glass, when removing it, then should log glass_removed`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+        viewModel.addGlass()
+        runCurrent()
+        logger.events.clear()
+
+        // When
+        viewModel.removeGlass(viewModel.ready.glasses.single().id)
+        runCurrent()
+
+        // Then
+        assertThat(logger.events).containsExactly(RecordingAppLogger.Event("glass_removed", emptyMap()))
     }
 
     @Test

@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.onboarding.di
 
+import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.domain.CheckUserPreferencesExistUseCase
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
@@ -37,6 +38,7 @@ class OnboardingModuleTest {
     @Test
     fun `verify onboarding module`() {
         onboardingModule.verify(
+            extraTypes = listOf(AppLogger::class),
             injections = injectedParameters(
                 definition<CheckUserPreferencesExistUseCase>(UserPreferencesRepository::class),
                 definition<SaveInitialUserPreferencesUseCase>(UserPreferencesRepository::class),

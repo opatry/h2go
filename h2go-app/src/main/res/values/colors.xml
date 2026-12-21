@@ -28,4 +28,12 @@
     <color name="primary">#FF0D47A1</color>
 
     <color name="surface_color">#FFF8FCFF</color>
+
+    <!-- Launcher icon background gradient. Debug builds override them in src/debug/res to tell the app apart. -->
+    <color name="launcher_gradient_start">#FF0D47A1</color>
+    <color name="launcher_gradient_end">#FF0A2A4F</color>
+    <!-- Launcher icon glass and water. Debug builds override them in src/debug/res. -->
+    <color name="launcher_glass">#FFE1F6FF</color>
+    <color name="launcher_water">#FF40C4FF</color>
+    <color name="launcher_water_deep">#FF0288D1</color>
 </resources>
