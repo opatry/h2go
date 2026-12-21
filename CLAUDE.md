@@ -38,6 +38,7 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Inspect a running app: `android layout` dumps the UI tree as JSON; `android screen capture -o <file>` saves a PNG. Look at the PNG before acting on it.
 - Emulators: `android emulator`. Official Android docs: `android docs`.
 - Keep captures out of the repository.
+- Device-free check of a debug build (no emulator): the `apksim` skill in `.claude/skills/apksim/`. It cannot show the home screen widget or system UI; use an emulator or device for those.
 
 ## Facts that bite
 
