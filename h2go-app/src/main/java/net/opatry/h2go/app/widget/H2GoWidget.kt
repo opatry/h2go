@@ -29,23 +29,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
+import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
+import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -61,6 +70,7 @@ import org.koin.core.component.inject
 private val SmallSize = DpSize(110.dp, 110.dp)
 private val LargeSize = DpSize(250.dp, 110.dp)
 private const val MIN_FRACTION = 0f
+private val ButtonSize = 40.dp
 private const val MAX_FRACTION = 1f
 
 /** Today's progress on the home screen. Reads the data itself each time it is drawn. */
@@ -82,6 +92,7 @@ class H2GoWidget : GlanceAppWidget(), KoinComponent {
 internal data class WidgetProgress(
     val label: String,
     val fraction: Float,
+    val canRemove: Boolean,
 )
 
 internal fun DayProgress.toWidgetState(context: Context): WidgetProgress {
@@ -90,6 +101,25 @@ internal fun DayProgress.toWidgetState(context: Context): WidgetProgress {
     return WidgetProgress(
         label = context.getString(R.string.widget_progress, consumedVolume, target, unitLabel),
         fraction = reached.coerceIn(MIN_FRACTION, MAX_FRACTION),
+        canRemove = glasses.isNotEmpty(),
+    )
+}
+
+@Composable
+private fun WidgetButton(
+    drawable: Int,
+    description: String,
+    enabled: Boolean,
+    action: Action,
+) {
+    Image(
+        provider = ImageProvider(drawable),
+        contentDescription = description,
+        colorFilter = ColorFilter.tint(if (enabled) WidgetColors.Text else WidgetColors.Track),
+        modifier = GlanceModifier
+            .size(ButtonSize)
+            .padding(8.dp)
+            .then(if (enabled) GlanceModifier.clickable(action) else GlanceModifier),
     )
 }
 
@@ -119,6 +149,22 @@ private fun WidgetContent(state: WidgetProgress?) {
                 color = WidgetColors.Fill,
                 backgroundColor = WidgetColors.Track,
             )
+            Spacer(modifier = GlanceModifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                WidgetButton(
+                    drawable = R.drawable.widget_remove,
+                    description = LocalContext.current.getString(R.string.widget_remove_glass),
+                    enabled = state.canRemove,
+                    action = actionRunCallback<RemoveGlassAction>(),
+                )
+                Spacer(modifier = GlanceModifier.width(16.dp))
+                WidgetButton(
+                    drawable = R.drawable.widget_add,
+                    description = LocalContext.current.getString(R.string.widget_add_glass),
+                    enabled = true,
+                    action = actionRunCallback<AddGlassAction>(),
+                )
+            }
         }
     }
 }

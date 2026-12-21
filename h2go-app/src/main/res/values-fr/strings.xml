@@ -29,4 +29,6 @@
     <string name="widget_progress">%1$d / %2$d %3$s</string>
     <string name="widget_unit_ml">ml</string>
     <string name="widget_unit_oz">oz</string>
+    <string name="widget_add_glass">Ajouter un verre</string>
+    <string name="widget_remove_glass">Retirer le dernier verre</string>
 </resources>
