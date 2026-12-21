@@ -105,7 +105,7 @@ Applies to every user-facing string: `strings.xml` resources and the store texts
 
 ## Tests
 
-- Every change that adds or alters behavior ships its test in the same change. A bug fix starts with a test that fails without the fix.
+- Every change that adds or alters behavior ships its test in the same change: a new ViewModel, repository, mapper, parser, use case or notifier, or a new branch in one (a null-safe call, an elvis, an `if`). A bug fix starts with a test that fails without the fix. A refactor that keeps behavior needs no new test, but must not drop the tests that guard it.
 - Test behavior through the seam the app uses (ViewModel, repository, parser), not implementation details.
 - Name tests with backtick sentences in Given/When/Then form: ``given A, when B, then C should D``. Use `// Given`, `// When`, `// Then` comments in the body.
 - Coroutines: `runTest`, never `runBlocking`. With ViewModels, rely on the main-dispatcher test extension and call `advanceUntilIdle()` in the `Then` section before asserting.
