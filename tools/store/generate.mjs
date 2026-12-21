@@ -88,7 +88,7 @@ function icons() {
   const dark = { "#0D47A1": "#1E88E5", "#0A2A4F": "#0D47A1", "#0288D1": "#0277BD" };
   const darkTile = tile(40)
     .replace(/#0D47A1|#0A2A4F|#0288D1/g, (color) => dark[color])
-    .replace(/#40C4FF(?=" d="M70\.54)/, "#E1F6FF");
+    .replace(/#40C4FF(?="[^>]*\/><\/g><\/svg>)/, "#E1F6FF");
   for (const [path, svg] of [[".idea/icon.svg", tile(40)], ["website/favicon.svg", tile(40)], [".idea/icon_dark.svg", darkTile]]) {
     writeFileSync(join(root, path), svg);
     report(join(root, path));

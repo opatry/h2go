@@ -57,6 +57,8 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.app.navigation.*",
     "net.opatry.h2go.app.ComposableSingletons*",
     "net.opatry.h2go.app.H2GoApplication",
+    // drives the platform splash screen view, needs an Android runtime; its timing is tested on its own
+    "net.opatry.h2go.app.splash.SplashScreenExitKt",
     "net.opatry.h2go.preference.data.*Dao",
     "net.opatry.h2go.preference.data.*Dao\$DefaultImpls",
     "net.opatry.h2go.preference.di.*",
