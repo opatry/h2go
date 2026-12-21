@@ -34,7 +34,13 @@ plugins {
 
 }
 
-val versionCodeValue = System.getenv("CI_BUILD_NUMBER")?.toIntOrNull() ?: 1
+// Play Store needs versionCode to climb on every upload. The publish workflow computes it from its run
+// counter and hands it over via ci.version.code; off-CI builds stay at the minimum 1, so a stray
+// dev-machine bundle cannot duplicate or regress a published code.
+val versionCodeValue = (findProperty("ci.version.code") as? String)
+    ?.toIntOrNull()
+    ?.coerceAtLeast(1)
+    ?: 1
 
 // Offline mode downloads no SPDX text: license_config/licenses vendors the texts of the allowed licenses.
 // A dependency bringing a license outside the allow-list fails the build instead of shipping unreviewed.

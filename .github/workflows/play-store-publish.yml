@@ -55,18 +55,38 @@ jobs:
         PLAYSTORE_SECRET_PASSPHRASE: ${{ secrets.PLAYSTORE_SECRET_PASSPHRASE }}
       run: ./_ci/decrypt_secrets.sh
 
+    - name: 🔢 Compute version code
+      id: version
+      env:
+        VERSION_CODE_BASE: 0
+      run: |
+        version_code=$(( VERSION_CODE_BASE + GITHUB_RUN_NUMBER ))
+        echo "code=${version_code}" >> "$GITHUB_OUTPUT"
+
+        echo "versionCode = ${VERSION_CODE_BASE} (base) + ${GITHUB_RUN_NUMBER} (run number) = ${version_code}"
+        echo "::notice title=Version code::${version_code}"
+        echo "### 🔢 Version code: \`${version_code}\`" >> "$GITHUB_STEP_SUMMARY"
+
     - name: 🔨 Build Android App
       env:
         PLAYSTORE_SECRET_PASSPHRASE: ${{ secrets.PLAYSTORE_SECRET_PASSPHRASE }}
         KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
-        CI_BUILD_NUMBER: ${{ github.run_number }}
+        VERSION_CODE: ${{ steps.version.outputs.code }}
       run: |
             ./gradlew --no-daemon --parallel :h2go-app:bundleRelease \
               -Pci=true \
+              -Pci.version.code="${VERSION_CODE}" \
               -Pplaystore.keystore.file="${PWD}/_ci/h2go.keystore" \
               -Pplaystore.keystore.password="${KEYSTORE_PASSWORD}" \
               -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
+
+    - name: 📦 Upload AAB artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-aab
+        path: h2go-app/build/outputs/bundle/release/h2go-app-release.aab
+        if-no-files-found: error
 
     # allows Bundler gem installation (used for fastlane gem)
     - name: 💎 Setup Ruby 3.2
@@ -84,9 +104,13 @@ jobs:
       if:  ${{ inputs.tag_repository }} 
       run: |
             sudo snap install yq
-            version_name=$(yq e '.versions.h2go' gradle/libs.versions.toml)
-            version_code=${{ github.run_number }}
-            git config user.name 'Github Actions'
-            git config user.email 'opatry-h2go-app@users.noreply.github.com'
-            git tag -a v${version_name}.${version_code}-playstore -m "🚀 Published version ${version_name}.${version_code} on Play Store"
-            git push origin --tags
+            version_name=$(yq -p toml '.versions.h2go' gradle/libs.versions.toml)
+            tag="v${version_name}"
+            if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+              echo "Tag '${tag}' already exists; skipping."
+              exit 0
+            fi
+            git config user.name 'github-actions[bot]'
+            git config user.email 'github-actions[bot]@users.noreply.github.com'
+            git tag -a "${tag}" -m "🚀 Published ${version_name} (versionCode ${{ steps.version.outputs.code }})"
+            git push origin "refs/tags/${tag}"
