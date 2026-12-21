@@ -27,15 +27,15 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFE1F6FF"
+        android:fillColor="@color/launcher_glass"
         android:pathData="M21.21,71.56L28.82,41.1A3.69,3.69 0 0 1 33.67,38.53L74.51,53.39A3.69,3.69 0 0 1 76.56,58.48L71.12,69.65Q70.56,69.27 70,68.82Q62.8,63.06 55.6,68.82Q48.4,74.58 41.2,68.82Q34,63.06 26.8,68.82Q24.01,71.05 21.21,71.56Z" />
     <path
-        android:fillColor="#FF40C4FF"
+        android:fillColor="@color/launcher_water"
         android:pathData="M21.4,70.8Q24.1,70.26 26.8,68.1Q34,62.34 41.2,68.1Q48.4,73.86 55.6,68.1Q62.8,62.34 70,68.1Q70.69,68.65 71.39,69.1L64.48,83.24Q60.05,84.08 55.6,80.52Q48.4,74.76 41.2,80.52Q34,86.28 26.8,80.52Q23.25,77.68 19.69,77.64Z" />
     <path
-        android:fillColor="#FF0288D1"
+        android:fillColor="@color/launcher_water_deep"
         android:pathData="M19.87,76.92Q23.33,77.03 26.8,79.8Q34,85.56 41.2,79.8Q48.4,74.04 55.6,79.8Q60.23,83.51 64.88,82.44L50.36,112.18A7.38,7.38 0 0 1 41.21,115.88L19.02,107.8A7.38,7.38 0 0 1 14.34,99.07Z" />
     <path
-        android:fillColor="#FF40C4FF"
+        android:fillColor="@color/launcher_water"
         android:pathData="M66.89,46.63A5.54,5.54 0 0 0 71.93,40.61C71.78,39.04 70.86,37.61 69.17,36.48C67.49,35.36 66.14,33.57 65.57,31.63C65.35,33.64 64.33,35.64 62.86,37.04C61.4,38.44 60.74,40 60.87,41.59A5.54,5.54 0 0 0 66.89,46.63Z" />
 </vector>
