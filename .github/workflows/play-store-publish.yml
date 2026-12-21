@@ -58,7 +58,8 @@ jobs:
     - name: 🔢 Compute version code
       id: version
       env:
-        VERSION_CODE_BASE: 0
+        # Play rejects any code not above the last published one (2): the run number alone must stay above it.
+        VERSION_CODE_BASE: 2
       run: |
         version_code=$(( VERSION_CODE_BASE + GITHUB_RUN_NUMBER ))
         echo "code=${version_code}" >> "$GITHUB_OUTPUT"
@@ -93,6 +94,7 @@ jobs:
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: 4.0
+        working-directory: fastlane
         bundler-cache: true
 
     - name: 🚀 Play Store publish
