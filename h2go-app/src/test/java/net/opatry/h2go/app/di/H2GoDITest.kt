@@ -22,6 +22,8 @@
 
 package net.opatry.h2go.app.di
 
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
 import net.opatry.h2go.app.data.di.databaseModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.preference.di.preferencesModule
@@ -47,6 +49,6 @@ class H2GoDITest {
                 appModule,
             )
         }
-        allModules.verify()
+        allModules.verify(extraTypes = listOf(Context::class, CoroutineScope::class))
     }
 }

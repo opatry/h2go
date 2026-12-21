@@ -79,6 +79,8 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.settings.presentation.PreviewStateKt",
     "net.opatry.h2go.onboarding.presentation.PreferencesPreviewStateKt",
     "net.opatry.h2go.tracking.presentation.TodayPreviewStateKt",
+    // home screen widget (Glance) draws and receives taps through the Android framework; its progress logic is tested in tracking
+    "net.opatry.h2go.app.widget.*",
     // Compose UI and Android wrappers (Custom Tabs, notification permission, clipboard) need an Android runtime
     "net.opatry.h2go.app.platform.*",
     // reads the generated R.raw resource, needs an Android runtime; the parser it wraps is tested on the JVM

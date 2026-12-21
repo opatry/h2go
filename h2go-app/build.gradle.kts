@@ -150,6 +150,7 @@ dependencies {
     implementation(projects.tracking)
     implementation(projects.settings)
     implementation(libs.androidx.browser)
+    implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.koin.androidx.compose)
 
