@@ -153,6 +153,7 @@ dependencies {
     implementation(projects.designSystem)
     implementation(projects.lucideIcons)
     implementation(projects.preferences)
+    implementation(projects.diagnostics)
     implementation(projects.onboarding)
     implementation(projects.tracking)
     implementation(projects.settings)

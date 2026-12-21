@@ -56,6 +56,7 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
     implementation(projects.designSystem)
     implementation(projects.preferences)
+    implementation(projects.diagnostics)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)

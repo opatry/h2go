@@ -39,6 +39,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.DayProgress
@@ -53,6 +54,7 @@ class TodayViewModel(
     private val observeDayUseCase: ObserveDayUseCase,
     private val addGlassUseCase: AddGlassUseCase,
     private val removeGlassUseCase: RemoveGlassUseCase,
+    private val logger: AppLogger,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<TodayUiState>(TodayUiState.Idle)
@@ -87,6 +89,7 @@ class TodayViewModel(
         val state = _uiState.value as? TodayUiState.Ready ?: return
         viewModelScope.launch {
             addGlassUseCase(state.date)
+            logger.event("glass_added")
             if (state.isFarInPast) _events.emit(TodayEvent.EditedFarInPast)
         }
     }
@@ -95,6 +98,7 @@ class TodayViewModel(
         val state = _uiState.value as? TodayUiState.Ready ?: return
         viewModelScope.launch {
             removeGlassUseCase(state.date, glassId)
+            logger.event("glass_removed")
             if (state.isFarInPast) _events.emit(TodayEvent.EditedFarInPast)
         }
     }

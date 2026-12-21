@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.defaultUserPreferences
@@ -41,6 +42,7 @@ import kotlin.time.Duration.Companion.hours
 
 class PreferencesViewModel(
     private val saveInitialUserPreferencesUseCase: SaveInitialUserPreferencesUseCase,
+    private val logger: AppLogger,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PreferencesUiState>(PreferencesUiState.Idle)
@@ -90,10 +92,12 @@ class PreferencesViewModel(
                     areNotificationsEnabled = preferences.areNotificationsEnabled,
                     notificationsFrequency = preferences.notificationsFrequency,
                 )
+                logger.event("onboarding_completed")
                 _eventsFlow.emit(PreferencesEvent.NavigateToMain)
             } catch (e: CancellationException) {
                 throw e
             } catch (@Suppress("detekt:TooGenericExceptionCaught") e: Exception) {
+                logger.nonFatal(e, "onboarding.save")
                 _eventsFlow.emit(PreferencesEvent.Error(e.message))
             } finally {
                 setSaving(false)

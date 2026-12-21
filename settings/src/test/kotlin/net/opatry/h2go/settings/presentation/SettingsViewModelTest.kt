@@ -38,6 +38,7 @@ import net.opatry.h2go.settings.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.settings.fake.aUserPreferences
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -53,6 +54,7 @@ class SettingsViewModelTest {
         repository: FakeUserPreferencesRepository,
         permission: FakeNotificationPermission = FakeNotificationPermission(),
         dailyRecordRepository: FakeDailyRecordRepository = FakeDailyRecordRepository(),
+        logger: RecordingAppLogger = RecordingAppLogger(),
     ) = SettingsViewModel(
         observeUserPreferencesUseCase = ObserveUserPreferencesUseCase(repository),
         applyPreferencesUseCase = ApplyPreferencesUseCase(
@@ -64,6 +66,7 @@ class SettingsViewModelTest {
             timeZoneProvider = { TimeZone.UTC },
         ),
         notificationPermission = permission,
+        logger = logger,
     )
 
     private fun SettingsViewModel.readyState() = uiState.value as SettingsUiState.Ready
@@ -80,6 +83,22 @@ class SettingsViewModelTest {
         // Then
         assertThat(viewModel.readyState().preferences.dailyTarget).isEqualTo(2500)
         assertThat(viewModel.readyState().isReminderBlocked).isFalse()
+    }
+
+    @Test
+    fun `given loaded settings, when changing a setting, then should log preferences_changed`() = runTest {
+        // Given
+        val logger = RecordingAppLogger()
+        val viewModel = createViewModel(FakeUserPreferencesRepository(aUserPreferences()), logger = logger)
+        viewModel.loadSettings()
+        advanceUntilIdle()
+
+        // When
+        viewModel.enableReminders(true)
+        advanceUntilIdle()
+
+        // Then
+        assertThat(logger.events).containsExactly(RecordingAppLogger.Event("preferences_changed", emptyMap()))
     }
 
     @Test

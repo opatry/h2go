@@ -98,6 +98,8 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.app.data.credits.ResourceLibrariesRepository*",
     // wire DTOs: their generated serializers and default-argument code, the parser logic is tested through its public parse()
     "net.opatry.h2go.app.data.credits.AboutLibrariesParser\$Blob*",
+    // Android Log and Firebase Crashlytics wrappers of AppLogger: the event formatting they share is tested in :diagnostics
+    "net.opatry.h2go.app.diagnostics.*",
     "net.opatry.h2go.app.ui.*",
     "net.opatry.h2go.designsystem.component.*",
     // composable applying the theme, needs an Android runtime; colors and typography are tested on their own

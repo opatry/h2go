@@ -36,6 +36,7 @@ import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.onboarding.fake.aUserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -58,9 +59,41 @@ class PreferencesViewModelTest {
         }
     }
 
+    private val logger = RecordingAppLogger()
+
     private fun createViewModel(repository: FakeUserPreferencesRepository) = PreferencesViewModel(
         saveInitialUserPreferencesUseCase = SaveInitialUserPreferencesUseCase(repository),
+        logger = logger,
     )
+
+    @Test
+    fun `given loaded preferences, when save preferences succeeds, then should log onboarding_completed`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "FR")
+
+        // When
+        viewModel.savePreferences()
+
+        // Then
+        advanceUntilIdle()
+        assertThat(logger.events).containsExactly(RecordingAppLogger.Event("onboarding_completed", emptyMap()))
+    }
+
+    @Test
+    fun `given loaded preferences, when save preferences fails, then should record the error as non-fatal`() = runTest {
+        // Given
+        val error = IllegalStateException("disk full")
+        val viewModel = createViewModel(FakeUserPreferencesRepository(updateFailure = error))
+        viewModel.loadPreferences(countryCode = "FR")
+
+        // When
+        viewModel.savePreferences()
+
+        // Then
+        advanceUntilIdle()
+        assertThat(logger.nonFatals).containsExactly(RecordingAppLogger.NonFatal(error, "onboarding.save"))
+    }
 
     private fun readyStateOf(viewModel: PreferencesViewModel) =
         viewModel.uiState.value as PreferencesUiState.Ready

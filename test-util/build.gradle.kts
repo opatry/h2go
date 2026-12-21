@@ -33,4 +33,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.test)
     implementation(libs.junit)
+    api(projects.diagnostics)
 }

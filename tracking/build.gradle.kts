@@ -53,6 +53,7 @@ dependencies {
     // dates are part of the public API of this module
     api(libs.kotlinx.datetime)
     implementation(projects.designSystem)
+    implementation(projects.diagnostics)
     implementation(projects.lucideIcons)
     implementation(projects.preferences)
     implementation(libs.kotlinx.coroutines.core)
