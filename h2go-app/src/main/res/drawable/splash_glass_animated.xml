@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (c) 2026 Olivier Patry
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the "Software"),
+  to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense,
+  and/or sell copies of the Software, and to permit persons to whom the Software
+  is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+  OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  -->
+
+<!--
+  The glass fills up: the water rises from below the glass, flowing sideways, and its waves calm down.
+  Lasts 1000 ms, as windowSplashScreenAnimationDuration states in themes.xml.
+  -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/splash_glass">
+    <target android:name="rise">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="800"
+                android:interpolator="@android:interpolator/decelerate_cubic"
+                android:propertyName="translateY"
+                android:valueFrom="59"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="flow">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="1000"
+                android:interpolator="@android:interpolator/decelerate_quad"
+                android:propertyName="translateX"
+                android:valueFrom="-64"
+                android:valueTo="0"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+    <target android:name="surface">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="1000"
+                android:interpolator="@android:interpolator/decelerate_quad"
+                android:propertyName="pathData"
+                android:valueFrom="M-38,140 L-38,63 Q-30,52.0 -22,63 Q-14,74.0 -6,63 Q2,52.0 10,63 Q18,74.0 26,63 Q34,52.0 42,63 Q50,74.0 58,63 Q66,52.0 74,63 Q82,74.0 90,63 Q98,52.0 106,63 Q114,74.0 122,63 Q130,52.0 138,63 Q146,74.0 154,63 Q162,52.0 170,63 Q178,74.0 186,63 L186,140 Z"
+                android:valueTo="M-38,140 L-38,63 Q-30,56.6 -22,63 Q-14,69.4 -6,63 Q2,56.6 10,63 Q18,69.4 26,63 Q34,56.6 42,63 Q50,69.4 58,63 Q66,56.6 74,63 Q82,69.4 90,63 Q98,56.6 106,63 Q114,69.4 122,63 Q130,56.6 138,63 Q146,69.4 154,63 Q162,56.6 170,63 Q178,69.4 186,63 L186,140 Z"
+                android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+    <target android:name="depth">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="1000"
+                android:interpolator="@android:interpolator/decelerate_quad"
+                android:propertyName="pathData"
+                android:valueFrom="M-38,140 L-38,76 Q-30,87.0 -22,76 Q-14,65.0 -6,76 Q2,87.0 10,76 Q18,65.0 26,76 Q34,87.0 42,76 Q50,65.0 58,76 Q66,87.0 74,76 Q82,65.0 90,76 Q98,87.0 106,76 Q114,65.0 122,76 Q130,87.0 138,76 Q146,65.0 154,76 Q162,87.0 170,76 Q178,65.0 186,76 L186,140 Z"
+                android:valueTo="M-38,140 L-38,76 Q-30,82.4 -22,76 Q-14,69.6 -6,76 Q2,82.4 10,76 Q18,69.6 26,76 Q34,82.4 42,76 Q50,69.6 58,76 Q66,82.4 74,76 Q82,69.6 90,76 Q98,82.4 106,76 Q114,69.6 122,76 Q130,82.4 138,76 Q146,69.6 154,76 Q162,82.4 170,76 Q178,69.6 186,76 L186,140 Z"
+                android:valueType="pathType" />
+        </aapt:attr>
+    </target>
+</animated-vector>

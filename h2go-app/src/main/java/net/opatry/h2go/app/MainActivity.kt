@@ -32,15 +32,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.app.navigation.MainNavigation
 import net.opatry.h2go.app.presentation.AppViewModel
+import net.opatry.h2go.app.splash.leaveWhenIconAnimationEnds
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.preference.domain.ThemeMode
 import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().leaveWhenIconAnimationEnds()
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()

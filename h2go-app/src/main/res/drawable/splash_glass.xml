@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (c) 2026 Olivier Patry
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the "Software"),
+  to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense,
+  and/or sell copies of the Software, and to permit persons to whom the Software
+  is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+  OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  -->
+
+<!--
+  Splash screen icon: the launcher icon without its drop, its water at rest.
+  Group and path names are animation targets of splash_glass_animated.xml.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#FF0A2A4F"
+                android:endX="108"
+                android:endY="108"
+                android:startColor="#FF0D47A1"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFE1F6FF"
+        android:pathData="M28.25,33A4.1,4.1 0,0 1,33.63 30.14L79.01,46.66A4.1,4.1 0,0 1,81.29 52.31L52.18,111.98A8.2,8.2 0,0 1,42.01 116.09L17.35,107.11A8.2,8.2 0,0 1,12.15 97.41Z" />
+    <group android:name="glass">
+        <clip-path android:pathData="M28.25,33A4.1,4.1 0,0 1,33.63 30.14L79.01,46.66A4.1,4.1 0,0 1,81.29 52.31L52.18,111.98A8.2,8.2 0,0 1,42.01 116.09L17.35,107.11A8.2,8.2 0,0 1,12.15 97.41Z" />
+        <group android:name="rise">
+            <group android:name="flow">
+                <path
+                    android:name="surface"
+                    android:fillColor="#FF40C4FF"
+                    android:pathData="M-38,140 L-38,63 Q-30,56.6 -22,63 Q-14,69.4 -6,63 Q2,56.6 10,63 Q18,69.4 26,63 Q34,56.6 42,63 Q50,69.4 58,63 Q66,56.6 74,63 Q82,69.4 90,63 Q98,56.6 106,63 Q114,69.4 122,63 Q130,56.6 138,63 Q146,69.4 154,63 Q162,56.6 170,63 Q178,69.4 186,63 L186,140 Z" />
+                <path
+                    android:name="depth"
+                    android:fillColor="#FF0288D1"
+                    android:pathData="M-38,140 L-38,76 Q-30,82.4 -22,76 Q-14,69.6 -6,76 Q2,82.4 10,76 Q18,69.6 26,76 Q34,82.4 42,76 Q50,69.6 58,76 Q66,82.4 74,76 Q82,69.6 90,76 Q98,82.4 106,76 Q114,69.6 122,76 Q130,82.4 138,76 Q146,69.6 154,76 Q162,82.4 170,76 Q178,69.6 186,76 L186,140 Z" />
+            </group>
+        </group>
+    </group>
+</vector>
