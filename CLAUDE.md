@@ -14,6 +14,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:settings` — Settings and Credits screens.
 - `:design-system` — `H2GoTheme`: brand colors, fonts, typography, motion, and the shared components (`H2GoScaffold`, `H2GoListGroup`, `H2GoBottomSheet`, `H2GoImmersive`…). Loading states use its `H2GoLoadingIndicator`, never a Material progress indicator (which one to use: "Loading indicators" in CODING_GUIDELINES). Brand reference: `design/brand.html`.
 - `:lucide-icons` — generated `ImageVector` extension properties for Lucide icons.
+- `:diagnostics` — `AppLogger`: user events, screens and caught errors. Release sends them to Crashlytics, debug to Logcat.
 - `:detekt-rules` — custom detekt rules.
 - `:test-util`, `:android-test-util` — shared test utilities.
 
