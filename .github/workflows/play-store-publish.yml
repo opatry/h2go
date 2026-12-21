@@ -47,7 +47,7 @@ jobs:
       contents: write
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - uses: ./.github/actions/setup-jdk-gradle
 
     - name: 🔓 Decrypt secrets
@@ -82,17 +82,17 @@ jobs:
               -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
 
     - name: 📦 Upload AAB artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: release-aab
         path: h2go-app/build/outputs/bundle/release/h2go-app-release.aab
         if-no-files-found: error
 
     # allows Bundler gem installation (used for fastlane gem)
-    - name: 💎 Setup Ruby 3.2
+    - name: 💎 Setup Ruby 4.0
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: 3.2
+        ruby-version: 4.0
         bundler-cache: true
 
     - name: 🚀 Play Store publish

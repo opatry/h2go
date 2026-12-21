@@ -2,6 +2,8 @@
 
 source 'https://rubygems.org'
 
-gem 'fastlane', '>= 2.223.0'
+gem 'fastlane'
+gem 'abbrev'
+gem 'csv'
 
 gem 'jekyll', '>= 4.4.0'
