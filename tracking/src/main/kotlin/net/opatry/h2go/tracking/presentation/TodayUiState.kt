@@ -36,10 +36,20 @@ sealed interface TodayUiState {
         val glasses: List<GlassItem>,
         val emptyGlassCount: Int,
         val glassVolume: Int,
+        /** Previous and next day arrows, shown for a past day only. */
+        val showsNavigation: Boolean = false,
+        val canGoNext: Boolean = false,
+        /** Editing it shows an info message. */
+        val isFarInPast: Boolean = false,
     ) : TodayUiState {
         /** Progress towards the target, from 0 to 1. Stays at 1 past the target. */
         val waterLevel: Float get() = (consumedVolume.toFloat() / target).coerceAtMost(1f)
     }
+}
+
+/** One-shot messages for the screen, shown once. */
+sealed interface TodayEvent {
+    data object EditedFarInPast : TodayEvent
 }
 
 data class GlassItem(

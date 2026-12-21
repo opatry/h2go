@@ -39,6 +39,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -78,6 +79,7 @@ private val SummarySpacing = 16.dp
 @Composable
 fun HistoryScreen(
     onBack: () -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     viewModel: HistoryViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -93,6 +95,7 @@ fun HistoryScreen(
         onShowPrevious = viewModel::showPrevious,
         onShowNext = viewModel::showNext,
         onSelectBar = viewModel::selectBar,
+        onOpenDay = onOpenDay,
         onBack = onBack,
     )
 }
@@ -105,6 +108,7 @@ internal fun HistoryScreen(
     onShowPrevious: () -> Unit,
     onShowNext: () -> Unit,
     onSelectBar: (LocalDate) -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     onBack: () -> Unit,
 ) {
     Scaffold(
@@ -118,7 +122,7 @@ internal fun HistoryScreen(
             HistoryUiState.Idle -> Box(modifier = modifier)
             is HistoryUiState.Ready -> HistoryContent(
                 state = uiState,
-                callbacks = HistoryCallbacks(onSelectRange, onShowPrevious, onShowNext, onSelectBar),
+                callbacks = HistoryCallbacks(onSelectRange, onShowPrevious, onShowNext, onSelectBar, onOpenDay),
                 modifier = modifier,
             )
         }
@@ -130,6 +134,7 @@ private data class HistoryCallbacks(
     val onShowPrevious: () -> Unit,
     val onShowNext: () -> Unit,
     val onSelectBar: (LocalDate) -> Unit,
+    val onOpenDay: (LocalDate) -> Unit,
 )
 
 @Composable
@@ -166,7 +171,7 @@ private fun HistoryContent(
                 onSelect = callbacks.onSelectBar,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
-            Summary(state)
+            Summary(state, onOpenDay = callbacks.onOpenDay)
         } else {
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
@@ -213,7 +218,10 @@ private fun PeriodNavigation(
 }
 
 @Composable
-private fun Summary(state: HistoryUiState.Ready) {
+private fun Summary(
+    state: HistoryUiState.Ready,
+    onOpenDay: (LocalDate) -> Unit,
+) {
     val selected = state.selectedBar
     Column(
         modifier = Modifier
@@ -229,6 +237,12 @@ private fun Summary(state: HistoryUiState.Ready) {
                 text = stringResource(R.string.tracking_of_target, volumeText(selected.target ?: 0, state.isOunce)),
                 style = MaterialTheme.typography.bodyMedium,
             )
+            // A month of the year view is not a day that can be edited.
+            if (state.range != HistoryRangeOption.Year) {
+                TextButton(onClick = { onOpenDay(selected.date) }) {
+                    Text(text = stringResource(R.string.tracking_open_day))
+                }
+            }
         }
         Row {
             val average = state.dailyAverage

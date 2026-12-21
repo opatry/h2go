@@ -30,6 +30,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -99,6 +101,8 @@ fun TodayScreen(
     viewModel: TodayViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    ShowDayEvents(events = viewModel.events, snackbarHostState = snackbarHostState)
 
     LifecycleResumeEffect(Unit) {
         viewModel.loadToday()
@@ -111,9 +115,11 @@ fun TodayScreen(
         onRemoveGlass = viewModel::removeGlass,
         onOpenHistory = onOpenHistory,
         onOpenSettings = onOpenSettings,
+        snackbarHostState = snackbarHostState,
     )
 }
 
+@Suppress("LongParameterList") // one callback per action, as the other screens
 @Composable
 internal fun TodayScreen(
     uiState: TodayUiState,
@@ -121,6 +127,43 @@ internal fun TodayScreen(
     onRemoveGlass: (glassId: String) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
+    DayScreen(
+        uiState = uiState,
+        topBar = {
+            H2GoTopBar(
+                title = stringResource(R.string.tracking_today),
+                actions = {
+                    IconButton(onClick = onOpenHistory) {
+                        Icon(
+                            imageVector = LucideIcons.ChartColumn,
+                            contentDescription = stringResource(R.string.tracking_open_history),
+                        )
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = LucideIcons.Settings,
+                            contentDescription = stringResource(R.string.tracking_open_settings),
+                        )
+                    }
+                },
+            )
+        },
+        onAddGlass = onAddGlass,
+        onRemoveGlass = onRemoveGlass,
+        snackbarHostState = snackbarHostState,
+    )
+}
+
+@Suppress("LongParameterList") // the top bar is the only part that differs between Today and a past day
+@Composable
+internal fun DayScreen(
+    uiState: TodayUiState,
+    topBar: @Composable () -> Unit,
+    onAddGlass: () -> Unit,
+    onRemoveGlass: (glassId: String) -> Unit,
+    snackbarHostState: SnackbarHostState,
 ) {
     val waterLevel = when (uiState) {
         TodayUiState.Idle -> 0f
@@ -131,25 +174,8 @@ internal fun TodayScreen(
         Scaffold(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            topBar = {
-                H2GoTopBar(
-                    title = stringResource(R.string.tracking_today),
-                    actions = {
-                        IconButton(onClick = onOpenHistory) {
-                            Icon(
-                                imageVector = LucideIcons.ChartColumn,
-                                contentDescription = stringResource(R.string.tracking_open_history),
-                            )
-                        }
-                        IconButton(onClick = onOpenSettings) {
-                            Icon(
-                                imageVector = LucideIcons.Settings,
-                                contentDescription = stringResource(R.string.tracking_open_settings),
-                            )
-                        }
-                    },
-                )
-            },
+            topBar = topBar,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 when (uiState) {
                     TodayUiState.Idle -> Unit
@@ -298,7 +324,7 @@ private fun DayHeader(state: TodayUiState.Ready) {
 }
 
 @Composable
-private fun dateText(date: LocalDate): String {
+internal fun dateText(date: LocalDate): String {
     val locale = LocalConfiguration.current.locales[0]
     val formatter = remember(locale) {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)

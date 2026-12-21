@@ -25,7 +25,6 @@ package net.opatry.h2go.app.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -33,17 +32,16 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import net.opatry.h2go.R
 import net.opatry.h2go.app.platform.appVersionName
 import net.opatry.h2go.app.platform.openInCustomTab
 import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
-import net.opatry.h2go.app.ui.PlaceholderScreen
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
 import net.opatry.h2go.settings.navigation.SettingsRoutes
 import net.opatry.h2go.settings.navigation.settingsEntries
 import net.opatry.h2go.tracking.ui.HistoryScreen
+import net.opatry.h2go.tracking.ui.PastDayScreen
 import net.opatry.h2go.tracking.ui.TodayScreen
 
 @Composable
@@ -90,12 +88,13 @@ fun MainNavigation(
             entry<MainRoutes.History>(metadata = peerTransitions()) {
                 HistoryScreen(
                     onBack = { backStack.removeLastOrNull() },
+                    onOpenDay = { date -> backStack.add(MainRoutes.PastDay(date)) },
                 )
             }
 
-            entry<MainRoutes.PastDay>(metadata = peerTransitions()) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.main_past_day),
+            entry<MainRoutes.PastDay>(metadata = peerTransitions()) { key ->
+                PastDayScreen(
+                    date = key.date,
                     onBack = { backStack.removeLastOrNull() },
                 )
             }

@@ -43,4 +43,8 @@
         <item quantity="one">%d day on target</item>
         <item quantity="other">%d days on target</item>
     </plurals>
+    <string name="tracking_edited_far_in_past">You edited data from the past</string>
+    <string name="tracking_previous_day">Previous day</string>
+    <string name="tracking_next_day">Next day</string>
+    <string name="tracking_open_day">Edit this day</string>
 </resources>

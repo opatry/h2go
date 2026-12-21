@@ -22,7 +22,6 @@
 
 <resources>
     <string name="app_name">H₂Go!</string>
-    <string name="placeholder_coming_soon">Coming soon</string>
     <string name="main_history">History</string>
     <string name="main_past_day">Past day</string>
 </resources>
