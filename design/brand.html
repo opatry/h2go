@@ -79,7 +79,7 @@ table{border-collapse:collapse;width:100%;margin-top:20px}td,th{text-align:left;
 <section id="hero">
 <svg viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path id="w1" fill="#0277bd" fill-opacity=".45"/><path id="w2" fill="#0288d1" fill-opacity=".5"/><g transform="translate(590 -110) scale(6.4)"><path fill="#E1F6FF" d="M19.79,66.84L28.25,33A4.1,4.1 0 0 1 33.63,30.14L79.01,46.66A4.1,4.1 0 0 1 81.29,52.31L75.24,64.72Q74.62,64.3 74,63.8Q66,57.4 58,63.8Q50,70.2 42,63.8Q34,57.4 26,63.8Q22.9,66.28 19.79,66.84Z"/><path fill="#40C4FF" d="M20,66Q23,65.4 26,63Q34,56.6 42,63Q50,69.4 58,63Q66,56.6 74,63Q74.77,63.61 75.54,64.11L67.87,79.82Q62.94,80.75 58,76.8Q50,70.4 42,76.8Q34,83.2 26,76.8Q22.05,73.64 18.1,73.6Z"/><path fill="#0288D1" d="M18.3,72.8Q22.15,72.92 26,76Q34,82.4 42,76Q50,69.6 58,76Q63.15,80.12 68.31,78.93L52.18,111.98A8.2,8.2 0 0 1 42.01,116.09L17.35,107.11A8.2,8.2 0 0 1 12.15,97.41Z"/><path fill="#40C4FF" d="M70.54,39.14A6.16,6.16 0 0 0 76.14,32.46C75.98,30.71 74.96,29.12 73.08,27.87C71.21,26.62 69.71,24.63 69.08,22.48C68.83,24.71 67.7,26.93 66.07,28.49C64.44,30.04 63.71,31.78 63.86,33.54A6.16,6.16 0 0 0 70.54,39.14Z"/></g></svg>
 <div class="txt"><div><h1>H<sub>2</sub>Go!</h1><p>Brand reference: icon, colours, type and store assets.</p></div>
-<nav aria-label="Sections"><a href="#icon">App icon</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#icons">Icons</a><a href="#app">In the app</a><a href="#storeassets">Store</a><a href="#files">Files</a></nav></div>
+<nav aria-label="Sections"><a href="#icon">App icon</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#icons">Icons</a><a href="#loading">Loading</a><a href="#app">In the app</a><a href="#storeassets">Store</a><a href="#files">Files</a></nav></div>
 </section>
 
 <section class="band" id="icon"><div class="in">
@@ -126,13 +126,20 @@ table{border-collapse:collapse;width:100%;margin-top:20px}td,th{text-align:left;
 <p class="soft" style="margin-top:24px">To add one, list it in <code>tools/lucide/generate-lucide-icons.mjs</code> and run the script. It creates <code>LucideIcons.GlassWater</code> and the like in the <code>:lucide-icons</code> module.</p>
 </div></section>
 
-<section class="band" id="app"><div class="in">
+<section class="band" id="loading"><div class="in">
+<h2>Waiting is made of water</h2>
+<p>Four loading indicators replace the Material ones. Each has its place, and all show a still picture when animations are off.</p>
+<div class="grid" id="loaders"></div>
+<p class="soft" style="margin-top:24px">In code: <code>H2GoLoadingIndicator</code> in the <code>:design-system</code> module. The rules to pick one are in <code>CODING_GUIDELINES.md</code>.</p>
+</div></section>
+
+<section class="band tint" id="app"><div class="in">
 <h2>In the app</h2>
 <p>Onboarding screens captured on an Android emulator with the brand theme applied.</p>
 <div id="apps"><figure><img src="screens/welcome-light.png" alt="Welcome screen, light theme"><figcaption><b>Welcome</b>Light theme</figcaption></figure><figure><img src="screens/preferences-light.png" alt="Preferences screen, light theme"><figcaption><b>Preferences</b>Light theme</figcaption></figure><figure><img src="screens/welcome-dark.png" alt="Welcome screen, dark theme"><figcaption><b>Welcome</b>Dark theme</figcaption></figure><figure><img src="screens/preferences-dark.png" alt="Preferences screen, dark theme"><figcaption><b>Preferences</b>Dark theme</figcaption></figure></div>
 </div></section>
 
-<section class="band tint" id="storeassets"><div class="in">
+<section class="band" id="storeassets"><div class="in">
 <h2>Store assets</h2>
 <div id="store">
 <figure><img src="../fastlane/metadata/store/en-US/images/featureGraphic.png" alt="Feature graphic with the H2Go wordmark and the tilted glass"><figcaption><b>Feature graphic</b>1024 × 500 px, PNG without transparency</figcaption></figure>
@@ -142,7 +149,7 @@ table{border-collapse:collapse;width:100%;margin-top:20px}td,th{text-align:left;
 <h3>Website</h3><div class="grid" style="max-width:560px"><figure><img src="../website/icon.png" alt="Website icon with rounded corners"><figcaption><b>Icon</b>512 px, also the favicon shape</figcaption></figure><figure><img src="../website/icon-maskable.png" alt="Website icon with extra room around the glass"><figcaption><b>Maskable icon</b>Extra room, for launchers that crop</figcaption></figure></div>
 </div></section>
 
-<section class="band" id="files"><div class="in">
+<section class="band tint" id="files"><div class="in">
 <h2>Where the files live</h2>
 <table><thead><tr><th>Asset</th><th>Path in the repository</th><th>Notes</th></tr></thead><tbody id="rows"></tbody></table>
 </div></section>
@@ -169,6 +176,22 @@ const ICONS={"GlassWater": "<path d=\"M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 
 const lu=(k,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
 $('#weights').innerHTML=[['GlassWater',2,24,'Regular, 2','Default, around 24 dp'],['GlassWater',1.5,64,'Light, 1.5','48 dp and more'],['GlassWater',2.5,24,'Bold, 2.5','Selected item only']].map(([k,w,z,a,b])=>`<figure style="--s:${z}px">${lu(k,w)}<figcaption><b>${a}</b>${b}</figcaption></figure>`).join('');
 $('#glyphs').innerHTML=Object.keys(ICONS).map(k=>`<figure>${lu(k,2)}<figcaption>${k}</figcaption></figure>`).join('');
+{
+const GLASS='M5 3H19L17.3 20.2A2 2 0 0 1 15.3 22H8.7A2 2 0 0 1 6.7 20.2Z',DROP='M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7Z';
+const part=(p,s,d)=>Math.max(0,Math.min(1,(p-s)/d)),box='light-dark(#bfe9ff,#e1f6ff)';
+const water=(top,p)=>[['#40c4ff',top,p*28],['#0288d1',top+3.5,5-p*28]].map(([c,y,s])=>{let d='M-1 25';for(let x=-1;x<=25;x++)d+=`L${x} ${(y-.9*Math.sin((x+s)/7*Math.PI)).toFixed(2)}`;return `<path fill="${c}" d="${d}L25 25z"/>`}).join('');
+const fall=(x,y,sx,sy,o)=>`<path fill="var(--link)" opacity="${o}" transform="translate(${x} ${y}) scale(${.4*sx} ${.4*sy}) translate(-12 -22)" d="${DROP}"/>`;
+const filled=(id,d,tilt,top,p)=>`<clipPath id="${id}"><path d="${d}" transform="rotate(${tilt} 12 13)"/></clipPath><path d="${d}" transform="rotate(${tilt} 12 13)" style="fill:${box}"/><g clip-path="url(#${id})">${water(top,p)}</g>`;
+const LOADERS=[
+['Rocking glass','A screen or a large area is loading. The default, 48 dp and more.',3.6,.125,p=>filled('lg',GLASS,15*Math.sin(p*4*Math.PI),10.5,p)],
+['Falling drops','Inside a button, a row or a small spot, 24 dp. One colour, the one of the text beside it.',2.4,.46,p=>[0,1,2].map(i=>{const q=p-i*.092,f=part(q,0,.158),e=part(q,.52,.15),s=.14*Math.sin(part(q,.158,.083)*Math.PI);return f<=0||e>=1?'':fall(4+8*i,5+11*f*f+9*e*e,1+s,1-s,Math.min(1,f/.35)*(1-e*e))}).join('')],
+['Drop and ripple','A calm, longer wait in an empty area, 64 dp and more. One colour.',1.6,.75,p=>(p<.4?fall(12,8+11*(p/.4)**2,1,1,Math.min(1,p/.14)):'')+[.4,.55].map(s=>part(p,s,1-s)).filter(g=>g>0).map(g=>`<ellipse cx="12" cy="19" rx="${1+9*g}" ry="${.3+3*g}" fill="none" stroke="var(--link)" stroke-width="1.5" opacity="${1-g}"/>`).join('')],
+['Filling droplet','Only when the progress is known. Shown here at 60%.',2.4,0,p=>filled('ld',DROP,0,22.9-20.8*.6,p)]];
+$('#loaders').innerHTML=LOADERS.map(([a,b])=>`<figure><svg viewBox="0 0 24 24" width="96" height="96" aria-hidden="true"></svg><figcaption><b>${a}</b>${b}</figcaption></figure>`).join('');
+const views=[...document.querySelectorAll('#loaders svg')],still=matchMedia('(prefers-reduced-motion:reduce)');
+const frame=ms=>{LOADERS.forEach(([,,s,q,draw],i)=>views[i].innerHTML=draw(still.matches?q:ms/1000/s%1));if(!still.matches)requestAnimationFrame(frame)};
+frame(0);
+}
 const RES='h2go-app/src/main/res/',IMG='fastlane/metadata/store/en-US/images/';
 $('#rows').innerHTML=[['Icon masters',['design/icon/'],'SVG: full, background, foreground, monochrome light and dark'],['Launcher icon',[RES+'mipmap-anydpi/ic_launcher.xml'],'Adaptive, no bitmaps. Needs Android 8 or later'],['Launcher layers',[RES+'drawable/ic_launcher_*.xml'],'Background, foreground, monochrome'],['Theme',['design-system/src/main/kotlin/net/opatry/h2go/designsystem/'],'Color.kt, Type.kt, Theme.kt. Source of truth for colours'],['System bar colours',[RES+'values/colors.xml',RES+'values-night/colors.xml'],'Keep in sync with Color.kt'],['Fonts',['design-system/src/main/res/font/'],'Licences in design-system/licenses/'],['Store icon',[IMG+'icon.png'],'512 × 512'],['Feature graphic',[IMG+'featureGraphic.png'],'Master: design/icon/feature-graphic.html'],['Store generator',['tools/store/'],'One command renders every graphic, see its README'],['App icons set',['lucide-icons/'],'Generated by tools/lucide/generate-lucide-icons.mjs'],['Website',['website/icon.png','website/icon-maskable.png','website/favicon.svg','website/styles.css'],'Colours in styles.css and manifest.json.html'],['IDE icons',['.idea/icon.svg','.idea/icon_dark.svg'],'Light and dark IDE themes']].map(([a,p,t])=>`<tr><td>${a}</td><td>${p.map(x=>`<code>${x}</code>`).join('<br>')}</td><td>${t}</td></tr>`).join('');
 let timer;

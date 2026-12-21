@@ -20,6 +20,10 @@ style:
     imports:
       - value: 'androidx.compose.material3.Scaffold'
         reason: 'Use H2GoScaffold: it keeps the content away from the navigation bar.'
+      - value: 'androidx.compose.material3.CircularProgressIndicator'
+        reason: 'Use H2GoLoadingIndicator, see "Loading indicators" in CODING_GUIDELINES.'
+      - value: 'androidx.compose.material3.LinearProgressIndicator'
+        reason: 'Use H2GoLoadingIndicator, see "Loading indicators" in CODING_GUIDELINES.'
     excludes: ['**/design-system/**']
   UnusedPrivateMember:
     active: true

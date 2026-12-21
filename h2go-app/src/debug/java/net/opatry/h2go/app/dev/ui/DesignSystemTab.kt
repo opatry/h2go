@@ -99,6 +99,7 @@ private fun Catalogue(bottomPadding: Dp) {
             H2GoButton(onClick = {}) { Text("Add a glass") }
             H2GoButton(onClick = {}, enabled = false) { Text("Disabled") }
         }
+        CatalogueSection("H2GoLoadingIndicator") { LoadingIndicatorShowcase() }
         CatalogueSection("H2GoSegmentedControl") {
             var range by remember { mutableStateOf("Week") }
             H2GoSegmentedControl(

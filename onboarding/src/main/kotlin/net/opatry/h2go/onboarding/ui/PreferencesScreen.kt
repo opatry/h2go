@@ -24,6 +24,11 @@ package net.opatry.h2go.onboarding.ui
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,7 +41,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -54,8 +58,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
+import net.opatry.h2go.designsystem.component.H2GoLoadingIndicator
 import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
@@ -69,6 +75,8 @@ import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
 import net.opatry.h2go.onboarding.presentation.previewPreferencesState
 import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
 import org.koin.androidx.compose.koinViewModel
+
+private const val SAVING_INDICATOR_DELAY_MILLIS = 200
 
 @VisibleForTesting
 object PreferencesScreenTestTag {
@@ -170,12 +178,19 @@ private fun PreferencesForm(
                     .testTag(SAVE_BUTTON),
                 enabled = !state.isSaving,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(text = stringResource(R.string.onboarding_preferences_start_button))
-                    AnimatedVisibility(visible = state.isSaving) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.onPrimary,
-                        )
+                    AnimatedVisibility(
+                        visible = state.isSaving,
+                        // a fast save must not flash the indicator
+                        enter = fadeIn(tween(H2GoMotion.SHORT, delayMillis = SAVING_INDICATOR_DELAY_MILLIS)) +
+                            expandHorizontally(tween(H2GoMotion.SHORT, delayMillis = SAVING_INDICATOR_DELAY_MILLIS)),
+                        exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkHorizontally(tween(H2GoMotion.SHORT)),
+                    ) {
+                        H2GoLoadingIndicator.FallingDrops()
                     }
                 }
             }
