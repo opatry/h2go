@@ -34,6 +34,7 @@ fun H2GoTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = H2GoTypography,
+        shapes = H2GoShapes,
         content = content,
     )
 }

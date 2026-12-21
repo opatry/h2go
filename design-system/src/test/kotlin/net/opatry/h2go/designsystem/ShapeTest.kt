@@ -20,18 +20,30 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.onboarding.presentation
+package net.opatry.h2go.designsystem
 
-import net.opatry.h2go.preference.domain.VolumeUnit
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 
-class UserVolumeUnitMapper {
-    fun toPresentation(unit: VolumeUnit) = when (unit) {
-        VolumeUnit.Milliliter -> UserVolumeUnit.Milliliter
-        VolumeUnit.Oz -> UserVolumeUnit.Oz
+class ShapeTest {
+
+    @Test
+    fun `given the design tokens, when reading the medium role, then should be a 16 dp rounded corner`() {
+        // When
+        val medium = H2GoShapes.medium
+
+        // Then
+        assertThat(medium).isEqualTo(RoundedCornerShape(16.dp))
     }
 
-    fun toDomain(unit: UserVolumeUnit) = when (unit) {
-        UserVolumeUnit.Milliliter -> VolumeUnit.Milliliter
-        UserVolumeUnit.Oz -> VolumeUnit.Oz
+    @Test
+    fun `given the design tokens, when reading the action height, then should be 56 dp`() {
+        // When
+        val height = H2GoDimens.ActionHeight
+
+        // Then
+        assertThat(height).isEqualTo(56.dp)
     }
 }

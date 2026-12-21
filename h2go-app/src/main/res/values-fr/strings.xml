@@ -23,4 +23,9 @@
 <resources>
     <string name="app_name">H₂Go!</string>
     <string name="main_screen_placeholder">ÉCRAN PRINCIPAL</string>
+    <string name="placeholder_coming_soon">Bientôt disponible</string>
+    <string name="placeholder_settings">Réglages</string>
+    <string name="main_today">Aujourd\'hui</string>
+    <string name="main_history">Historique</string>
+    <string name="main_past_day">Jour passé</string>
 </resources>

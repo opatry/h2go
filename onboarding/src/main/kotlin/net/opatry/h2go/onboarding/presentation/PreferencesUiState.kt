@@ -22,12 +22,37 @@
 
 package net.opatry.h2go.onboarding.presentation
 
-import kotlin.time.Duration
+import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.preference.domain.UserPreferences
+import net.opatry.h2go.preference.domain.VolumeUnit
 
-data class PreferencesUiState(
-    val selectedVolumeUnit: UserVolumeUnit,
-    val areNotificationsEnabled: Boolean,
-    val notificationsFrequency: Duration,
-    val notificationsFrequencyBounds: ClosedRange<Duration>,
-    val isSaving: Boolean,
-)
+sealed interface PreferencesUiState {
+    data object Idle : PreferencesUiState
+
+    data class Ready(
+        val preferences: UserPreferences,
+        val isSaving: Boolean,
+    ) : PreferencesUiState {
+        val volumeUnit: VolumeUnitChoice get() = preferences.volumeUnit.toChoice()
+        val isOunce: Boolean get() = preferences.volumeUnit == VolumeUnit.Oz
+        val canDecreaseDailyTarget: Boolean
+            get() = preferences.dailyTarget > preferences.volumeUnit.dailyTargetRange.first
+        val canIncreaseDailyTarget: Boolean
+            get() = preferences.dailyTarget < preferences.volumeUnit.dailyTargetRange.last
+        val canDecreaseGlassVolume: Boolean
+            get() = preferences.glassVolume > preferences.volumeUnit.glassVolumeRange.first
+        val canIncreaseGlassVolume: Boolean
+            get() = preferences.glassVolume < preferences.volumeUnit.glassVolumeRange.last
+        val reminderHours: Int get() = preferences.notificationsFrequency.inWholeHours.toInt()
+    }
+}
+
+internal fun VolumeUnit.toChoice(): VolumeUnitChoice = when (this) {
+    VolumeUnit.Milliliter -> VolumeUnitChoice.Milliliter
+    VolumeUnit.Oz -> VolumeUnitChoice.Ounce
+}
+
+internal fun VolumeUnitChoice.toDomain(): VolumeUnit = when (this) {
+    VolumeUnitChoice.Milliliter -> VolumeUnit.Milliliter
+    VolumeUnitChoice.Ounce -> VolumeUnit.Oz
+}

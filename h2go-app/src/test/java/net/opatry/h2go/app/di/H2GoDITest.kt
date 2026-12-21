@@ -25,6 +25,7 @@ package net.opatry.h2go.app.di
 import net.opatry.h2go.app.data.di.databaseModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.preference.di.preferencesModule
+import net.opatry.h2go.settings.di.settingsModule
 import org.junit.jupiter.api.Test
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
@@ -40,6 +41,8 @@ class H2GoDITest {
                 databaseModule,
                 preferencesModule,
                 onboardingModule,
+                settingsModule,
+                appModule,
             )
         }
         allModules.verify()

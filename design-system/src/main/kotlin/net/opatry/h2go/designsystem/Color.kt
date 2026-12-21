@@ -30,7 +30,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 /** Colors of the launcher icon, from which both color schemes are derived. */
-internal object BrandColor {
+object BrandColor {
     val Navy = Color(0xFF0A2A4F)
     val DeepBlue = Color(0xFF0D47A1)
     val Ocean = Color(0xFF0288D1)

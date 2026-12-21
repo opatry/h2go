@@ -33,6 +33,16 @@ const ICONS = {
   x: "X",
   info: "Info",
   "circle-alert": "CircleAlert",
+  "bell-off": "BellOff",
+  "bell-ring": "BellRing",
+  copyright: "Copyright",
+  shield: "Shield",
+  "external-link": "ExternalLink",
+  copy: "Copy",
+  sun: "Sun",
+  moon: "Moon",
+  monitor: "Monitor",
+  ruler: "Ruler",
 };
 
 const num = (v) => String(Math.round(v * 1000) / 1000);

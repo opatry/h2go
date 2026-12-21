@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.onboarding.fake.aUserPreferences
@@ -58,58 +59,114 @@ class PreferencesViewModelTest {
 
     private fun createViewModel(repository: FakeUserPreferencesRepository) = PreferencesViewModel(
         saveInitialUserPreferencesUseCase = SaveInitialUserPreferencesUseCase(repository),
-        volumeMapper = UserVolumeUnitMapper(),
     )
 
+    private fun readyStateOf(viewModel: PreferencesViewModel) =
+        viewModel.uiState.value as PreferencesUiState.Ready
+
     @Test
-    fun `given default state, when updating volume unit, then should update state accordingly`() = runTest {
+    fun `given idle state, when loading in a ml region, then should default to ml without reminders`() = runTest {
         // Given
         val viewModel = createViewModel(FakeUserPreferencesRepository())
 
         // When
-        viewModel.updateVolumeUnit(UserVolumeUnit.Oz)
+        viewModel.loadPreferences(countryCode = "FR")
 
         // Then
-        assertThat(viewModel.uiState.value.selectedVolumeUnit).isEqualTo(UserVolumeUnit.Oz)
+        assertThat(readyStateOf(viewModel).preferences).isEqualTo(
+            aUserPreferences(
+                dailyTarget = 2000,
+                glassVolume = 250,
+                volumeUnit = VolumeUnit.Milliliter,
+                areNotificationsEnabled = false,
+                notificationsFrequency = 2.hours,
+            )
+        )
     }
 
     @Test
-    fun `given default state, when enabling notifications, then should update state accordingly`() = runTest {
+    fun `given idle state, when loading preferences in an ounce region, then should default to ounces`() = runTest {
         // Given
         val viewModel = createViewModel(FakeUserPreferencesRepository())
-        assertThat(viewModel.uiState.value.areNotificationsEnabled).isTrue()
 
         // When
-        viewModel.enableNotifications(false)
+        viewModel.loadPreferences(countryCode = "US")
 
         // Then
-        assertThat(viewModel.uiState.value.areNotificationsEnabled).isFalse()
+        assertThat(readyStateOf(viewModel).preferences.volumeUnit).isEqualTo(VolumeUnit.Oz)
+        assertThat(readyStateOf(viewModel).preferences.dailyTarget).isEqualTo(64)
+        assertThat(readyStateOf(viewModel).preferences.glassVolume).isEqualTo(8)
     }
 
     @Test
-    fun `given default state, when updating notification frequency, then should update state accordingly`() = runTest {
+    fun `given loaded preferences, when loading again, then should keep what the user already changed`() = runTest {
         // Given
         val viewModel = createViewModel(FakeUserPreferencesRepository())
-        assertThat(viewModel.uiState.value.notificationsFrequency).isEqualTo(2.hours)
+        viewModel.loadPreferences(countryCode = "FR")
+        viewModel.stepGlassVolume(1)
 
         // When
-        viewModel.updateNotificationsFrequency(4.hours)
+        viewModel.loadPreferences(countryCode = "FR")
 
         // Then
-        assertThat(viewModel.uiState.value.notificationsFrequency).isEqualTo(4.hours)
+        assertThat(readyStateOf(viewModel).preferences.glassVolume).isEqualTo(300)
     }
 
     @Test
-    fun `given default state, when saving preferences, then should persist them and navigate to main`() = runTest {
+    fun `given milliliters, when switching to ounces, then should convert targets to the closest steps`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "FR")
+
+        // When
+        viewModel.updateVolumeUnit(VolumeUnitChoice.Ounce)
+
+        // Then
+        assertThat(readyStateOf(viewModel).preferences.volumeUnit).isEqualTo(VolumeUnit.Oz)
+        assertThat(readyStateOf(viewModel).preferences.dailyTarget).isEqualTo(68)
+        assertThat(readyStateOf(viewModel).preferences.glassVolume).isEqualTo(8)
+    }
+
+    @Test
+    fun `given loaded preferences, when stepping daily target, then should stop at bounds`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "FR")
+
+        // When
+        viewModel.stepDailyTarget(1)
+        viewModel.stepDailyTarget(-1)
+        viewModel.stepDailyTarget(-1)
+        repeat(100) { viewModel.stepDailyTarget(-1) }
+
+        // Then
+        assertThat(readyStateOf(viewModel).preferences.dailyTarget).isEqualTo(500)
+    }
+
+    @Test
+    fun `given loaded preferences, when enabling reminders and frequency, then should update state`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "FR")
+
+        // When
+        viewModel.enableNotifications(true)
+        viewModel.updateNotificationsFrequency(4)
+
+        // Then
+        assertThat(readyStateOf(viewModel).preferences.areNotificationsEnabled).isTrue()
+        assertThat(readyStateOf(viewModel).preferences.notificationsFrequency).isEqualTo(4.hours)
+    }
+
+    @Test
+    fun `given loaded preferences, when saving preferences, then should persist them and navigate to main`() = runTest {
         // Given
         val repository = FakeUserPreferencesRepository()
         val viewModel = createViewModel(repository)
-        val collectedStates = mutableListOf<PreferencesUiState>()
-        val stateCollectorJob = launch(UnconfinedTestDispatcher()) {
-            viewModel.uiState.toList(collectedStates)
-        }
+        viewModel.loadPreferences(countryCode = "FR")
+        viewModel.stepDailyTarget(1)
         val collectedEvents = mutableListOf<PreferencesEvent>()
-        val eventCollectorJob = launch {
+        val eventCollectorJob = launch(UnconfinedTestDispatcher()) {
             viewModel.eventsFlow.toList(collectedEvents)
         }
 
@@ -117,43 +174,34 @@ class PreferencesViewModelTest {
         viewModel.savePreferences()
 
         // Then
-        val defaultState = viewModel.uiState.value
         advanceUntilIdle()
-        stateCollectorJob.cancel()
         eventCollectorJob.cancel()
 
         assertThat(repository.getUserPreferences().first()).isEqualTo(
             aUserPreferences(
-                dailyTarget = 2000,
+                dailyTarget = 2250,
                 glassVolume = 250,
                 volumeUnit = VolumeUnit.Milliliter,
-                areNotificationsEnabled = true,
+                areNotificationsEnabled = false,
                 notificationsFrequency = 2.hours,
             )
         )
-        assertThat(collectedStates).containsExactly(
-            defaultState,
-            defaultState.copy(isSaving = true),
-            defaultState.copy(isSaving = false),
-        )
+        assertThat(readyStateOf(viewModel).isSaving).isFalse()
         assertThat(collectedEvents).containsExactly(PreferencesEvent.NavigateToMain)
     }
 
     @ParameterizedTest(name = "with {0} message, then should show {1}")
     @MethodSource("saveErrorTestCases")
-    fun `given default state, when save preferences fails, then should notify error and keep nothing stored`(
+    fun `given loaded preferences, when save preferences fails, then should notify error and keep nothing stored`(
         givenException: Exception,
         expectedErrorMessage: String?,
     ) = runTest {
         // Given
         val repository = FakeUserPreferencesRepository(updateFailure = givenException)
         val viewModel = createViewModel(repository)
-        val collectedStates = mutableListOf<PreferencesUiState>()
-        val stateCollectorJob = launch(UnconfinedTestDispatcher()) {
-            viewModel.uiState.toList(collectedStates)
-        }
+        viewModel.loadPreferences(countryCode = "FR")
         val collectedEvents = mutableListOf<PreferencesEvent>()
-        val eventCollectorJob = launch {
+        val eventCollectorJob = launch(UnconfinedTestDispatcher()) {
             viewModel.eventsFlow.toList(collectedEvents)
         }
 
@@ -161,17 +209,52 @@ class PreferencesViewModelTest {
         viewModel.savePreferences()
 
         // Then
-        val defaultState = viewModel.uiState.value
         advanceUntilIdle()
-        stateCollectorJob.cancel()
         eventCollectorJob.cancel()
 
         assertThat(repository.getUserPreferences().first()).isNull()
-        assertThat(collectedStates).containsExactly(
-            defaultState,
-            defaultState.copy(isSaving = true),
-            defaultState.copy(isSaving = false),
-        )
+        assertThat(readyStateOf(viewModel).isSaving).isFalse()
         assertThat(collectedEvents).containsExactly(PreferencesEvent.Error(expectedErrorMessage))
+    }
+
+    @Test
+    fun `given idle state, when stepping daily target, then should stay idle`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+
+        // When
+        viewModel.stepDailyTarget(1)
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(PreferencesUiState.Idle)
+    }
+
+    @Test
+    fun `given idle state, when saving, then should stay idle`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+
+        // When
+        viewModel.savePreferences()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(PreferencesUiState.Idle)
+    }
+
+    @Test
+    fun `given loaded preferences, when loading again, then should keep the current choices`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "US")
+        viewModel.updateVolumeUnit(VolumeUnitChoice.Milliliter)
+
+        // When
+        viewModel.loadPreferences(countryCode = "US")
+        advanceUntilIdle()
+
+        // Then
+        assertThat(readyStateOf(viewModel).volumeUnit).isEqualTo(VolumeUnitChoice.Milliliter)
     }
 }

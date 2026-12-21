@@ -32,12 +32,14 @@ import androidx.core.app.ActivityCompat.recreate
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import net.opatry.h2go.app.di.appModule
 import net.opatry.h2go.di.databaseTestModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
 import net.opatry.h2go.onboarding.ui.WelcomeScreenTestTag.CONTINUE_BUTTON
 import net.opatry.h2go.preference.di.preferencesModule
+import net.opatry.h2go.settings.di.settingsModule
 import net.opatry.test.util.android.KoinTestRule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
@@ -54,6 +56,8 @@ class MainNavigationTest {
             databaseTestModule,
             preferencesModule,
             onboardingModule,
+            settingsModule,
+            appModule,
         )
     )
 
@@ -103,7 +107,7 @@ class MainNavigationTest {
         composeTestRule.waitForIdle()
 
         // Then
-        assertThat(backStack.last()).isEqualTo(MainRoutes.Main)
+        assertThat(backStack.last()).isEqualTo(MainRoutes.Today)
     }
 
     @Test
@@ -124,6 +128,6 @@ class MainNavigationTest {
         }
 
         // Then
-        assertThat(backStack.last()).isEqualTo(MainRoutes.Main)
+        assertThat(backStack.last()).isEqualTo(MainRoutes.Today)
     }
 }

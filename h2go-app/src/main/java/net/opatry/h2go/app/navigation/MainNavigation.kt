@@ -22,12 +22,9 @@
 
 package net.opatry.h2go.app.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -37,17 +34,33 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import net.opatry.h2go.R
+import net.opatry.h2go.app.platform.appVersionName
+import net.opatry.h2go.app.platform.openInCustomTab
+import net.opatry.h2go.app.platform.rememberNotificationSettings
+import net.opatry.h2go.app.platform.rememberPermissionRequest
+import net.opatry.h2go.app.ui.PlaceholderScreen
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
+import net.opatry.h2go.settings.navigation.SettingsRoutes
+import net.opatry.h2go.settings.navigation.settingsEntries
 
 @Composable
 fun MainNavigation(
     backStack: NavBackStack<NavKey> = rememberNavBackStack(OnboardingRoutes.Welcome),
 ) {
+    val context = LocalContext.current
+    val appVersion = remember(context) { context.appVersionName() }
+    val requestNotificationPermission = rememberPermissionRequest()
+    val openNotificationSettings = rememberNotificationSettings()
+
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
+        transitionSpec = { pushTransition() },
+        popTransitionSpec = { popTransition() },
+        predictivePopTransitionSpec = { edge -> predictivePopTransition(edge) },
         entryDecorators = listOf(
+            rememberDisappearingDecorator(),
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
@@ -60,15 +73,40 @@ fun MainNavigation(
                 },
                 onNavigateToMain = {
                     backStack.clear()
-                    backStack.add(MainRoutes.Main)
+                    backStack.add(MainRoutes.Today)
                 },
+                onRequestNotificationPermission = requestNotificationPermission,
             )
 
-            entry<MainRoutes.Main> {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.main_screen_placeholder))
-                }
+            entry<MainRoutes.Today>(metadata = peerTransitions()) {
+                PlaceholderScreen(
+                    title = stringResource(R.string.main_today),
+                    onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
+                )
             }
+
+            entry<MainRoutes.History>(metadata = peerTransitions()) {
+                PlaceholderScreen(
+                    title = stringResource(R.string.main_history),
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+
+            entry<MainRoutes.PastDay>(metadata = peerTransitions()) {
+                PlaceholderScreen(
+                    title = stringResource(R.string.main_past_day),
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+
+            settingsEntries(
+                appVersion = appVersion,
+                onBack = { backStack.removeLastOrNull() },
+                onOpenCredits = { backStack.add(SettingsRoutes.Credits) },
+                onOpenUrl = { url -> context.openInCustomTab(url) },
+                onRequestNotificationPermission = requestNotificationPermission,
+                onOpenNotificationSettings = openNotificationSettings,
+            )
         },
     )
 }

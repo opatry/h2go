@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.app.data
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import net.opatry.h2go.preference.data.UserPreferencesDao
@@ -31,7 +32,10 @@ import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
     entities = [
         UserPreferencesEntity::class
     ],
-    version = 1,
+    version = 2,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 abstract class H2GoDatabase : RoomDatabase() {
     abstract fun userPreferencesDao(): UserPreferencesDao

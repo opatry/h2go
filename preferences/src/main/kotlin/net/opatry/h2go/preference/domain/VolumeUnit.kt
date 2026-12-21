@@ -22,7 +22,80 @@
 
 package net.opatry.h2go.preference.domain
 
-enum class VolumeUnit {
-    Milliliter,
-    Oz,
+import kotlin.math.roundToInt
+
+/**
+ * Volume unit and the bounds of the two values the user sets in it.
+ * Values are stored in this unit; steps keep them round enough to tap through.
+ */
+enum class VolumeUnit(
+    val defaultDailyTarget: Int,
+    val dailyTargetRange: IntRange,
+    val dailyTargetStep: Int,
+    val defaultGlassVolume: Int,
+    val glassVolumeRange: IntRange,
+    val glassVolumeStep: Int,
+) {
+    Milliliter(
+        defaultDailyTarget = 2000,
+        dailyTargetRange = 500..6000,
+        dailyTargetStep = 250,
+        defaultGlassVolume = 250,
+        glassVolumeRange = 50..1000,
+        glassVolumeStep = 50,
+    ),
+    Oz(
+        defaultDailyTarget = 64,
+        dailyTargetRange = 16..200,
+        dailyTargetStep = 4,
+        defaultGlassVolume = 8,
+        glassVolumeRange = 2..32,
+        glassVolumeStep = 1,
+    );
+
+    companion object {
+        private val OunceRegions = setOf("US", "LR", "MM")
+
+        /** Unit a user from [countryCode] (ISO 3166 alpha-2) expects by default. */
+        fun forCountry(countryCode: String): VolumeUnit =
+            if (countryCode.uppercase() in OunceRegions) Oz else Milliliter
+    }
+
+    /** Next daily target one step up or down, always on a step and within bounds. */
+    fun stepDailyTarget(current: Int, direction: Int): Int =
+        snap(current + direction * dailyTargetStep, dailyTargetStep, dailyTargetRange)
+
+    /** Next glass volume one step up or down, always on a step and within bounds. */
+    fun stepGlassVolume(current: Int, direction: Int): Int =
+        snap(current + direction * glassVolumeStep, glassVolumeStep, glassVolumeRange)
 }
+
+/** Converts the preferences to [unit], keeping the targets as close as steps allow. */
+fun UserPreferences.withVolumeUnit(unit: VolumeUnit): UserPreferences {
+    if (unit == volumeUnit) return this
+    return copy(
+        volumeUnit = unit,
+        dailyTarget = snap(
+            value = convertVolume(dailyTarget, to = unit),
+            step = unit.dailyTargetStep,
+            range = unit.dailyTargetRange,
+        ),
+        glassVolume = snap(
+            value = convertVolume(glassVolume, to = unit),
+            step = unit.glassVolumeStep,
+            range = unit.glassVolumeRange,
+        ),
+    )
+}
+
+private const val MILLILITERS_PER_OUNCE = 29.5735
+
+private fun convertVolume(value: Int, to: VolumeUnit): Double = when (to) {
+    VolumeUnit.Milliliter -> value * MILLILITERS_PER_OUNCE
+    VolumeUnit.Oz -> value / MILLILITERS_PER_OUNCE
+}
+
+private fun snap(value: Int, step: Int, range: IntRange): Int = snap(value.toDouble(), step, range)
+
+private fun snap(value: Double, step: Int, range: IntRange): Int =
+    ((value / step).roundToInt() * step).coerceIn(range.first, range.last)

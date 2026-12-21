@@ -24,6 +24,8 @@ package net.opatry.h2go.preference.di
 
 import net.opatry.h2go.preference.data.UserPreferencesMapper
 import net.opatry.h2go.preference.data.UserPreferencesRepositoryImpl
+import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
+import net.opatry.h2go.preference.domain.UpdateUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -34,4 +36,7 @@ val preferencesModule = module {
     singleOf(::UserPreferencesMapper)
 
     singleOf(::UserPreferencesRepositoryImpl) bind UserPreferencesRepository::class
+
+    singleOf(::ObserveUserPreferencesUseCase)
+    singleOf(::UpdateUserPreferencesUseCase)
 }

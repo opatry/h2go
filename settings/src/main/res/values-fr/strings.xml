@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Copyright (c) 2025 Olivier Patry
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the "Software"),
+  to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense,
+  and/or sell copies of the Software, and to permit persons to whom the Software
+  is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+  OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  -->
+<resources>
+    <string name="settings_title">Réglages</string>
+    <string name="settings_hydration">Hydratation</string>
+    <string name="settings_daily_target">Objectif quotidien</string>
+    <string name="settings_daily_target_note">Valable à partir d\'aujourd\'hui. Les jours passés gardent leur objectif.</string>
+    <string name="settings_glass_size">Taille du verre</string>
+    <string name="settings_glass_size_note">Utilisée pour les prochains verres. Ceux déjà enregistrés gardent leur taille.</string>
+    <string name="settings_volume_unit">Unité de volume</string>
+    <string name="settings_reminders">Rappels</string>
+    <string name="settings_reminders_title">Rappels pour boire</string>
+    <string name="settings_reminders_on">Quand rien n\'est enregistré depuis un moment</string>
+    <string name="settings_reminders_off">Désactivés</string>
+    <string name="settings_reminders_blocked">Votre téléphone bloque les notifications de H₂Go !</string>
+    <string name="settings_open_system_settings">Ouvrir les réglages système</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_theme_system">Comme le téléphone</string>
+    <string name="settings_theme_light">Clair</string>
+    <string name="settings_theme_dark">Sombre</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_version_copied">Version copiée</string>
+    <string name="settings_privacy_policy">Politique de confidentialité</string>
+    <string name="settings_credits">Crédits</string>
+    <string name="settings_credits_subtitle">Bibliothèques open source</string>
+    <string name="credits_title">Crédits</string>
+</resources>

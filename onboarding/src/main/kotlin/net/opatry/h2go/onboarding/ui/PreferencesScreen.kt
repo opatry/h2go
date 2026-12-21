@@ -28,20 +28,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -54,24 +53,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.component.H2GoButton
+import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
+import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
+import net.opatry.h2go.designsystem.component.VolumeStepper
+import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.onboarding.R
 import net.opatry.h2go.onboarding.presentation.PreferencesEvent
 import net.opatry.h2go.onboarding.presentation.PreferencesUiState
 import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
-import net.opatry.h2go.onboarding.presentation.UserVolumeUnit
+import net.opatry.h2go.onboarding.presentation.previewPreferencesState
 import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
 import org.koin.androidx.compose.koinViewModel
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
 
 @VisibleForTesting
 object PreferencesScreenTestTag {
@@ -81,10 +80,15 @@ object PreferencesScreenTestTag {
 @Composable
 fun PreferencesScreen(
     onNavigateToMain: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     viewModel: PreferencesViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var error by remember { mutableStateOf<PreferencesEvent.Error?>(null) }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadPreferences()
+    }
 
     LaunchedEffect(Unit) {
         viewModel.eventsFlow.collect { event ->
@@ -111,137 +115,151 @@ fun PreferencesScreen(
     PreferencesScreen(
         uiState = uiState,
         onVolumeUnitSelected = viewModel::updateVolumeUnit,
-        onNotificationsEnabledChanged = viewModel::enableNotifications,
-        onNotificationFrequencyChanged = viewModel::updateNotificationsFrequency,
+        onDailyTargetStepped = viewModel::stepDailyTarget,
+        onGlassVolumeStepped = viewModel::stepGlassVolume,
+        onRemindersChanged = { enabled ->
+            viewModel.enableNotifications(enabled)
+            if (enabled) onRequestNotificationPermission()
+        },
+        onReminderFrequencyChanged = viewModel::updateNotificationsFrequency,
         onSaveClicked = viewModel::savePreferences,
     )
 }
 
+@Suppress("LongParameterList")
 @Composable
 internal fun PreferencesScreen(
     uiState: PreferencesUiState,
-    onVolumeUnitSelected: (UserVolumeUnit) -> Unit,
-    onNotificationsEnabledChanged: (Boolean) -> Unit,
-    onNotificationFrequencyChanged: (Duration) -> Unit,
+    onVolumeUnitSelected: (VolumeUnitChoice) -> Unit,
+    onDailyTargetStepped: (direction: Int) -> Unit,
+    onGlassVolumeStepped: (direction: Int) -> Unit,
+    onRemindersChanged: (Boolean) -> Unit,
+    onReminderFrequencyChanged: (Int) -> Unit,
+    onSaveClicked: () -> Unit,
+) {
+    when (uiState) {
+        PreferencesUiState.Idle -> Unit
+        is PreferencesUiState.Ready -> PreferencesForm(
+            state = uiState,
+            onVolumeUnitSelected = onVolumeUnitSelected,
+            onDailyTargetStepped = onDailyTargetStepped,
+            onGlassVolumeStepped = onGlassVolumeStepped,
+            onRemindersChanged = onRemindersChanged,
+            onReminderFrequencyChanged = onReminderFrequencyChanged,
+            onSaveClicked = onSaveClicked,
+        )
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun PreferencesForm(
+    state: PreferencesUiState.Ready,
+    onVolumeUnitSelected: (VolumeUnitChoice) -> Unit,
+    onDailyTargetStepped: (direction: Int) -> Unit,
+    onGlassVolumeStepped: (direction: Int) -> Unit,
+    onRemindersChanged: (Boolean) -> Unit,
+    onReminderFrequencyChanged: (Int) -> Unit,
     onSaveClicked: () -> Unit,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
-        Text(
-            text = stringResource(R.string.onboarding_preferences_title),
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Text(
-            text = stringResource(R.string.onboarding_preferences_volume_unit_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .selectableGroup(),
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
         ) {
+            Text(
+                text = stringResource(R.string.onboarding_preferences_title),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Text(
+                text = stringResource(R.string.onboarding_preferences_volume_unit_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            VolumeUnitChoiceRow(
+                selected = state.volumeUnit,
+                onSelected = onVolumeUnitSelected,
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(
+                text = stringResource(R.string.onboarding_preferences_daily_target_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            VolumeStepper(
+                valueText = volumeText(state.preferences.dailyTarget, state.isOunce),
+                canDecrease = state.canDecreaseDailyTarget,
+                canIncrease = state.canIncreaseDailyTarget,
+                onDecrease = { onDailyTargetStepped(-1) },
+                onIncrease = { onDailyTargetStepped(1) },
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
+            Text(
+                text = stringResource(R.string.onboarding_preferences_glass_volume_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            VolumeStepper(
+                valueText = volumeText(state.preferences.glassVolume, state.isOunce),
+                canDecrease = state.canDecreaseGlassVolume,
+                canIncrease = state.canIncreaseGlassVolume,
+                onDecrease = { onGlassVolumeStepped(-1) },
+                onIncrease = { onGlassVolumeStepped(1) },
+            )
+
+            Spacer(modifier = Modifier.height(32.dp))
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                listOf(UserVolumeUnit.Milliliter, UserVolumeUnit.Oz).forEach { unit ->
-                    val isSelected = unit == uiState.selectedVolumeUnit
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .selectable(
-                                selected = isSelected,
-                                onClick = { onVolumeUnitSelected(unit) },
-                                role = Role.RadioButton,
-                            ),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        RadioButton(
-                            selected = isSelected,
-                            onClick = null,
-                        )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.onboarding_preferences_reminders_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    if (!state.preferences.areNotificationsEnabled) {
                         Text(
-                            text = stringResource(unit.labelRes),
-                            style = MaterialTheme.typography.bodyLarge,
+                            text = stringResource(R.string.onboarding_preferences_reminders_later),
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Text(
-            text = stringResource(R.string.onboarding_preferences_notifications_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.onboarding_preferences_notifications_enable),
-                    modifier = Modifier.weight(1f),
-                )
                 Switch(
-                    checked = uiState.areNotificationsEnabled,
-                    onCheckedChange = { onNotificationsEnabledChanged(it) },
+                    checked = state.preferences.areNotificationsEnabled,
+                    onCheckedChange = onRemindersChanged,
                 )
             }
-            AnimatedVisibility(visible = uiState.areNotificationsEnabled) {
-                Column {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_preferences_notification_frequency_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    val frequencyInHours = uiState.notificationsFrequency.inWholeHours.toInt()
-                    val frequencyBoundsInHours = uiState.notificationsFrequencyBounds.let {
-                        it.start.inWholeHours.toFloat()..it.endInclusive.inWholeHours.toFloat()
-                    }
-                    val frequencySteps = with(uiState.notificationsFrequencyBounds) {
-                        endInclusive.inWholeHours - start.inWholeHours - 1
-                    }.coerceAtLeast(0).toInt()
-                    Slider(
-                        value = uiState.notificationsFrequency.inWholeHours.toFloat(),
-                        onValueChange = { onNotificationFrequencyChanged(it.toInt().hours) },
-                        valueRange = frequencyBoundsInHours,
-                        steps = frequencySteps,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                    Text(
-                        text = pluralStringResource(
-                            R.plurals.onboarding_preferences_notification_frequency_value,
-                            frequencyInHours,
-                            frequencyInHours,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                }
+            AnimatedVisibility(visible = state.preferences.areNotificationsEnabled) {
+                ReminderFrequencySlider(
+                    hours = state.reminderHours,
+                    onHoursChanged = onReminderFrequencyChanged,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-
-        Button(
+        Spacer(modifier = Modifier.height(16.dp))
+        H2GoButton(
             onClick = onSaveClicked,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag(SAVE_BUTTON),
-            enabled = !uiState.isSaving,
+            enabled = !state.isSaving,
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = stringResource(R.string.onboarding_preferences_save_button))
-                AnimatedVisibility(visible = uiState.isSaving) {
+                Text(text = stringResource(R.string.onboarding_preferences_start_button))
+                AnimatedVisibility(visible = state.isSaving) {
                     CircularProgressIndicator(
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
@@ -251,46 +269,32 @@ internal fun PreferencesScreen(
     }
 }
 
-private class PreferencesPreviewParameterProvider : PreviewParameterProvider<PreferencesUiState> {
-    override val values: Sequence<PreferencesUiState>
-        get() = sequenceOf(
-            PreferencesUiState(
-                selectedVolumeUnit = UserVolumeUnit.Milliliter,
-                areNotificationsEnabled = false,
-                notificationsFrequency = 1.hours,
-                notificationsFrequencyBounds = 1.hours..6.hours,
-                isSaving = false,
-            ),
-            PreferencesUiState(
-                selectedVolumeUnit = UserVolumeUnit.Oz,
-                areNotificationsEnabled = true,
-                notificationsFrequency = 7.hours,
-                notificationsFrequencyBounds = 1.hours..12.hours,
-                isSaving = false,
-            ),
-            PreferencesUiState(
-                selectedVolumeUnit = UserVolumeUnit.Oz,
-                areNotificationsEnabled = true,
-                notificationsFrequency = 2.hours,
-                notificationsFrequencyBounds = 1.hours..6.hours,
-                isSaving = true,
-            ),
-        )
+@Composable
+private fun VolumeUnitChoiceRow(
+    selected: VolumeUnitChoice,
+    onSelected: (VolumeUnitChoice) -> Unit,
+) {
+    H2GoSegmentedControl(
+        options = VolumeUnitChoice.entries,
+        selected = selected,
+        onSelected = onSelected,
+        labelOf = { stringResource(it.nameRes) },
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @PreviewLightDark
 @Composable
-private fun PreferencesScreenPreview(
-    @PreviewParameter(PreferencesPreviewParameterProvider::class)
-    uiState: PreferencesUiState
-) {
+private fun PreferencesScreenPreview() {
     H2GoTheme {
         Surface {
             PreferencesScreen(
-                uiState = uiState,
+                uiState = previewPreferencesState(),
                 onVolumeUnitSelected = {},
-                onNotificationsEnabledChanged = {},
-                onNotificationFrequencyChanged = {},
+                onDailyTargetStepped = {},
+                onGlassVolumeStepped = {},
+                onRemindersChanged = {},
+                onReminderFrequencyChanged = {},
                 onSaveClicked = {},
             )
         }
