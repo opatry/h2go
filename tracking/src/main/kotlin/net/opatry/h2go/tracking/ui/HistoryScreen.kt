@@ -75,6 +75,7 @@ import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+private const val MONTH_LABEL_EVERY = 5
 private val ContentPadding = 16.dp
 private val SummarySpacing = 16.dp
 
@@ -301,7 +302,9 @@ private class HistoryFormatters(locale: Locale) {
 
     fun labelOf(range: HistoryRangeOption, date: LocalDate): String = when (range) {
         HistoryRangeOption.Week -> weekdayFormatter.format(date.toJavaLocalDate())
-        HistoryRangeOption.Month -> dayFormatter.format(date.toJavaLocalDate())
+        // A month has up to 31 narrow columns: only every fifth day is labelled, so the numbers stay whole.
+        HistoryRangeOption.Month ->
+            if (date.day == 1 || date.day % MONTH_LABEL_EVERY == 0) dayFormatter.format(date.toJavaLocalDate()) else ""
         HistoryRangeOption.Year -> monthShortFormatter.format(date.toJavaLocalDate())
     }
 
