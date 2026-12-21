@@ -53,10 +53,6 @@ class DailyRecordRepositoryImpl(
     override suspend fun removeGlass(glassId: String, removedAt: Instant): Boolean =
         dao.setGlassRemoved(glassId, isRemoved = true, updatedAt = removedAt.toEpochMilliseconds()) > 0
 
-    override suspend fun restoreGlass(glassId: String, restoredAt: Instant) {
-        dao.setGlassRemoved(glassId, isRemoved = false, updatedAt = restoredAt.toEpochMilliseconds())
-    }
-
     override suspend fun updateTarget(date: LocalDate, target: Int, unit: VolumeUnit) {
         dao.updateTarget(date.toString(), target, unit.name)
     }

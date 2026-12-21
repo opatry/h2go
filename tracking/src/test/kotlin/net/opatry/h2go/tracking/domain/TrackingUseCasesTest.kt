@@ -50,7 +50,6 @@ class TrackingUseCasesTest {
     private val observeDay = ObserveDayUseCase(records, preferences)
     private val addGlass = AddGlassUseCase(records, preferences, clock)
     private val removeGlass = RemoveGlassUseCase(records, clock)
-    private val restoreGlass = RestoreGlassUseCase(records, clock)
     private val applyPreferences = ApplyPreferencesUseCase(preferences, records, clock) { TimeZone.UTC }
 
     private suspend fun progress(date: LocalDate = today) = observeDay(date).first()
@@ -160,21 +159,6 @@ class TrackingUseCasesTest {
     }
 
     @Test
-    fun `given a glass removed from the middle, when restoring it, then should be back at its place`() = runTest {
-        // Given
-        addGlasses(3)
-        val glasses = progress().glasses
-        val removed = removeGlass(today, glasses[1].id)
-        assertThat(progress().glasses).containsExactly(glasses[0], glasses[2])
-
-        // When
-        restoreGlass(checkNotNull(removed))
-
-        // Then
-        assertThat(progress().glasses).isEqualTo(glasses)
-    }
-
-    @Test
     fun `given a glass of another day, when removing it from today, then should do nothing`() = runTest {
         // Given
         addGlasses(1, yesterday)
@@ -189,7 +173,7 @@ class TrackingUseCasesTest {
     }
 
     @Test
-    fun `given a glass removed elsewhere meanwhile, when removing it, then should have nothing to undo`() = runTest {
+    fun `given a glass removed elsewhere meanwhile, when removing it, then should report nothing removed`() = runTest {
         // Given
         addGlasses(1)
         val outdatedRecords = object : DailyRecordRepository by records {

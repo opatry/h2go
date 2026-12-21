@@ -33,8 +33,7 @@ class RemoveGlassUseCase(
     /**
      * Removes [glassId] from [date], or the last glass logged when no glass is given.
      *
-     * Returns the id of the removed glass, to put it back with [RestoreGlassUseCase], or null when there was
-     * nothing to remove.
+     * Returns the id of the removed glass, or null when there was nothing to remove.
      */
     suspend operator fun invoke(date: LocalDate, glassId: String? = null): String? {
         val glasses = dailyRecordRepository.observeRecord(date).first()?.glasses.orEmpty()

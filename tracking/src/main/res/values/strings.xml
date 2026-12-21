@@ -27,6 +27,4 @@
     <string name="tracking_add_glass">Add a glass, %1$s</string>
     <string name="tracking_fill_glass">Fill a glass</string>
     <string name="tracking_remove_glass">Remove this %1$s glass</string>
-    <string name="tracking_glass_removed">Glass removed</string>
-    <string name="tracking_undo">Undo</string>
 </resources>

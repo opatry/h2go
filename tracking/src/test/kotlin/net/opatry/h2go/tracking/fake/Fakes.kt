@@ -68,22 +68,11 @@ class FakeDailyRecordRepository(
         }
     }
 
-    private val removed = mutableMapOf<String, Pair<LocalDate, Glass>>()
-
     override suspend fun removeGlass(glassId: String, removedAt: Instant): Boolean {
         val record = storage.value.values.find { record -> record.glasses.any { it.id == glassId } } ?: return false
         val glass = record.glasses.single { it.id == glassId }
-        removed[glassId] = record.date to glass
         storage.update { it + (record.date to record.copy(glasses = record.glasses - glass)) }
         return true
-    }
-
-    override suspend fun restoreGlass(glassId: String, restoredAt: Instant) {
-        val (date, glass) = removed.remove(glassId) ?: return
-        storage.update { records ->
-            val record = records.getValue(date)
-            records + (date to record.copy(glasses = (record.glasses + glass).sortedBy(Glass::loggedAt)))
-        }
     }
 
     override suspend fun updateTarget(date: LocalDate, target: Int, unit: VolumeUnit) {

@@ -68,8 +68,6 @@ class FakeDailyRecordRepository(
     override suspend fun removeGlass(glassId: String, removedAt: Instant): Boolean =
         error("settings never remove a glass")
 
-    override suspend fun restoreGlass(glassId: String, restoredAt: Instant) = error("settings never restore a glass")
-
     override suspend fun updateTarget(date: LocalDate, target: Int, unit: VolumeUnit) {
         targets.computeIfPresent(date) { _, _ -> target }
     }

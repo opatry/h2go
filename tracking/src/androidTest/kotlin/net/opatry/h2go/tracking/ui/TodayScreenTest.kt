@@ -23,7 +23,6 @@
 package net.opatry.h2go.tracking.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -57,7 +56,6 @@ class TodayScreenTest {
         H2GoTheme {
             TodayScreen(
                 uiState = uiState,
-                snackbarHostState = SnackbarHostState(),
                 onAddGlass = { addCount++ },
                 onRemoveGlass = removedIds::add,
                 onOpenSettings = {},

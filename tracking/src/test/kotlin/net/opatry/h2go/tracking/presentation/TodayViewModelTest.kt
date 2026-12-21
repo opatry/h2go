@@ -25,8 +25,6 @@ package net.opatry.h2go.tracking.presentation
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -39,7 +37,6 @@ import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
-import net.opatry.h2go.tracking.domain.RestoreGlassUseCase
 import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.tracking.fake.aUserPreferences
@@ -84,15 +81,7 @@ class TodayViewModelTest {
             observeDayUseCase = ObserveDayUseCase(records, preferences),
             addGlassUseCase = AddGlassUseCase(records, preferences, clock),
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
-            restoreGlassUseCase = RestoreGlassUseCase(records, clock),
         ).also(viewModels::add)
-    }
-
-    private fun TestScope.collectEvents(viewModel: TodayViewModel): List<TodayEvent> {
-        val events = mutableListOf<TodayEvent>()
-        backgroundScope.launch { viewModel.eventsFlow.toList(events) }
-        runCurrent()
-        return events
     }
 
     private val TodayViewModel.ready get() = uiState.value as TodayUiState.Ready
@@ -159,7 +148,7 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `given a glass, when removing it then undoing, then should put it back`() = runViewModelTest {
+    fun `given a glass, when removing it, then should remove it and update the total`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()
         viewModel.loadToday()
@@ -167,40 +156,14 @@ class TodayViewModelTest {
         viewModel.addGlass()
         runCurrent()
         val glass = viewModel.ready.glasses.single()
-        val events = collectEvents(viewModel)
 
         // When
         viewModel.removeGlass(glass.id)
         runCurrent()
-        val afterRemoval = viewModel.ready
-        viewModel.restoreGlass(glass.id)
-        runCurrent()
 
         // Then
-        assertThat(events).containsExactly(TodayEvent.GlassRemoved(glass.id))
-        assertThat(afterRemoval.glasses).isEmpty()
-        assertThat(afterRemoval.consumedVolume).isZero()
-        assertThat(viewModel.ready.glasses).containsExactly(glass)
-    }
-
-    @Test
-    fun `given a glass, when tapping it twice, then should offer to undo only once`() = runViewModelTest {
-        // Given
-        val viewModel = createViewModel()
-        viewModel.loadToday()
-        runCurrent()
-        viewModel.addGlass()
-        runCurrent()
-        val glass = viewModel.ready.glasses.single()
-        val events = collectEvents(viewModel)
-
-        // When
-        viewModel.removeGlass(glass.id)
-        viewModel.removeGlass(glass.id)
-        runCurrent()
-
-        // Then
-        assertThat(events).hasSize(1)
+        assertThat(viewModel.ready.glasses).isEmpty()
+        assertThat(viewModel.ready.consumedVolume).isZero()
     }
 
     @Test
@@ -243,7 +206,6 @@ class TodayViewModelTest {
     fun `given today not loaded, when adding or removing a glass, then should stay idle`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()
-        val events = collectEvents(viewModel)
 
         // When
         viewModel.addGlass()
@@ -252,7 +214,6 @@ class TodayViewModelTest {
 
         // Then
         assertThat(viewModel.uiState.value).isEqualTo(TodayUiState.Idle)
-        assertThat(events).isEmpty()
     }
 
     @Test

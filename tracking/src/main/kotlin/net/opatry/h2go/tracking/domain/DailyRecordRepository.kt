@@ -34,10 +34,8 @@ interface DailyRecordRepository {
     /** Adds [glass] to [date]. [target] and [unit] are only used to create the record when there is none yet. */
     suspend fun addGlass(date: LocalDate, target: Int, unit: VolumeUnit, glass: Glass)
 
-    /** Returns false when there is no such glass to remove. A removed glass can be put back by [restoreGlass]. */
+    /** Returns false when there is no such glass to remove. The glass stays in storage, flagged as removed. */
     suspend fun removeGlass(glassId: String, removedAt: Instant): Boolean
-
-    suspend fun restoreGlass(glassId: String, restoredAt: Instant)
 
     /** Changes the target of [date] if it has a record, and does nothing otherwise. */
     suspend fun updateTarget(date: LocalDate, target: Int, unit: VolumeUnit)

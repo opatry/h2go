@@ -31,7 +31,6 @@ import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
-import net.opatry.h2go.tracking.domain.RestoreGlassUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
 import net.opatry.h2go.tracking.presentation.TodayViewModel
 import org.koin.core.module.dsl.singleOf
@@ -52,7 +51,6 @@ val trackingModule = module {
     singleOf(::ObserveDayUseCase)
     singleOf(::AddGlassUseCase)
     singleOf(::RemoveGlassUseCase)
-    singleOf(::RestoreGlassUseCase)
     singleOf(::ApplyPreferencesUseCase)
 
     viewModelOf(::TodayViewModel)

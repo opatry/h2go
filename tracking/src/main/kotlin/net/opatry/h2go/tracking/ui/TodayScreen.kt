@@ -1,25 +1,3 @@
-/*
- * Copyright (c) 2025 Olivier Patry
- *
- * Permission is hereby granted, free of charge, to any person obtaining
- * a copy of this software and associated documentation files (the "Software"),
- * to deal in the Software without restriction, including without limitation
- * the rights to use, copy, modify, merge, publish, distribute, sublicense,
- * and/or sell copies of the Software, and to permit persons to whom the Software
- * is furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
- * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
- * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
- * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
- * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
- * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
- * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
- */
-
 package net.opatry.h2go.tracking.ui
 
 import android.text.format.DateFormat
@@ -45,22 +23,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,7 +56,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import net.opatry.h2go.designsystem.H2GoTheme
@@ -88,7 +65,6 @@ import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.tracking.R
 import net.opatry.h2go.tracking.presentation.GlassItem
-import net.opatry.h2go.tracking.presentation.TodayEvent
 import net.opatry.h2go.tracking.presentation.TodayUiState
 import net.opatry.h2go.tracking.presentation.TodayViewModel
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.ADD_BUTTON
@@ -109,7 +85,9 @@ object TodayScreenTestTag {
     const val EMPTY_GLASS = "TODAY_EMPTY_GLASS"
 }
 
-private const val FILL_DURATION_MILLIS = 600
+/** How long a glass takes to fill or to empty. */
+@VisibleForTesting
+const val FILL_DURATION_MILLIS = 600
 private val GlassCellMinWidth = 76.dp
 private val GlassCellMinHeight = 96.dp
 
@@ -119,38 +97,15 @@ fun TodayScreen(
     viewModel: TodayViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
-    val removedMessage = stringResource(R.string.tracking_glass_removed)
-    val undoLabel = stringResource(R.string.tracking_undo)
 
     LifecycleResumeEffect(Unit) {
         viewModel.loadToday()
         onPauseOrDispose {}
     }
 
-    LaunchedEffect(viewModel, removedMessage, undoLabel) {
-        // A new removal replaces the snackbar of the previous one, so Undo always matches the last tap.
-        viewModel.eventsFlow.collectLatest { event ->
-            when (event) {
-                is TodayEvent.GlassRemoved -> {
-                    val result = snackbarHostState.showSnackbar(
-                        message = removedMessage,
-                        actionLabel = undoLabel,
-                        duration = SnackbarDuration.Short,
-                    )
-                    if (result == SnackbarResult.ActionPerformed) viewModel.restoreGlass(event.glassId)
-                }
-            }
-        }
-    }
-
     TodayScreen(
         uiState = uiState,
-        snackbarHostState = snackbarHostState,
-        onAddGlass = {
-            snackbarHostState.currentSnackbarData?.dismiss()
-            viewModel.addGlass()
-        },
+        onAddGlass = viewModel::addGlass,
         onRemoveGlass = viewModel::removeGlass,
         onOpenSettings = onOpenSettings,
     )
@@ -159,7 +114,6 @@ fun TodayScreen(
 @Composable
 internal fun TodayScreen(
     uiState: TodayUiState,
-    snackbarHostState: SnackbarHostState,
     onAddGlass: () -> Unit,
     onRemoveGlass: (glassId: String) -> Unit,
     onOpenSettings: () -> Unit,
@@ -195,7 +149,6 @@ internal fun TodayScreen(
                     )
                 }
             },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
             contentWindowInsets = WindowInsets.safeDrawing,
         ) { innerPadding ->
             when (uiState) {
@@ -239,9 +192,8 @@ private fun GlassGrid(
     onRemoveGlass: (glassId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Glasses already there when a day is shown do not animate, only those filled or emptied afterwards.
-    val shownGlassIds = remember(state.date) { state.glasses.mapTo(mutableSetOf(), GlassItem::id) }
-    val fullSlots = remember(state.date) { mutableSetOf<Int>() }
+    // Glasses logged before the day was shown start full; only those added from now on fill up.
+    val loggedBeforeShown = remember(state.date) { state.glasses.mapTo(mutableSetOf(), GlassItem::id) }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(GlassCellMinWidth),
         modifier = modifier,
@@ -253,26 +205,17 @@ private fun GlassGrid(
         item(key = "progress", span = { GridItemSpan(maxLineSpan) }) {
             DayHeader(state)
         }
-        itemsIndexed(state.glasses, key = { _, glass -> "full-${glass.id}" }) { slot, glass ->
-            val isNew = remember { shownGlassIds.add(glass.id) }
-            SideEffect { fullSlots.add(slot) }
-            val volume = volumeText(glass.volume, state.isOunce)
-            GlassCell(
-                fillLevel = rememberFillLevel(from = if (isNew) 0f else 1f, to = 1f),
-                volume = volume,
-                description = stringResource(R.string.tracking_remove_glass, volume),
-                onClick = {
-                    shownGlassIds.remove(glass.id)
-                    onRemoveGlass(glass.id)
-                },
-                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null).testTag(FULL_GLASS),
+        items(state.glasses, key = GlassItem::id) { glass ->
+            FullGlass(
+                volume = volumeText(glass.volume, state.isOunce),
+                isNew = glass.id !in loggedBeforeShown,
+                onRemove = { onRemoveGlass(glass.id) },
+                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
             )
         }
-        // keyed by position in the grid: the slot of a removed glass is a new item, which drains when it appears
-        items(state.emptyGlassCount, key = { "empty-${state.glasses.size + it}" }) { index ->
-            val wasFull = remember { fullSlots.remove(state.glasses.size + index) }
+        items(state.emptyGlassCount, key = { "empty-$it" }) {
             GlassCell(
-                fillLevel = rememberFillLevel(from = if (wasFull) 1f else 0f, to = 0f),
+                fillLevel = { 0f },
                 volume = null,
                 description = stringResource(R.string.tracking_fill_glass),
                 onClick = onAddGlass,
@@ -280,6 +223,37 @@ private fun GlassGrid(
             )
         }
     }
+}
+
+// A tapped glass drains first; it is removed only once it is empty.
+@Composable
+private fun LazyGridItemScope.FullGlass(
+    volume: String,
+    isNew: Boolean,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fillLevel = remember { Animatable(if (isNew) 0f else 1f) }
+    val scope = rememberCoroutineScope()
+    var isRemoving by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (isNew) fillLevel.animateTo(1f, tween(FILL_DURATION_MILLIS))
+    }
+    GlassCell(
+        fillLevel = { fillLevel.value },
+        volume = volume,
+        description = stringResource(R.string.tracking_remove_glass, volume),
+        onClick = {
+            if (!isRemoving) {
+                isRemoving = true
+                scope.launch {
+                    fillLevel.animateTo(0f, tween(FILL_DURATION_MILLIS))
+                    onRemove()
+                }
+            }
+        },
+        modifier = modifier.testTag(FULL_GLASS),
+    )
 }
 
 @Composable
@@ -323,15 +297,6 @@ private fun dateText(date: LocalDate): String {
 }
 
 @Composable
-private fun rememberFillLevel(from: Float, to: Float): () -> Float {
-    val level = remember { Animatable(from) }
-    LaunchedEffect(to) {
-        level.animateTo(to, tween(FILL_DURATION_MILLIS))
-    }
-    return level::value
-}
-
-@Composable
 private fun GlassCell(
     fillLevel: () -> Float,
     volume: String?,
@@ -368,7 +333,6 @@ private fun TodayScreenPreview(
     H2GoTheme {
         TodayScreen(
             uiState = uiState,
-            snackbarHostState = remember { SnackbarHostState() },
             onAddGlass = {},
             onRemoveGlass = {},
             onOpenSettings = {},

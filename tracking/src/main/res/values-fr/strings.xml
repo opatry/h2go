@@ -27,6 +27,4 @@
     <string name="tracking_add_glass">Ajouter un verre, %1$s</string>
     <string name="tracking_fill_glass">Remplir un verre</string>
     <string name="tracking_remove_glass">Retirer ce verre de %1$s</string>
-    <string name="tracking_glass_removed">Verre retiré</string>
-    <string name="tracking_undo">Annuler</string>
 </resources>

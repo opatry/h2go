@@ -84,21 +84,17 @@ class DailyRecordRepositoryTest {
     }
 
     @Test
-    fun `given three glasses, when removing and restoring the second, then should be back at its place`() = runTest {
+    fun `given three glasses, when removing the second, then should keep the order of the others`() = runTest {
         // Given
         val glasses = listOf(aGlass("a", loggedAt = 1), aGlass("b", loggedAt = 2), aGlass("c", loggedAt = 3))
         glasses.forEach { addGlass(today, it) }
 
         // When
         val isRemoved = repository.removeGlass("b", later)
-        val afterRemoval = repository.observeRecord(today).first()
-        repository.restoreGlass("b", later)
-        val afterRestoration = repository.observeRecord(today).first()
 
         // Then
         assertThat(isRemoved).isTrue()
-        assertThat(afterRemoval?.glasses?.map { it.id }).containsExactly("a", "c")
-        assertThat(afterRestoration?.glasses).isEqualTo(glasses)
+        assertThat(repository.observeRecord(today).first()?.glasses).containsExactly(glasses[0], glasses[2])
     }
 
     @Test
