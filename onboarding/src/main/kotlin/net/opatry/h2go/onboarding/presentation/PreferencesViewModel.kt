@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.UserPreferences
-import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.preference.domain.defaultUserPreferences
 import net.opatry.h2go.preference.domain.withVolumeUnit
 import java.util.Locale
 import kotlin.time.Duration.Companion.hours
@@ -52,7 +52,7 @@ class PreferencesViewModel(
     fun loadPreferences(countryCode: String = Locale.getDefault().country) {
         _uiState.update { state ->
             state as? PreferencesUiState.Ready ?: PreferencesUiState.Ready(
-                preferences = defaultPreferences(VolumeUnit.forCountry(countryCode)),
+                preferences = defaultUserPreferences(countryCode),
                 isSaving = false,
             )
         }
@@ -107,12 +107,4 @@ class PreferencesViewModel(
             }
         }
     }
-
-    private fun defaultPreferences(unit: VolumeUnit) = UserPreferences(
-        dailyTarget = unit.defaultDailyTarget,
-        glassVolume = unit.defaultGlassVolume,
-        volumeUnit = unit,
-        areNotificationsEnabled = false,
-        notificationsFrequency = 2.hours,
-    )
 }

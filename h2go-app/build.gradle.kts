@@ -147,6 +147,7 @@ dependencies {
     implementation(projects.lucideIcons)
     implementation(projects.preferences)
     implementation(projects.onboarding)
+    implementation(projects.tracking)
     implementation(projects.settings)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -200,4 +201,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.assertj.core)
     testImplementation(libs.koin.test)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
+    testImplementation(libs.kotlinx.serialization)
 }

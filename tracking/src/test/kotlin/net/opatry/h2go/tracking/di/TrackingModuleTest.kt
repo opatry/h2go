@@ -20,12 +20,27 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.preference.domain
+package net.opatry.h2go.tracking.di
 
-class UpdateUserPreferencesUseCase(
-    private val userPreferencesRepository: UserPreferencesRepository,
-) {
-    suspend operator fun invoke(preferences: UserPreferences) {
-        userPreferencesRepository.updateUserPreferences(preferences)
+import net.opatry.h2go.preference.domain.UserPreferencesRepository
+import net.opatry.h2go.tracking.data.DailyRecordDao
+import net.opatry.h2go.tracking.data.DailyRecordRepositoryImpl
+import org.junit.jupiter.api.Test
+import org.koin.core.annotation.KoinExperimentalAPI
+import org.koin.test.verify.definition
+import org.koin.test.verify.injectedParameters
+import org.koin.test.verify.verify
+
+@OptIn(KoinExperimentalAPI::class)
+class TrackingModuleTest {
+
+    @Test
+    fun `verify tracking module`() {
+        trackingModule.verify(
+            extraTypes = listOf(UserPreferencesRepository::class),
+            injections = injectedParameters(
+                definition<DailyRecordRepositoryImpl>(DailyRecordDao::class),
+            )
+        )
     }
 }

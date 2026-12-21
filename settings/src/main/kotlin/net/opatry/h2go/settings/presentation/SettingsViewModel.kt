@@ -34,14 +34,14 @@ import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
-import net.opatry.h2go.preference.domain.UpdateUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.withVolumeUnit
+import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import kotlin.time.Duration.Companion.hours
 
 class SettingsViewModel(
     private val observeUserPreferencesUseCase: ObserveUserPreferencesUseCase,
-    private val updateUserPreferencesUseCase: UpdateUserPreferencesUseCase,
+    private val applyPreferencesUseCase: ApplyPreferencesUseCase,
     private val notificationPermission: NotificationPermission,
 ) : ViewModel() {
 
@@ -108,7 +108,7 @@ class SettingsViewModel(
             isReminderBlocked = isReminderBlocked(preferences),
         )
         viewModelScope.launch {
-            updateUserPreferencesUseCase(preferences)
+            applyPreferencesUseCase(preferences)
         }
     }
 }

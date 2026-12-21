@@ -24,13 +24,18 @@ package net.opatry.h2go.settings.fake
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.datetime.LocalDate
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.preference.domain.ThemeMode
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.tracking.domain.DailyRecord
+import net.opatry.h2go.tracking.domain.DailyRecordRepository
+import net.opatry.h2go.tracking.domain.Glass
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 class FakeUserPreferencesRepository(
     initialPreferences: UserPreferences? = null,
@@ -49,6 +54,23 @@ class FakeUserPreferencesRepository(
     }
 
     fun current(): UserPreferences? = storage.value
+}
+
+/** Knows only the target of each day in [targets], which is all settings can change. */
+class FakeDailyRecordRepository(
+    val targets: MutableMap<LocalDate, Int> = mutableMapOf(),
+) : DailyRecordRepository {
+    override fun observeRecord(date: LocalDate): Flow<DailyRecord?> = error("settings never read a day")
+
+    override suspend fun addGlass(date: LocalDate, target: Int, unit: VolumeUnit, glass: Glass) =
+        error("settings never add a glass")
+
+    override suspend fun removeGlass(glassId: String, removedAt: Instant): Boolean =
+        error("settings never remove a glass")
+
+    override suspend fun updateTarget(date: LocalDate, target: Int, unit: VolumeUnit) {
+        targets.computeIfPresent(date) { _, _ -> target }
+    }
 }
 
 /** Notification permission that can be flipped from a test, as the system does from its settings. */

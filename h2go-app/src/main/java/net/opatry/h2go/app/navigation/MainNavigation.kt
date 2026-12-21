@@ -43,6 +43,7 @@ import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
 import net.opatry.h2go.settings.navigation.SettingsRoutes
 import net.opatry.h2go.settings.navigation.settingsEntries
+import net.opatry.h2go.tracking.ui.TodayScreen
 
 @Composable
 fun MainNavigation(
@@ -79,8 +80,7 @@ fun MainNavigation(
             )
 
             entry<MainRoutes.Today>(metadata = peerTransitions()) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.main_today),
+                TodayScreen(
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
                 )
             }
