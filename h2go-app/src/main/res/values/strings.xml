@@ -22,4 +22,5 @@
 
 <resources>
     <string name="app_name">H₂Go!</string>
+    <string name="main_screen_placeholder">MAIN SCREEN</string>
 </resources>

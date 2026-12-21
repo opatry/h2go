@@ -40,4 +40,5 @@
     <string name="onboarding_preferences_save_button">Enregistrer</string>
 
     <string name="onboarding_error_title">Erreur</string>
+    <string name="onboarding_error_unknown">Erreur inconnue</string>
 </resources>

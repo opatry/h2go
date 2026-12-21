@@ -24,5 +24,7 @@ package net.opatry.h2go.onboarding.presentation
 
 sealed interface PreferencesEvent {
     data object NavigateToMain : PreferencesEvent
-    data class Error(val message: String) : PreferencesEvent
+
+    // A null message means the failure carries none; the UI then shows a localized generic error.
+    data class Error(val message: String?) : PreferencesEvent
 }

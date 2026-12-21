@@ -84,22 +84,22 @@ fun PreferencesScreen(
     viewModel: PreferencesViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<PreferencesEvent.Error?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.eventsFlow.collect { event ->
             when (event) {
-                is PreferencesEvent.Error -> error = event.message
+                is PreferencesEvent.Error -> error = event
                 PreferencesEvent.NavigateToMain -> onNavigateToMain()
             }
         }
     }
 
-    error?.let { errorMessage ->
+    error?.let { errorEvent ->
         AlertDialog(
             onDismissRequest = { error = null },
             title = { Text(text = stringResource(R.string.onboarding_error_title)) },
-            text = { Text(text = errorMessage) },
+            text = { Text(text = errorEvent.message ?: stringResource(R.string.onboarding_error_unknown)) },
             confirmButton = {
                 Button(onClick = { error = null }) {
                     Text(text = stringResource(android.R.string.ok))
