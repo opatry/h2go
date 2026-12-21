@@ -22,15 +22,34 @@
 
 package net.opatry.h2go.tracking.di
 
+import kotlinx.datetime.TimeZone
 import net.opatry.h2go.tracking.data.DailyRecordMapper
 import net.opatry.h2go.tracking.data.DailyRecordRepositoryImpl
+import net.opatry.h2go.tracking.domain.AddGlassUseCase
+import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
+import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
+import net.opatry.h2go.tracking.domain.ObserveDayUseCase
+import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
+import net.opatry.h2go.tracking.domain.RestoreGlassUseCase
+import net.opatry.h2go.tracking.domain.TimeZoneProvider
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import kotlin.time.Clock
 
 val trackingModule = module {
     singleOf(::DailyRecordMapper)
 
     singleOf(::DailyRecordRepositoryImpl) bind DailyRecordRepository::class
+
+    single<Clock> { Clock.System }
+    single { TimeZoneProvider(TimeZone::currentSystemDefault) }
+
+    singleOf(::ObserveCurrentDateUseCase)
+    singleOf(::ObserveDayUseCase)
+    singleOf(::AddGlassUseCase)
+    singleOf(::RemoveGlassUseCase)
+    singleOf(::RestoreGlassUseCase)
+    singleOf(::ApplyPreferencesUseCase)
 }

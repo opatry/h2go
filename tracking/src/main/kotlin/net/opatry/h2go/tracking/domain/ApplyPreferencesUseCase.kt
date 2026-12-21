@@ -20,12 +20,29 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.preference.domain
+package net.opatry.h2go.tracking.domain
 
-class UpdateUserPreferencesUseCase(
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import net.opatry.h2go.preference.domain.UserPreferences
+import net.opatry.h2go.preference.domain.UserPreferencesRepository
+import kotlin.time.Clock
+
+/** Saves the preferences and applies their target to today. Past days keep the target they had. */
+class ApplyPreferencesUseCase(
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val dailyRecordRepository: DailyRecordRepository,
+    private val clock: Clock,
+    private val timeZoneProvider: TimeZoneProvider,
 ) {
     suspend operator fun invoke(preferences: UserPreferences) {
         userPreferencesRepository.updateUserPreferences(preferences)
+        // Read back rather than reused: when changes overlap, the last one to get here applies the latest target.
+        val saved = userPreferencesRepository.getUserPreferences().filterNotNull().first()
+        dailyRecordRepository.updateTarget(
+            date = clock.currentDate(timeZoneProvider),
+            target = saved.dailyTarget,
+            unit = saved.volumeUnit,
+        )
     }
 }

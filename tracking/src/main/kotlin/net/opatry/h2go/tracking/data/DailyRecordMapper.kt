@@ -33,8 +33,10 @@ import kotlin.time.Instant
 class DailyRecordMapper {
 
     /** Maps the [rows] of a single day, null when there are none. */
-    fun toDomain(rows: List<DailyRecordRow>): DailyRecord? = rows.firstOrNull()?.record?.let { record ->
-        DailyRecord(
+    fun toDomain(rows: List<DailyRecordRow>): DailyRecord? {
+        if (rows.isEmpty()) return null
+        val record = rows.first().record
+        return DailyRecord(
             date = LocalDate.parse(record.date),
             target = record.target,
             unit = VolumeUnit.valueOf(record.unit),

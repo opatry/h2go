@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.tracking.di
 
+import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import net.opatry.h2go.tracking.data.DailyRecordDao
 import net.opatry.h2go.tracking.data.DailyRecordRepositoryImpl
 import org.junit.jupiter.api.Test
@@ -36,6 +37,7 @@ class TrackingModuleTest {
     @Test
     fun `verify tracking module`() {
         trackingModule.verify(
+            extraTypes = listOf(UserPreferencesRepository::class),
             injections = injectedParameters(
                 definition<DailyRecordRepositoryImpl>(DailyRecordDao::class),
             )

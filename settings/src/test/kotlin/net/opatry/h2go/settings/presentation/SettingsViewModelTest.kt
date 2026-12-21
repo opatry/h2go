@@ -26,19 +26,24 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.ThemeMode
-import net.opatry.h2go.preference.domain.UpdateUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.settings.fake.FakeDailyRecordRepository
 import net.opatry.h2go.settings.fake.FakeNotificationPermission
 import net.opatry.h2go.settings.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.settings.fake.aUserPreferences
+import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.test.util.MainDispatcherExtension
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(MainDispatcherExtension::class)
@@ -47,9 +52,17 @@ class SettingsViewModelTest {
     private fun createViewModel(
         repository: FakeUserPreferencesRepository,
         permission: FakeNotificationPermission = FakeNotificationPermission(),
+        dailyRecordRepository: FakeDailyRecordRepository = FakeDailyRecordRepository(),
     ) = SettingsViewModel(
         observeUserPreferencesUseCase = ObserveUserPreferencesUseCase(repository),
-        updateUserPreferencesUseCase = UpdateUserPreferencesUseCase(repository),
+        applyPreferencesUseCase = ApplyPreferencesUseCase(
+            userPreferencesRepository = repository,
+            dailyRecordRepository = dailyRecordRepository,
+            clock = object : Clock {
+                override fun now() = Instant.parse("2026-12-21T10:00:00Z")
+            },
+            timeZoneProvider = { TimeZone.UTC },
+        ),
         notificationPermission = permission,
     )
 
@@ -114,6 +127,27 @@ class SettingsViewModelTest {
 
         // Then
         assertThat(repository.getUserPreferences().first()?.dailyTarget).isEqualTo(2250)
+    }
+
+    @Test
+    fun `given days already logged, when stepping daily target, then should only change today`() = runTest {
+        // Given
+        val yesterday = LocalDate(2026, 12, 20)
+        val today = LocalDate(2026, 12, 21)
+        val dailyRecordRepository = FakeDailyRecordRepository(mutableMapOf(yesterday to 2000, today to 2000))
+        val viewModel = createViewModel(
+            repository = FakeUserPreferencesRepository(aUserPreferences(dailyTarget = 2000)),
+            dailyRecordRepository = dailyRecordRepository,
+        )
+        viewModel.loadSettings()
+        advanceUntilIdle()
+
+        // When
+        viewModel.stepDailyTarget(1)
+        advanceUntilIdle()
+
+        // Then
+        assertThat(dailyRecordRepository.targets).isEqualTo(mapOf(yesterday to 2000, today to 2250))
     }
 
     @Test
