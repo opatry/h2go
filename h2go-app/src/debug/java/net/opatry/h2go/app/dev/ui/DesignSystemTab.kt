@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,7 +35,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,24 +47,45 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.chartSelection
 import net.opatry.h2go.designsystem.component.H2GoButton
 import net.opatry.h2go.designsystem.component.H2GoEmptyState
+import net.opatry.h2go.designsystem.component.H2GoImmersive
+import net.opatry.h2go.designsystem.component.H2GoListGroup
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
 import net.opatry.h2go.designsystem.component.VolumeStepper
+import net.opatry.h2go.designsystem.component.h2goListItemColors
 import net.opatry.h2go.designsystem.component.volumeText
+import net.opatry.h2go.designsystem.progress
+import net.opatry.h2go.designsystem.targetReached
+import net.opatry.h2go.designsystem.water
 import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.LucideIcons
 
-/** Every shared component in its states. Its labels are English; the components show their own translated text. */
+/**
+ * Every shared component in its states, in the light or dark theme whatever the theme of the app. Its labels are
+ * English; the components show their own translated text.
+ */
 @Composable
-internal fun DesignSystemTab(modifier: Modifier = Modifier) {
+internal fun DesignSystemTab(isDark: Boolean, bottomPadding: Dp, modifier: Modifier = Modifier) {
+    H2GoTheme(darkTheme = isDark) {
+        Surface(modifier = modifier.fillMaxSize()) {
+            Catalogue(bottomPadding = bottomPadding)
+        }
+    }
+}
+
+@Composable
+private fun Catalogue(bottomPadding: Dp) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
         CatalogueSection("Colours") { ColourSwatches() }
@@ -99,6 +123,20 @@ internal fun DesignSystemTab(modifier: Modifier = Modifier) {
             ReminderFrequencySlider(hours = hours, onHoursChanged = { hours = it })
             Text("Every $hours hours")
         }
+        CatalogueSection("H2GoListGroup") {
+            H2GoListGroup {
+                listOf("First", "Middle", "Last").forEach { name ->
+                    row { shapes ->
+                        ListItem(onClick = {}, shapes = shapes, colors = h2goListItemColors()) { Text(name) }
+                    }
+                }
+            }
+        }
+        CatalogueSection("H2GoImmersive") {
+            H2GoImmersive(modifier = Modifier.height(96.dp)) {
+                Text("Same colours in both themes", modifier = Modifier.padding(16.dp))
+            }
+        }
         CatalogueSection("H2GoEmptyState") {
             H2GoEmptyState(
                 icon = LucideIcons.ChartColumnLight,
@@ -125,7 +163,12 @@ private fun ColourSwatches() {
         "primaryContainer" to scheme.primaryContainer,
         "secondary" to scheme.secondary,
         "tertiary" to scheme.tertiary,
+        "water" to scheme.water,
+        "progress" to scheme.progress,
+        "targetReached" to scheme.targetReached,
+        "chartSelection" to scheme.chartSelection,
         "surface" to scheme.surface,
+        "surfaceContainer" to scheme.surfaceContainer,
         "surfaceVariant" to scheme.surfaceVariant,
         "error" to scheme.error,
     )

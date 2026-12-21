@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
+import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.tracking.R
 import net.opatry.h2go.tracking.presentation.HistoryBar
@@ -58,7 +59,6 @@ private val SummarySpacing = 16.dp
 private val ValueTargetSpacing = 6.dp
 private val SummaryBottomSpacing = 8.dp
 private val SelectedDayMinHeight = 96.dp
-private const val SELECTION_FADE_MILLIS = 200
 
 @Composable
 internal fun DailyStats(state: HistoryUiState.Ready) {
@@ -97,7 +97,7 @@ internal fun SelectedDay(
         targetState = state.selectedBar,
         modifier = Modifier.fillMaxWidth().heightIn(min = SelectedDayMinHeight),
         contentKey = { bar -> bar?.date },
-        transitionSpec = { fadeIn(tween(SELECTION_FADE_MILLIS)) togetherWith fadeOut(tween(SELECTION_FADE_MILLIS)) },
+        transitionSpec = { fadeIn(tween(H2GoMotion.SHORT)) togetherWith fadeOut(tween(H2GoMotion.SHORT)) },
         label = "selectedDay",
     ) { bar ->
         // The selected bar: its value and its actions. It fades in and out as the selection changes.

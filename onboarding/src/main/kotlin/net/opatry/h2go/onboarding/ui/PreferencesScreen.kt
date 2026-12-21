@@ -28,13 +28,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -59,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
+import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
 import net.opatry.h2go.designsystem.component.VolumeStepper
@@ -162,16 +160,33 @@ private fun PreferencesForm(
     onReminderFrequencyChanged: (Int) -> Unit,
     onSaveClicked: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 24.dp, vertical = 16.dp),
-    ) {
+    H2GoScaffold(
+        bottomAction = {
+            H2GoButton(
+                onClick = onSaveClicked,
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .fillMaxWidth()
+                    .testTag(SAVE_BUTTON),
+                enabled = !state.isSaving,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(text = stringResource(R.string.onboarding_preferences_start_button))
+                    AnimatedVisibility(visible = state.isSaving) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+            }
+        },
+    ) { bottomPadding ->
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp)
+                .padding(top = 16.dp, bottom = bottomPadding),
         ) {
             Text(
                 text = stringResource(R.string.onboarding_preferences_title),
@@ -246,24 +261,6 @@ private fun PreferencesForm(
                     onHoursChanged = onReminderFrequencyChanged,
                     modifier = Modifier.padding(top = 8.dp),
                 )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-        H2GoButton(
-            onClick = onSaveClicked,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(SAVE_BUTTON),
-            enabled = !state.isSaving,
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = stringResource(R.string.onboarding_preferences_start_button))
-                AnimatedVisibility(visible = state.isSaving) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                }
             }
         }
     }

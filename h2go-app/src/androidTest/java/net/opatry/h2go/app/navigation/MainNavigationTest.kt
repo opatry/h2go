@@ -29,6 +29,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.core.app.ActivityCompat.recreate
+import androidx.core.view.WindowCompat
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -85,6 +86,7 @@ class MainNavigationTest {
     fun givenMainNavigation_whenClickingWelcomeButton_shouldNavigateToPreferencesRoute() {
         // Given
         setMainNavigation()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
 
         // When
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
@@ -96,9 +98,32 @@ class MainNavigationTest {
     }
 
     @Test
+    fun givenLightTheme_whenLeavingWelcome_shouldRestoreDarkStatusBarIcons() {
+        // Given
+        setMainNavigation()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
+        assertThat(usesDarkStatusBarIcons()).isFalse()
+
+        // When
+        composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
+            .performClick()
+        composeTestRule.waitUntilDoesNotExist(hasTestTag(CONTINUE_BUTTON))
+        composeTestRule.waitForIdle()
+
+        // Then
+        assertThat(usesDarkStatusBarIcons()).isTrue()
+    }
+
+    private fun usesDarkStatusBarIcons(): Boolean = composeTestRule.runOnUiThread {
+        val window = composeTestRule.activity.window
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars
+    }
+
+    @Test
     fun givenPreferencesScreen_whenClickingSaveButton_shouldNavigateToMainRoute() {
         // Given
         setMainNavigation()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(SAVE_BUTTON))
@@ -116,6 +141,7 @@ class MainNavigationTest {
     fun givenAchievedOnboarding_shouldLandToMainRoute() {
         // Given
         setMainNavigation()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(SAVE_BUTTON))

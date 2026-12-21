@@ -53,6 +53,10 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - All user-facing text goes through string resources.
 - Use Material 3 components and `MaterialTheme` roles rather than literal colors, shapes, and sizes where a token fits.
 - Snackbar, not Toast, for in-app feedback.
+- Screens use `H2GoScaffold`, never the Material `Scaffold`: it keeps the end of the content away from the navigation bar. Detekt enforces it.
+- Rows of a list are `ListItem`s in the segmented style, grouped with `H2GoListGroup`. Do otherwise only when the design asks for it.
+- A screen on a dark background in both themes uses `H2GoImmersive`. Text and icons inherit their color from it: do not set it at each call site.
+- Visible changes are animated, with durations from `H2GoMotion`. The `compose-motion` skill says how.
 
 ## Icons
 

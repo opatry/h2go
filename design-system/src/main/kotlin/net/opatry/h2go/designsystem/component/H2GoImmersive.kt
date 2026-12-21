@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Olivier Patry
+ * Copyright (c) 2026 Olivier Patry
  *
  * Permission is hereby granted, free of charge, to any person obtaining
  * a copy of this software and associated documentation files (the "Software"),
@@ -22,36 +22,36 @@
 
 package net.opatry.h2go.designsystem.component
 
-import android.content.Context
-import android.content.ContextWrapper
-import android.view.Window
-import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import net.opatry.h2go.designsystem.BrandColor
+import net.opatry.h2go.designsystem.H2GoTheme
+
+private val BrandGradient = Brush.linearGradient(listOf(BrandColor.DeepBlue, BrandColor.Navy))
 
 /**
- * Draws the status bar icons in white while the screen is shown, and restores the previous style on leave.
- * For screens whose background is dark behind the status bar.
+ * Full-screen brand gradient, the same in light and dark themes. Its [content] uses the dark colors, and inherits a
+ * content color that is readable on the gradient.
+ *
+ * The status bar icons belong to the navigation, which has to know that the route is immersive.
  */
 @Composable
-fun StatusBarWhiteIcons() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        val controller = view.context.findWindow()?.let { WindowCompat.getInsetsController(it, view) }
-        val previous = controller?.isAppearanceLightStatusBars
-        controller?.isAppearanceLightStatusBars = false
-        onDispose {
-            if (controller != null && previous != null) {
-                controller.isAppearanceLightStatusBars = previous
-            }
-        }
+fun H2GoImmersive(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    H2GoTheme(darkTheme = true) {
+        Surface(
+            modifier = modifier.fillMaxSize().background(BrandGradient),
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            content = content,
+        )
     }
-}
-
-private tailrec fun Context.findWindow(): Window? = when (this) {
-    is ComponentActivity -> window
-    is ContextWrapper -> baseContext.findWindow()
-    else -> null
 }

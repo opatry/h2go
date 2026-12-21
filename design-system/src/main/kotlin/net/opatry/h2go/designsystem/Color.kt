@@ -47,6 +47,18 @@ private val DarkWater = Color(0xFF0D3A72)
 val ColorScheme.water: Color
     get() = if (surface.luminance() > 0.5f) LightWater else DarkWater
 
+/** Water drunk towards a target that is not reached yet: the blue of the glasses, the same in both themes. */
+val ColorScheme.progress: Color
+    get() = BrandColor.Ocean
+
+/** A reached target: the brand blue that stands out most on the surface. */
+val ColorScheme.targetReached: Color
+    get() = if (surface.luminance() > 0.5f) BrandColor.DeepBlue else BrandColor.Aqua
+
+/** Shape behind the selected element of a chart drawn on a `surfaceContainer`. */
+val ColorScheme.chartSelection: Color
+    get() = if (surface.luminance() > 0.5f) surfaceDim else surfaceBright
+
 internal val LightColors = lightColorScheme(
     primary = BrandColor.DeepBlue,
     onPrimary = Color.White,

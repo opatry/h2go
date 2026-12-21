@@ -38,8 +38,12 @@
     <string name="tracking_history_bar">%1$s: %2$s of %3$s</string>
     <string name="tracking_history_bar_no_data">%1$s: no data</string>
     <string name="tracking_history_week">Week</string>
+    <string name="tracking_history_week_period">Week %1$d · %2$s</string>
     <string name="tracking_history_month">Month</string>
     <string name="tracking_history_year">Year</string>
+    <string name="tracking_history_legend_reached">Target reached</string>
+    <string name="tracking_history_legend_below">Below target</string>
+    <string name="tracking_history_legend_target">Target</string>
     <plurals name="tracking_history_days_on_target">
         <item quantity="one">%d day on target</item>
         <item quantity="other">%d days on target</item>

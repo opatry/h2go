@@ -24,7 +24,6 @@ package net.opatry.h2go.onboarding.ui
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -45,7 +44,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,9 +53,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.designsystem.BrandColor
+import net.opatry.h2go.designsystem.H2GoDimens
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
-import net.opatry.h2go.designsystem.component.StatusBarWhiteIcons
+import net.opatry.h2go.designsystem.component.H2GoImmersive
 import net.opatry.h2go.onboarding.R
 import net.opatry.h2go.onboarding.presentation.WelcomeUiState
 import net.opatry.h2go.onboarding.presentation.WelcomeViewModel
@@ -95,59 +94,53 @@ fun WelcomeScreen(
 internal fun WelcomeScreen(
     onContinueClicked: () -> Unit,
 ) {
-    StatusBarWhiteIcons()
-    val gradient = Brush.linearGradient(listOf(BrandColor.DeepBlue, BrandColor.Navy))
-    BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(gradient),
-    ) {
-        val glassHeight = maxHeight * GLASS_HEIGHT_RATIO
-        val glassWidth = glassHeight * GLASS_ASPECT_RATIO
-        Image(
-            painter = painterResource(R.drawable.ic_welcome_glass),
-            contentDescription = null,
-            modifier = Modifier
-                .size(width = glassWidth, height = glassHeight)
-                .offset(
-                    x = maxWidth * GLASS_CENTER_RATIO - glassWidth / 2,
-                    y = maxHeight - glassHeight + maxHeight * GLASS_OVERFLOW_RATIO,
-                ),
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 24.dp)
-                .padding(top = 28.dp, bottom = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_welcome_title),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
-                color = BrandColor.Ice,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.onboarding_welcome_message),
-                style = MaterialTheme.typography.bodyLarge,
-                color = BrandColor.Ice,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            H2GoButton(
-                onClick = onContinueClicked,
+    H2GoImmersive {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val glassHeight = maxHeight * GLASS_HEIGHT_RATIO
+            val glassWidth = glassHeight * GLASS_ASPECT_RATIO
+            Image(
+                painter = painterResource(R.drawable.ic_welcome_glass),
+                contentDescription = null,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag(CONTINUE_BUTTON),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = BrandColor.Ice,
-                    contentColor = BrandColor.Navy,
-                ),
+                    .size(width = glassWidth, height = glassHeight)
+                    .offset(
+                        x = maxWidth * GLASS_CENTER_RATIO - glassWidth / 2,
+                        y = maxHeight - glassHeight + maxHeight * GLASS_OVERFLOW_RATIO,
+                    ),
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 28.dp, bottom = H2GoDimens.ScreenBottomSpacing),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(text = stringResource(R.string.onboarding_welcome_continue_button))
+                Text(
+                    text = stringResource(R.string.onboarding_welcome_title),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.onboarding_welcome_message),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                H2GoButton(
+                    onClick = onContinueClicked,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(CONTINUE_BUTTON),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BrandColor.Ice,
+                        contentColor = BrandColor.Navy,
+                    ),
+                ) {
+                    Text(text = stringResource(R.string.onboarding_welcome_continue_button))
+                }
             }
         }
     }

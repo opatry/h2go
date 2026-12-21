@@ -54,17 +54,15 @@ import androidx.navigation3.runtime.metadata
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
+import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.cornerRadius
-import kotlin.time.Duration.Companion.milliseconds
 
-private val TransitionDuration = 240.milliseconds
-private val TransitionMillis = TransitionDuration.inWholeMilliseconds.toInt()
-private val floatSpec = tween<Float>(durationMillis = TransitionMillis, easing = FastOutSlowInEasing)
-private val intSpec = tween<IntOffset>(durationMillis = TransitionMillis, easing = FastOutSlowInEasing)
+private val floatSpec = tween<Float>(durationMillis = H2GoMotion.SCREEN, easing = FastOutSlowInEasing)
+private val intSpec = tween<IntOffset>(durationMillis = H2GoMotion.SCREEN, easing = FastOutSlowInEasing)
 
 // The lift completes in the first half of the timeline: predictive back is seeked with the finger and
 // committed well before the swipe ends, so the card must already be lifted at mid-drag.
-private val liftSpec = tween<Dp>(durationMillis = TransitionMillis / LIFT_DIVISOR, easing = LinearEasing)
+private val liftSpec = tween<Dp>(durationMillis = H2GoMotion.SCREEN / LIFT_DIVISOR, easing = LinearEasing)
 
 private const val EXIT_SCALE = 0.94f
 private const val PEEK_DIVISOR = 4

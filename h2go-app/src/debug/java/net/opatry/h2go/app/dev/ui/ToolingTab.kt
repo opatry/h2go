@@ -26,16 +26,21 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.app.data.DATABASE_NAME
 import net.opatry.h2go.app.dev.data.FAKE_DATABASE_NAME
 import net.opatry.h2go.app.dev.data.FakeHistory
+import net.opatry.h2go.designsystem.component.H2GoListGroup
+import net.opatry.h2go.designsystem.component.h2goListItemColors
 
 @Composable
 internal fun ToolingTab(
@@ -43,37 +48,53 @@ internal fun ToolingTab(
     isBusy: Boolean,
     onSetFakeData: (Boolean) -> Unit,
     onResetOnboarding: () -> Unit,
+    bottomPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(16.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ListItem(
-            headlineContent = { Text("Fake data") },
-            supportingContent = {
-                Text(
-                    "${FakeHistory.MONTHS} months of generated history, in its own database. " +
-                        "Switch off to get your own data back. The app restarts on each switch.",
-                )
-            },
-            trailingContent = {
-                Switch(
-                    checked = isFakeDataOn,
-                    enabled = !isBusy,
-                    onCheckedChange = onSetFakeData,
-                )
-            },
-        )
-        ListItem(
-            headlineContent = { Text("Onboarding") },
-            supportingContent = { Text("Shows the welcome screens again. The app restarts.") },
-            trailingContent = {
-                OutlinedButton(onClick = onResetOnboarding, enabled = !isBusy) {
-                    Text("Reset")
+        H2GoListGroup {
+            row { shapes ->
+                ListItem(
+                    supportingContent = {
+                        Text(
+                            "${FakeHistory.MONTHS} months of generated history, in its own database. " +
+                                "Switch off to get your own data back. The app restarts on each switch.",
+                        )
+                    },
+                    trailingContent = {
+                        Switch(
+                            checked = isFakeDataOn,
+                            enabled = !isBusy,
+                            onCheckedChange = onSetFakeData,
+                        )
+                    },
+                    shapes = shapes,
+                    colors = h2goListItemColors(),
+                ) {
+                    Text("Fake data")
                 }
-            },
-        )
+            }
+            row { shapes ->
+                ListItem(
+                    supportingContent = { Text("Shows the welcome screens again. The app restarts.") },
+                    trailingContent = {
+                        OutlinedButton(onClick = onResetOnboarding, enabled = !isBusy) {
+                            Text("Reset")
+                        }
+                    },
+                    shapes = shapes,
+                    colors = h2goListItemColors(),
+                ) {
+                    Text("Onboarding")
+                }
+            }
+        }
         Text(
             text = "Active database: ${if (isFakeDataOn) FAKE_DATABASE_NAME else DATABASE_NAME}",
         )

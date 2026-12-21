@@ -58,6 +58,7 @@ class TodayScreenTest {
                 uiState = uiState,
                 onAddGlass = { addCount++ },
                 onRemoveGlass = removedIds::add,
+                onOpenHistory = {},
                 onOpenSettings = {},
             )
         }
@@ -107,6 +108,7 @@ class TodayScreenTest {
         onAllNodesWithTag(FULL_GLASS)[1].performClick()
 
         // Then
+        waitForIdle() // the glass drains before it is removed
         assertThat(removedIds).containsExactly("1")
     }
 

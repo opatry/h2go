@@ -29,6 +29,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 private const val MIN_TEXT_CONTRAST = 4.5f
+private const val MIN_GRAPHIC_CONTRAST = 3f
 
 class ColorTest {
 
@@ -60,6 +61,17 @@ class ColorTest {
         }
     }
 
+    @Test
+    fun `given both themes, when a chart is drawn on its card, then bars should be visible and a reached one most`() {
+        assertThat(listOf(LightColors, DarkColors)).allSatisfy { colors ->
+            val progress = contrast(colors.progress, colors.surfaceContainer)
+            val reached = contrast(colors.targetReached, colors.surfaceContainer)
+
+            assertThat(progress).isGreaterThanOrEqualTo(MIN_GRAPHIC_CONTRAST)
+            assertThat(reached).isGreaterThan(progress)
+        }
+    }
+
     private fun ColorScheme.textContrasts(): Map<String, Float> = mapOf(
         "primary" to contrast(onPrimary, primary),
         "primaryContainer" to contrast(onPrimaryContainer, primaryContainer),
@@ -74,6 +86,7 @@ class ColorTest {
         "water" to contrast(onSurface, water),
         "surfaceVariant" to contrast(onSurfaceVariant, surfaceVariant),
         "surfaceContainerHighest" to contrast(onSurfaceVariant, surfaceContainerHighest),
+        "chartSelection" to contrast(onSurface, chartSelection),
         "inverseSurface" to contrast(inverseOnSurface, inverseSurface),
         "primary text on surface" to contrast(primary, surface),
         "primary text on inverse surface" to contrast(inversePrimary, inverseSurface),

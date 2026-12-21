@@ -41,11 +41,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import kotlinx.coroutines.launch
+import net.opatry.h2go.designsystem.H2GoMotion
 
 private const val SWIPE_THRESHOLD_FRACTION = 0.25f
 private const val RESISTANCE = 0.3f
 private const val NO_DIRECTION = 0
-private const val TRANSITION_MILLIS = 200
 
 /**
  * Swipe left or right to move to the next or previous period. The content follows the finger, then slides out and
@@ -73,17 +73,17 @@ fun SwipeablePeriod(
         if (enterFrom != NO_DIRECTION) {
             offset.snapTo(enterFrom * width)
             enterFrom = NO_DIRECTION
-            offset.animateTo(0f, tween(durationMillis = TRANSITION_MILLIS))
+            offset.animateTo(0f, tween(durationMillis = H2GoMotion.SHORT))
         }
     }
 
     fun commit(direction: Int) {
         scope.launch {
             if (direction == NO_DIRECTION) {
-                offset.animateTo(0f, tween(durationMillis = TRANSITION_MILLIS))
+                offset.animateTo(0f, tween(durationMillis = H2GoMotion.SHORT))
             } else {
                 enterFrom = -direction
-                offset.animateTo(direction * width, tween(durationMillis = TRANSITION_MILLIS))
+                offset.animateTo(direction * width, tween(durationMillis = H2GoMotion.SHORT))
                 if (direction > 0) onShowPrevious() else onShowNext()
             }
         }
