@@ -25,9 +25,11 @@
 
 package net.opatry.h2go.designsystem
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 
 /** Colors of the launcher icon, from which both color schemes are derived. */
 object BrandColor {
@@ -37,6 +39,13 @@ object BrandColor {
     val Aqua = Color(0xFF40C4FF)
     val Ice = Color(0xFFE1F6FF)
 }
+
+private val LightWater = Color(0xFFBFE9FF)
+private val DarkWater = Color(0xFF0D3A72)
+
+/** Water behind the content of a screen. Text and outlines of the surface stay readable on it. */
+val ColorScheme.water: Color
+    get() = if (surface.luminance() > 0.5f) LightWater else DarkWater
 
 internal val LightColors = lightColorScheme(
     primary = BrandColor.DeepBlue,

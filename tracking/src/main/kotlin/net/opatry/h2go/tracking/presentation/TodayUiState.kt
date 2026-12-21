@@ -36,7 +36,10 @@ sealed interface TodayUiState {
         val glasses: List<GlassItem>,
         val emptyGlassCount: Int,
         val glassVolume: Int,
-    ) : TodayUiState
+    ) : TodayUiState {
+        /** Progress towards the target, from 0 to 1. Stays at 1 past the target. */
+        val waterLevel: Float get() = (consumedVolume.toFloat() / target).coerceAtMost(1f)
+    }
 }
 
 data class GlassItem(

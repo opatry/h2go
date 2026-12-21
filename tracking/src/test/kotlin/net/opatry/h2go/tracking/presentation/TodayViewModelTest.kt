@@ -140,6 +140,25 @@ class TodayViewModelTest {
     }
 
     @Test
+    fun `given glasses added past the target, then the water level should rise and stop at full`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+        val levels = mutableListOf(viewModel.ready.waterLevel)
+
+        // When
+        repeat(9) {
+            viewModel.addGlass()
+            runCurrent()
+            levels += viewModel.ready.waterLevel
+        }
+
+        // Then
+        assertThat(levels).containsExactly(0f, 0.125f, 0.25f, 0.375f, 0.5f, 0.625f, 0.75f, 0.875f, 1f, 1f)
+    }
+
+    @Test
     fun `given a glass, when removing it then undoing, then should put it back`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()

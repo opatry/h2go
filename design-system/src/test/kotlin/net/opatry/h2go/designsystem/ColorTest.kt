@@ -71,6 +71,7 @@ class ColorTest {
         "errorContainer" to contrast(onErrorContainer, errorContainer),
         "background" to contrast(onBackground, background),
         "surface" to contrast(onSurface, surface),
+        "water" to contrast(onSurface, water),
         "surfaceVariant" to contrast(onSurfaceVariant, surfaceVariant),
         "surfaceContainerHighest" to contrast(onSurfaceVariant, surfaceContainerHighest),
         "inverseSurface" to contrast(inverseOnSurface, inverseSurface),

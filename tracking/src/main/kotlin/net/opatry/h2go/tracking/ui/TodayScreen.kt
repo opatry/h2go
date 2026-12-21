@@ -24,6 +24,9 @@ package net.opatry.h2go.tracking.ui
 
 import android.text.format.DateFormat
 import androidx.annotation.VisibleForTesting
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +46,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,11 +58,13 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -82,6 +87,7 @@ import net.opatry.h2go.designsystem.component.H2GoButton
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.tracking.R
+import net.opatry.h2go.tracking.presentation.GlassItem
 import net.opatry.h2go.tracking.presentation.TodayEvent
 import net.opatry.h2go.tracking.presentation.TodayUiState
 import net.opatry.h2go.tracking.presentation.TodayViewModel
@@ -89,6 +95,7 @@ import net.opatry.h2go.tracking.ui.TodayScreenTestTag.ADD_BUTTON
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.EMPTY_GLASS
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.FULL_GLASS
 import net.opatry.h2go.tracking.ui.component.GlassIcon
+import net.opatry.h2go.tracking.ui.component.WaterBackground
 import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.Plus
 import net.opatry.lucideicons.Settings
@@ -102,6 +109,7 @@ object TodayScreenTestTag {
     const val EMPTY_GLASS = "TODAY_EMPTY_GLASS"
 }
 
+private const val FILL_DURATION_MILLIS = 600
 private val GlassCellMinWidth = 76.dp
 private val GlassCellMinHeight = 96.dp
 
@@ -156,40 +164,49 @@ internal fun TodayScreen(
     onRemoveGlass: (glassId: String) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            H2GoTopBar(
-                title = stringResource(R.string.tracking_today),
-                actions = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            imageVector = LucideIcons.Settings,
-                            contentDescription = stringResource(R.string.tracking_open_settings),
-                        )
-                    }
-                },
-            )
-        },
-        bottomBar = {
+    val waterLevel = when (uiState) {
+        TodayUiState.Idle -> 0f
+        is TodayUiState.Ready -> uiState.waterLevel
+    }
+    Box(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+        WaterBackground(level = waterLevel, modifier = Modifier.matchParentSize())
+        Scaffold(
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            topBar = {
+                H2GoTopBar(
+                    title = stringResource(R.string.tracking_today),
+                    actions = {
+                        IconButton(onClick = onOpenSettings) {
+                            Icon(
+                                imageVector = LucideIcons.Settings,
+                                contentDescription = stringResource(R.string.tracking_open_settings),
+                            )
+                        }
+                    },
+                )
+            },
+            bottomBar = {
+                when (uiState) {
+                    TodayUiState.Idle -> Unit
+                    is TodayUiState.Ready -> AddGlassButton(
+                        volume = volumeText(uiState.glassVolume, uiState.isOunce),
+                        onClick = onAddGlass,
+                    )
+                }
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            contentWindowInsets = WindowInsets.safeDrawing,
+        ) { innerPadding ->
             when (uiState) {
-                TodayUiState.Idle -> Unit
-                is TodayUiState.Ready -> AddGlassButton(
-                    volume = volumeText(uiState.glassVolume, uiState.isOunce),
-                    onClick = onAddGlass,
+                TodayUiState.Idle -> Box(modifier = Modifier.padding(innerPadding).fillMaxSize())
+                is TodayUiState.Ready -> GlassGrid(
+                    state = uiState,
+                    onAddGlass = onAddGlass,
+                    onRemoveGlass = onRemoveGlass,
+                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
                 )
             }
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        contentWindowInsets = WindowInsets.safeDrawing,
-    ) { innerPadding ->
-        when (uiState) {
-            TodayUiState.Idle -> Box(modifier = Modifier.padding(innerPadding).fillMaxSize())
-            is TodayUiState.Ready -> GlassGrid(
-                state = uiState,
-                onAddGlass = onAddGlass,
-                onRemoveGlass = onRemoveGlass,
-                modifier = Modifier.padding(innerPadding).fillMaxSize(),
-            )
         }
     }
 }
@@ -222,6 +239,9 @@ private fun GlassGrid(
     onRemoveGlass: (glassId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Glasses already there when a day is shown do not animate, only those filled or emptied afterwards.
+    val shownGlassIds = remember(state.date) { state.glasses.mapTo(mutableSetOf(), GlassItem::id) }
+    val fullSlots = remember(state.date) { mutableSetOf<Int>() }
     LazyVerticalGrid(
         columns = GridCells.Adaptive(GlassCellMinWidth),
         modifier = modifier,
@@ -233,19 +253,26 @@ private fun GlassGrid(
         item(key = "progress", span = { GridItemSpan(maxLineSpan) }) {
             DayHeader(state)
         }
-        items(state.glasses, key = { "full-${it.id}" }) { glass ->
+        itemsIndexed(state.glasses, key = { _, glass -> "full-${glass.id}" }) { slot, glass ->
+            val isNew = remember { shownGlassIds.add(glass.id) }
+            SideEffect { fullSlots.add(slot) }
             val volume = volumeText(glass.volume, state.isOunce)
             GlassCell(
-                fillLevel = 1f,
+                fillLevel = rememberFillLevel(from = if (isNew) 0f else 1f, to = 1f),
                 volume = volume,
                 description = stringResource(R.string.tracking_remove_glass, volume),
-                onClick = { onRemoveGlass(glass.id) },
-                modifier = Modifier.testTag(FULL_GLASS),
+                onClick = {
+                    shownGlassIds.remove(glass.id)
+                    onRemoveGlass(glass.id)
+                },
+                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null).testTag(FULL_GLASS),
             )
         }
-        items(state.emptyGlassCount, key = { "empty-$it" }) {
+        // keyed by position in the grid: the slot of a removed glass is a new item, which drains when it appears
+        items(state.emptyGlassCount, key = { "empty-${state.glasses.size + it}" }) { index ->
+            val wasFull = remember { fullSlots.remove(state.glasses.size + index) }
             GlassCell(
-                fillLevel = 0f,
+                fillLevel = rememberFillLevel(from = if (wasFull) 1f else 0f, to = 0f),
                 volume = null,
                 description = stringResource(R.string.tracking_fill_glass),
                 onClick = onAddGlass,
@@ -296,8 +323,17 @@ private fun dateText(date: LocalDate): String {
 }
 
 @Composable
+private fun rememberFillLevel(from: Float, to: Float): () -> Float {
+    val level = remember { Animatable(from) }
+    LaunchedEffect(to) {
+        level.animateTo(to, tween(FILL_DURATION_MILLIS))
+    }
+    return level::value
+}
+
+@Composable
 private fun GlassCell(
-    fillLevel: Float,
+    fillLevel: () -> Float,
     volume: String?,
     description: String,
     onClick: () -> Unit,
@@ -313,7 +349,7 @@ private fun GlassCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        GlassIcon(fillLevel = { fillLevel })
+        GlassIcon(fillLevel = fillLevel)
         if (volume != null) {
             Text(
                 text = volume,

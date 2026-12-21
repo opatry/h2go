@@ -22,7 +22,12 @@
 
 package net.opatry.h2go.tracking.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
@@ -39,6 +44,7 @@ import net.opatry.h2go.tracking.presentation.previewTodayState
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.ADD_BUTTON
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.EMPTY_GLASS
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.FULL_GLASS
+import net.opatry.h2go.tracking.ui.component.WaterBackground
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
 
@@ -104,6 +110,31 @@ class TodayScreenTest {
 
         // Then
         assertThat(removedIds).containsExactly("1")
+    }
+
+    @Test
+    fun givenWater_whenItsLevelRises_thenShouldComposeOnceForTheWholeAnimation() = runComposeUiTest {
+        // Given
+        var level by mutableFloatStateOf(0.2f)
+        var compositionCount = 0
+        mainClock.autoAdvance = false
+        setContent {
+            H2GoTheme {
+                Box {
+                    WaterBackground(level = level)
+                    SideEffect { compositionCount++ }
+                }
+            }
+        }
+        mainClock.advanceTimeBy(100)
+        val initialCount = compositionCount
+
+        // When
+        level = 0.8f
+        repeat(60) { mainClock.advanceTimeByFrame() }
+
+        // Then
+        assertThat(compositionCount).isEqualTo(initialCount + 1)
     }
 
     @Test
