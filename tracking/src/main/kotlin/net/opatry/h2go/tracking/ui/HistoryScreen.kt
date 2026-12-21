@@ -23,6 +23,7 @@
 package net.opatry.h2go.tracking.ui
 
 import android.text.format.DateFormat
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,8 +61,10 @@ import net.opatry.h2go.tracking.presentation.HistoryUiState
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
 import net.opatry.h2go.tracking.ui.component.DailyStats
 import net.opatry.h2go.tracking.ui.component.HistoryChart
+import net.opatry.h2go.tracking.ui.component.HistoryChartLegend
 import net.opatry.h2go.tracking.ui.component.SelectedDay
 import net.opatry.h2go.tracking.ui.component.SwipeablePeriod
+import net.opatry.h2go.tracking.ui.component.isMonthDayLabelled
 import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.ChevronLeft
 import net.opatry.lucideicons.ChevronRight
@@ -69,8 +73,8 @@ import org.koin.androidx.compose.koinViewModel
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private const val MONTH_LABEL_EVERY = 5
 private val ContentPadding = 16.dp
+private val ChartCardPadding = 12.dp
 
 @Composable
 fun HistoryScreen(
@@ -177,40 +181,61 @@ private fun HistoryContent(
         if (state.hasData) {
             DailyStats(state)
         }
-        SwipeablePeriod(
-            periodKey = state.periodStart to state.range,
-            canGoPrevious = state.canGoPrevious,
-            canGoNext = state.canGoNext,
-            onShowPrevious = callbacks.onShowPrevious,
-            onShowNext = callbacks.onShowNext,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-        ) {
-            if (state.hasData) {
-                HistoryChart(
-                    bars = state.bars,
-                    labelOf = { date -> formatters.labelOf(state.range, date) },
-                    describe = { bar -> describeBar(bar, state.isOunce, formatters) },
-                    selectedDate = state.selectedBar?.date,
-                    onSelect = { date ->
-                        if (opensFinerPeriod(state, date)) {
-                            callbacks.onDrillDown(date)
-                        } else {
-                            callbacks.onSelectBar(date)
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            } else {
-                H2GoEmptyState(
-                    icon = LucideIcons.ChartColumnLight,
-                    title = stringResource(R.string.tracking_history_empty),
-                    description = stringResource(R.string.tracking_history_empty_description),
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
+        ChartCard(state, callbacks, formatters, modifier = Modifier.weight(1f).fillMaxWidth())
         if (state.hasData) {
             SelectedDay(state, onOpenDay = callbacks.onOpenDay, onShowWeek = callbacks.onDrillDown)
+        }
+    }
+}
+
+@Composable
+private fun ChartCard(
+    state: HistoryUiState.Ready,
+    callbacks: HistoryCallbacks,
+    formatters: HistoryFormatters,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(modifier = Modifier.padding(ChartCardPadding)) {
+            SwipeablePeriod(
+                periodKey = state.periodStart to state.range,
+                canGoPrevious = state.canGoPrevious,
+                canGoNext = state.canGoNext,
+                onShowPrevious = callbacks.onShowPrevious,
+                onShowNext = callbacks.onShowNext,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                if (state.hasData) {
+                    HistoryChart(
+                        bars = state.bars,
+                        labelOf = { date -> formatters.labelOf(state.range, date, state.selectedBar?.date) },
+                        describe = { bar -> describeBar(bar, state.isOunce, formatters) },
+                        selectedDate = state.selectedBar?.date,
+                        onSelect = { date ->
+                            if (opensFinerPeriod(state, date)) {
+                                callbacks.onDrillDown(date)
+                            } else {
+                                callbacks.onSelectBar(date)
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    H2GoEmptyState(
+                        icon = LucideIcons.ChartColumnLight,
+                        title = stringResource(R.string.tracking_history_empty),
+                        description = stringResource(R.string.tracking_history_empty_description),
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            }
+            AnimatedVisibility(visible = state.hasData) {
+                HistoryChartLegend(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            }
         }
     }
 }
@@ -281,11 +306,10 @@ private class HistoryFormatters(locale: Locale) {
     private val monthYearFormatter = formatter(locale, "MMMMy")
     private val yearFormatter = formatter(locale, "y")
 
-    fun labelOf(range: HistoryRangeOption, date: LocalDate): String = when (range) {
+    fun labelOf(range: HistoryRangeOption, date: LocalDate, selected: LocalDate?): String = when (range) {
         HistoryRangeOption.Week -> weekdayFormatter.format(date.toJavaLocalDate())
-        // A month has up to 31 narrow columns: only every fifth day is labelled, so the numbers stay whole.
         HistoryRangeOption.Month ->
-            if (date.day == 1 || date.day % MONTH_LABEL_EVERY == 0) dayFormatter.format(date.toJavaLocalDate()) else ""
+            if (isMonthDayLabelled(date.day, selected?.day)) dayFormatter.format(date.toJavaLocalDate()) else ""
         HistoryRangeOption.Year -> monthShortFormatter.format(date.toJavaLocalDate())
     }
 

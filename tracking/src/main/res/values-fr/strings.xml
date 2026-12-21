@@ -40,6 +40,9 @@
     <string name="tracking_history_week">Semaine</string>
     <string name="tracking_history_month">Mois</string>
     <string name="tracking_history_year">Année</string>
+    <string name="tracking_history_legend_reached">Objectif atteint</string>
+    <string name="tracking_history_legend_below">Sous l’objectif</string>
+    <string name="tracking_history_legend_target">Objectif</string>
     <plurals name="tracking_history_days_on_target">
         <item quantity="one">%d jour dans l’objectif</item>
         <item quantity="other">%d jours dans l’objectif</item>

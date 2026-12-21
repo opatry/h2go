@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.chartSelection
 import net.opatry.h2go.designsystem.component.H2GoButton
 import net.opatry.h2go.designsystem.component.H2GoEmptyState
 import net.opatry.h2go.designsystem.component.H2GoImmersive
@@ -59,6 +60,8 @@ import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.h2goListItemColors
 import net.opatry.h2go.designsystem.component.volumeText
+import net.opatry.h2go.designsystem.progress
+import net.opatry.h2go.designsystem.targetReached
 import net.opatry.h2go.designsystem.water
 import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.LucideIcons
@@ -161,6 +164,9 @@ private fun ColourSwatches() {
         "secondary" to scheme.secondary,
         "tertiary" to scheme.tertiary,
         "water" to scheme.water,
+        "progress" to scheme.progress,
+        "targetReached" to scheme.targetReached,
+        "chartSelection" to scheme.chartSelection,
         "surface" to scheme.surface,
         "surfaceContainer" to scheme.surfaceContainer,
         "surfaceVariant" to scheme.surfaceVariant,
