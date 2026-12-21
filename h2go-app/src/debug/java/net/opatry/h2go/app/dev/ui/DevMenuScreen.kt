@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,32 +42,31 @@ import net.opatry.h2go.app.dev.data.restartApp
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * The developer menu, reached from Settings in debug builds. Its content is English only, on purpose: it is not
- * for the people who use the app.
- */
+/** The developer menu, reached from Settings in debug builds. */
 @Composable
 fun DevMenuScreen(
     onBack: () -> Unit,
     viewModel: DevMenuViewModel = koinViewModel(),
 ) {
     val isFakeDataOn by viewModel.isFakeDataOn.collectAsStateWithLifecycle()
-    val isSwitching by viewModel.isSwitching.collectAsStateWithLifecycle()
+    val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
     val context = LocalContext.current
     DevMenuContent(
         isFakeDataOn = isFakeDataOn,
-        isSwitching = isSwitching,
+        isBusy = isBusy,
         onBack = onBack,
         onSetFakeData = { enabled -> viewModel.setFakeData(enabled) { restartApp(context) } },
+        onResetOnboarding = { viewModel.resetOnboarding { restartApp(context) } },
     )
 }
 
 @Composable
 internal fun DevMenuContent(
     isFakeDataOn: Boolean,
-    isSwitching: Boolean,
+    isBusy: Boolean,
     onBack: () -> Unit,
     onSetFakeData: (Boolean) -> Unit,
+    onResetOnboarding: () -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(
@@ -87,8 +85,9 @@ internal fun DevMenuContent(
             when (DevTab.entries[selectedTab]) {
                 DevTab.Tooling -> ToolingTab(
                     isFakeDataOn = isFakeDataOn,
-                    isSwitching = isSwitching,
+                    isBusy = isBusy,
                     onSetFakeData = onSetFakeData,
+                    onResetOnboarding = onResetOnboarding,
                 )
                 DevTab.DesignSystem -> DesignSystemTab()
             }

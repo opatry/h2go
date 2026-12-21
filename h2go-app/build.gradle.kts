@@ -179,6 +179,7 @@ dependencies {
     implementation(libs.kotlinx.serialization)
 
     implementation(libs.androidx.room.runtime)
+    debugImplementation(libs.androidx.room.ktx)
     implementation(libs.androidx.exifinterface)
 
     ksp(libs.androidx.room.compiler)

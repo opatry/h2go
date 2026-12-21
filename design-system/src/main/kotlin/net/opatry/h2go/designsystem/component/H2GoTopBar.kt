@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.R
@@ -92,6 +93,7 @@ fun H2GoTopBar(
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                     style = MaterialTheme.typography.titleLarge,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 actions()
             }

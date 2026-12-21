@@ -30,25 +30,37 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.h2go.app.dev.data.DevDataSets
+import net.opatry.h2go.preference.data.UserPreferencesDao
 
-/** Switches the data set of the app. The app then restarts, so every screen reads the new database. */
+/** Changes that need a restart of the app: the data set and the onboarding state. */
 class DevMenuViewModel(
     private val dataSets: DevDataSets,
+    private val userPreferencesDao: UserPreferencesDao,
 ) : ViewModel() {
 
     private val _isFakeDataOn = MutableStateFlow(dataSets.isFakeDataEnabled())
     val isFakeDataOn: StateFlow<Boolean> = _isFakeDataOn.asStateFlow()
 
-    private val _isSwitching = MutableStateFlow(false)
-    val isSwitching: StateFlow<Boolean> = _isSwitching.asStateFlow()
+    private val _isBusy = MutableStateFlow(false)
+    val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
-    fun setFakeData(enabled: Boolean, onSwitched: () -> Unit) {
-        if (_isSwitching.value) return
-        _isSwitching.update { true }
-        viewModelScope.launch {
+    fun setFakeData(enabled: Boolean, onRestart: () -> Unit) {
+        restartAfter(onRestart) {
             if (enabled) dataSets.enableFakeData() else dataSets.disableFakeData()
             _isFakeDataOn.update { enabled }
-            onSwitched()
+        }
+    }
+
+    fun resetOnboarding(onRestart: () -> Unit) {
+        restartAfter(onRestart) { userPreferencesDao.clear() }
+    }
+
+    private fun restartAfter(onRestart: () -> Unit, change: suspend () -> Unit) {
+        if (_isBusy.value) return
+        _isBusy.update { true }
+        viewModelScope.launch {
+            change()
+            onRestart()
         }
     }
 }
