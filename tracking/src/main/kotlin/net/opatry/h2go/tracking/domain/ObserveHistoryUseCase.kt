@@ -30,8 +30,8 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.plus
+import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
-import net.opatry.h2go.preference.domain.VolumeUnit
 import kotlin.math.roundToInt
 
 /** History of a period. [firstDayOfWeek] is the one of the user's locale. */
@@ -53,8 +53,8 @@ class ObserveHistoryUseCase(
             period = period,
             unit = unit,
             entries = when (period.range) {
-                HistoryRange.Year -> yearEntries(period.start.year, records, unit)
-                HistoryRange.Week, HistoryRange.Month -> dayEntries(period, records, unit)
+                HistoryRange.Year -> yearEntries(period.start.year, records, preferences)
+                HistoryRange.Week, HistoryRange.Month -> dayEntries(period, records, preferences)
             },
             dailyAverage = records.map { it.consumedVolumeIn(unit) }.averageOrNull(),
             daysOnTarget = records.count { it.consumedVolumeIn(unit) >= it.targetIn(unit) },
@@ -63,7 +63,13 @@ class ObserveHistoryUseCase(
         )
     }
 
-    private fun dayEntries(period: HistoryPeriod, records: List<DailyRecord>, unit: VolumeUnit): List<HistoryEntry> {
+    // A day without a record has no consumption, but still has a target: the one the preferences set today.
+    private fun dayEntries(
+        period: HistoryPeriod,
+        records: List<DailyRecord>,
+        preferences: UserPreferences,
+    ): List<HistoryEntry> {
+        val unit = preferences.volumeUnit
         val recordsByDate = records.associateBy(DailyRecord::date)
         return generateSequence(period.start) { it.plus(1, DateTimeUnit.DAY) }
             .takeWhile { it <= period.end }
@@ -72,22 +78,28 @@ class ObserveHistoryUseCase(
                 HistoryEntry(
                     date = date,
                     consumedVolume = record?.consumedVolumeIn(unit),
-                    target = record?.targetIn(unit),
+                    target = record?.targetIn(unit) ?: preferredTargetOn(date, preferences),
                 )
             }
             .toList()
     }
 
-    private fun yearEntries(year: Int, records: List<DailyRecord>, unit: VolumeUnit): List<HistoryEntry> =
-        Month.entries.map { month ->
+    private fun yearEntries(year: Int, records: List<DailyRecord>, preferences: UserPreferences): List<HistoryEntry> {
+        val unit = preferences.volumeUnit
+        return Month.entries.map { month ->
             val monthStart = LocalDate(year, month, 1)
             val monthRecords = records.filter { it.date.year == year && it.date.month == month }
             HistoryEntry(
                 date = monthStart,
                 consumedVolume = monthRecords.map { it.consumedVolumeIn(unit) }.averageOrNull(),
-                target = monthRecords.map { it.targetIn(unit) }.averageOrNull(),
+                target = monthRecords.map { it.targetIn(unit) }.averageOrNull()
+                    ?: preferredTargetOn(monthStart, preferences),
             )
         }
+    }
+
+    private fun preferredTargetOn(date: LocalDate, preferences: UserPreferences): Int =
+        DailyRecord(date, preferences.dailyTarget, preferences.volumeUnit).targetIn(preferences.volumeUnit)
 
     private fun List<Int>.averageOrNull(): Int? = if (isEmpty()) null else average().roundToInt()
 }

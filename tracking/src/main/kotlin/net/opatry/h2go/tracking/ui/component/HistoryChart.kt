@@ -22,6 +22,8 @@
 
 package net.opatry.h2go.tracking.ui.component
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,6 +39,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -54,6 +61,7 @@ import kotlin.math.max
 
 private const val BAR_WIDTH_FRACTION = 0.7f
 private const val TARGET_DASH_LENGTH = 10f
+private const val GROW_DURATION_MILLIS = 600
 private val BarHorizontalPadding = 2.dp
 private val BarCornerRadius = 4.dp
 private val LabelHeight = 24.dp
@@ -113,6 +121,15 @@ private fun BarColumn(
     modifier: Modifier,
 ) {
     val consumed = bar.consumedVolume
+    // Bars grow from the baseline to their height once they are on screen, and again when their data changes.
+    var isOnScreen by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { isOnScreen = true }
+    val targetFraction = if (isOnScreen && consumed != null) consumed.toFloat() / maxVolume else 0f
+    val fraction by animateFloatAsState(
+        targetValue = targetFraction,
+        animationSpec = tween(durationMillis = GROW_DURATION_MILLIS),
+        label = "barFraction",
+    )
     Column(
         modifier = modifier
             .clickable(enabled = consumed != null, role = Role.Button) { onSelect(bar.date) }
@@ -127,7 +144,7 @@ private fun BarColumn(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(BAR_WIDTH_FRACTION)
-                        .fillMaxHeight(consumed.toFloat() / maxVolume)
+                        .fillMaxHeight(fraction)
                         .padding(horizontal = BarHorizontalPadding)
                         .background(
                             color = barColor(isSelected, isMet = bar.target != null && consumed >= bar.target),

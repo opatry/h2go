@@ -85,14 +85,16 @@ fun MainNavigation(
                 )
             }
 
-            entry<MainRoutes.History>(metadata = peerTransitions()) {
+            // History and PastDay are steps of a path (pushed from Today, then from History): they slide in and
+            // support the predictive back gesture, unlike the peer screens that cross-fade.
+            entry<MainRoutes.History> {
                 HistoryScreen(
                     onBack = { backStack.removeLastOrNull() },
                     onOpenDay = { date -> backStack.add(MainRoutes.PastDay(date)) },
                 )
             }
 
-            entry<MainRoutes.PastDay>(metadata = peerTransitions()) { key ->
+            entry<MainRoutes.PastDay> { key ->
                 PastDayScreen(
                     date = key.date,
                     onBack = { backStack.removeLastOrNull() },

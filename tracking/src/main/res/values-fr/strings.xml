@@ -32,6 +32,7 @@
     <string name="tracking_history_previous">Période précédente</string>
     <string name="tracking_history_next">Période suivante</string>
     <string name="tracking_history_empty">Rien d’enregistré sur cette période</string>
+    <string name="tracking_history_empty_description">Ajoutez un verre aujourd’hui et votre historique apparaîtra ici.</string>
     <string name="tracking_history_daily_average">Moyenne quotidienne : %1$s</string>
     <string name="tracking_history_no_value">aucune donnée</string>
     <string name="tracking_history_bar">%1$s : %2$s sur %3$s</string>
