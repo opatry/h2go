@@ -24,4 +24,9 @@
     <string name="app_name">H₂Go!</string>
     <string name="main_history">Historique</string>
     <string name="main_past_day">Jour passé</string>
+    <string name="widget_description">Voir la consommation d’eau du jour d’un coup d’œil</string>
+    <string name="widget_setup">Configurer H2Go</string>
+    <string name="widget_progress">%1$d / %2$d %3$s</string>
+    <string name="widget_unit_ml">ml</string>
+    <string name="widget_unit_oz">oz</string>
 </resources>

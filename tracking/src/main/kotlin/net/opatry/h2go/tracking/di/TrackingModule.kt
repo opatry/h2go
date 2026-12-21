@@ -33,6 +33,7 @@ import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveHistoryUseCase
+import net.opatry.h2go.tracking.domain.ObserveTodayProgressUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
@@ -63,6 +64,7 @@ val trackingModule = module {
         DayOfWeek.entries.first { it.isoDayNumber == firstDay.value }
     }
     singleOf(::ObserveHistoryUseCase)
+    singleOf(::ObserveTodayProgressUseCase)
 
     viewModelOf(::TodayViewModel)
     viewModelOf(::HistoryViewModel)
