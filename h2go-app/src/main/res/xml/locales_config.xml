@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lists the UI languages offered in the system app settings (Settings > Apps > H2Go > Language).
+  Keep in sync with androidResources.localeFilters in h2go-app/build.gradle.kts.
+  -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="fr" />
+</locale-config>

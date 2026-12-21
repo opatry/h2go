@@ -49,7 +49,7 @@ class PreferencesViewModelTest {
     companion object {
         @JvmStatic
         fun saveErrorTestCases() = arrayOf(
-            RuntimeException() to "Unknown error",
+            RuntimeException() to null,
             IllegalArgumentException("Some error") to "Some error",
         ).map { (givenException, expectedMessage) ->
             Arguments.of(givenException, expectedMessage)
@@ -143,7 +143,7 @@ class PreferencesViewModelTest {
     @MethodSource("saveErrorTestCases")
     fun `given default state, when save preferences fails, then should notify error and keep nothing stored`(
         givenException: Exception,
-        expectedErrorMessage: String,
+        expectedErrorMessage: String?,
     ) = runTest {
         // Given
         val repository = FakeUserPreferencesRepository(updateFailure = givenException)

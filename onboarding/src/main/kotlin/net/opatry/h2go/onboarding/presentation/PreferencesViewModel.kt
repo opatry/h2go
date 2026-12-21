@@ -81,7 +81,7 @@ class PreferencesViewModel(
                 _eventsFlow.emit(PreferencesEvent.NavigateToMain)
             } catch (@Suppress("detekt:TooGenericExceptionCaught") e: Exception) {
                 _uiState.update { it.copy(isSaving = false) }
-                _eventsFlow.emit(PreferencesEvent.Error(e.message ?: "Unknown error"))
+                _eventsFlow.emit(PreferencesEvent.Error(e.message))
             }
         }
     }
