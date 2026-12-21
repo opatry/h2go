@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,13 +55,18 @@ import net.opatry.h2go.tracking.presentation.HistoryRangeOption
 import net.opatry.h2go.tracking.presentation.HistoryUiState
 
 private val SummarySpacing = 16.dp
+private val ValueTargetSpacing = 6.dp
+private val SummaryBottomSpacing = 8.dp
 private val SelectedDayMinHeight = 96.dp
 private const val SELECTION_FADE_MILLIS = 200
 
 @Composable
 internal fun DailyStats(state: HistoryUiState.Ready) {
     Row(
-        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = SummaryBottomSpacing)
+            .semantics { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(SummarySpacing),
     ) {
         val average = state.dailyAverage
@@ -115,7 +121,7 @@ private fun SelectedDayDetails(
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.alignByBaseline(),
             )
-            Spacer(modifier = Modifier.width(SummarySpacing))
+            Spacer(modifier = Modifier.width(ValueTargetSpacing))
             Text(
                 text = stringResource(R.string.tracking_of_target, volumeText(bar.target ?: 0, state.isOunce)),
                 style = MaterialTheme.typography.bodyMedium,

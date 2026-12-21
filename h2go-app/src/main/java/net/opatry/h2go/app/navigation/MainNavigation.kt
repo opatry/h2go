@@ -22,8 +22,10 @@
 
 package net.opatry.h2go.app.navigation
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
@@ -34,10 +36,12 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import net.opatry.h2go.app.dev.devToolsEntries
 import net.opatry.h2go.app.dev.devToolsSettingsSection
+import net.opatry.h2go.app.platform.SystemBarIcons
 import net.opatry.h2go.app.platform.appVersionName
 import net.opatry.h2go.app.platform.openInCustomTab
 import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
+import net.opatry.h2go.app.platform.statusBarUsesDarkIcons
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
 import net.opatry.h2go.settings.navigation.SettingsRoutes
@@ -45,6 +49,8 @@ import net.opatry.h2go.settings.navigation.settingsEntries
 import net.opatry.h2go.tracking.ui.HistoryScreen
 import net.opatry.h2go.tracking.ui.PastDayScreen
 import net.opatry.h2go.tracking.ui.TodayScreen
+
+private const val DARK_LUMINANCE = 0.5f
 
 @Composable
 fun MainNavigation(
@@ -54,6 +60,11 @@ fun MainNavigation(
     val appVersion = remember(context) { context.appVersionName() }
     val requestNotificationPermission = rememberPermissionRequest()
     val openNotificationSettings = rememberNotificationSettings()
+
+    // Onboarding is always on a dark blue background, whatever the theme: its status bar keeps light icons.
+    val isOnboarding = backStack.lastOrNull() in setOf(OnboardingRoutes.Welcome, OnboardingRoutes.Preferences)
+    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE
+    SystemBarIcons(darkIcons = statusBarUsesDarkIcons(isOnboarding = isOnboarding, isDarkTheme = isDarkTheme))
 
     NavDisplay(
         backStack = backStack,
