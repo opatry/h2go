@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H2Go build {{SHA}}</title>
+<!--
+  Template for the phone artifact drop page (see the phone-artifact-drop skill).
+  Copy to the drop folder as index.html and replace every {{PLACEHOLDER}}.
+  Colours and type follow design/brand.html and design-system/.../Color.kt.
+  Fonts come from Google Fonts, as on the website (website/_layouts/default.html).
+  The phone needs internet for that; the system fallbacks cover offline use.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f8fcff,#071a2b);
+  --ink:light-dark(#0a2a4f,#e1f6ff);
+  --soft:light-dark(#40525f,#b7c9d6);
+  --line:light-dark(#bfcdd7,#3a5062);
+  --card:light-dark(#e9f4fb,#0f273d);
+  --link:light-dark(#0d47a1,#40c4ff);
+  --primary:light-dark(#0d47a1,#40c4ff);
+  --on-primary:light-dark(#ffffff,#00324a);
+  --title:"M PLUS Rounded 1c",ui-rounded,system-ui,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:clip}
+h1,h2{font-family:var(--title);margin:0;line-height:1.12}
+h1{font-size:34px;font-weight:800}
+h2{font-size:22px;font-weight:800;margin:36px 0 12px}
+p{margin:0;max-width:62ch}
+code{font:inherit;font-weight:600;overflow-wrap:anywhere}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+main{max-width:720px;margin:auto;padding:24px 20px 56px}
+header{display:flex;gap:16px;align-items:center}
+header svg{width:64px;height:64px;flex:none;border-radius:16px}
+.sub{color:var(--soft);font-size:14px;margin-top:4px}
+.get{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:24px;
+  border-radius:16px;background:var(--primary);color:var(--on-primary);font:700 18px/22px var(--title);text-decoration:none}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin-top:20px;background:var(--card);
+  border-radius:18px;padding:16px 18px;font-size:14px}
+.meta dt{color:var(--soft)}
+.meta dd{margin:0;overflow-wrap:anywhere}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:8px}
+.shots figure{margin:0}
+.shots img{width:100%;border-radius:18px;border:1px solid var(--line);display:block}
+.shots figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+ol,ul{padding-left:1.25em;margin:0;max-width:62ch}
+li{margin:6px 0}
+.note{background:var(--card);border-left:4px solid var(--primary);border-radius:12px;padding:12px 16px;margin-top:12px}
+.hash{font-size:13px;color:var(--soft);overflow-wrap:anywhere;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <svg viewBox="18 18 72 72" aria-hidden="true">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#0d47a1"/><stop offset="1" stop-color="#0a2a4f"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#g)" d="M0 0h108v108H0z"/>
+    <path fill="#E1F6FF" d="M21.21,71.56L28.82,41.1A3.69,3.69 0 0 1 33.67,38.53L74.51,53.39A3.69,3.69 0 0 1 76.56,58.48L71.12,69.65Q70.56,69.27 70,68.82Q62.8,63.06 55.6,68.82Q48.4,74.58 41.2,68.82Q34,63.06 26.8,68.82Q24.01,71.05 21.21,71.56Z"/>
+    <path fill="#40C4FF" d="M21.4,70.8Q24.1,70.26 26.8,68.1Q34,62.34 41.2,68.1Q48.4,73.86 55.6,68.1Q62.8,62.34 70,68.1Q70.69,68.65 71.39,69.1L64.48,83.24Q60.05,84.08 55.6,80.52Q48.4,74.76 41.2,80.52Q34,86.28 26.8,80.52Q23.25,77.68 19.69,77.64Z"/>
+    <path fill="#0288D1" d="M19.87,76.92Q23.33,77.03 26.8,79.8Q34,85.56 41.2,79.8Q48.4,74.04 55.6,79.8Q60.23,83.51 64.88,82.44L50.36,112.18A7.38,7.38 0 0 1 41.21,115.88L19.02,107.8A7.38,7.38 0 0 1 14.34,99.07Z"/>
+    <path fill="#40C4FF" d="M66.89,46.63A5.54,5.54 0 0 0 71.93,40.61C71.78,39.04 70.86,37.61 69.17,36.48C67.49,35.36 66.14,33.57 65.57,31.63C65.35,33.64 64.33,35.64 62.86,37.04C61.4,38.44 60.74,40 60.87,41.59A5.54,5.54 0 0 0 66.89,46.63Z"/>
+  </svg>
+  <div>
+    <h1>H<sub>2</sub>Go! build</h1>
+    <p class="sub">{{PACKAGE}} · commit <code>{{SHA}}</code></p>
+  </div>
+</header>
+
+<a class="get" href="{{APK_FILE}}" download>Download {{APK_LABEL}} ({{SIZE}})</a>
+
+<dl class="meta">
+  <dt>Package</dt><dd><code>{{PACKAGE}}</code></dd>
+  <dt>Name</dt><dd>{{APP_LABEL}}</dd>
+  <dt>Commit</dt><dd><code>{{SHA}}</code>{{CLEAN_NOTE}}</dd>
+  <dt>Signer</dt><dd>{{SIGNER_NOTE}}</dd>
+  <dt>SHA-256</dt><dd><code>{{SHA256}}</code></dd>
+</dl>
+
+<h2>What changed</h2>
+<ul>
+  {{CHANGES_LI}}
+</ul>
+
+<h2>Screens</h2>
+<div class="shots">
+  {{SCREENSHOTS_FIGURES}}
+</div>
+
+<h2>Install</h2>
+<ol>
+  <li>Tap <strong>Download</strong> above. Your phone must be on Tailscale, and this device must be online.</li>
+  <li>The first time, allow your browser to <strong>install unknown apps</strong> when Android asks.</li>
+  <li>Open the downloaded file and tap <strong>Install</strong>.</li>
+  <li>If Android reports a signature conflict, uninstall the existing H2Go entry first, then install again.</li>
+</ol>
+<p class="note">Your data is not kept across an uninstall. Export or note anything you need first.</p>
+
+<h2>What to check</h2>
+<ol>
+  {{CHECKLIST_LI}}
+</ol>
+
+<p class="hash">Build {{SHA}} · SHA-256 {{SHA256}} · Route closes at {{CLOSE_TIME}}</p>
+
+</main>
+</body>
+</html>
