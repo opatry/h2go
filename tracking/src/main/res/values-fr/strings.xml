@@ -38,6 +38,7 @@
     <string name="tracking_history_bar">%1$s : %2$s sur %3$s</string>
     <string name="tracking_history_bar_no_data">%1$s : aucune donnée</string>
     <string name="tracking_history_week">Semaine</string>
+    <string name="tracking_history_week_period">Sem. %1$d · %2$s</string>
     <string name="tracking_history_month">Mois</string>
     <string name="tracking_history_year">Année</string>
     <string name="tracking_history_legend_reached">Objectif atteint</string>

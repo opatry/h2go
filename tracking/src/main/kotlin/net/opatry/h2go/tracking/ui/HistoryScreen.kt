@@ -67,7 +67,9 @@ import net.opatry.h2go.tracking.ui.component.HistoryChart
 import net.opatry.h2go.tracking.ui.component.HistoryChartLegend
 import net.opatry.h2go.tracking.ui.component.SelectedDay
 import net.opatry.h2go.tracking.ui.component.SwipeablePeriod
+import net.opatry.h2go.tracking.ui.component.dayRangeText
 import net.opatry.h2go.tracking.ui.component.isMonthDayLabelled
+import net.opatry.h2go.tracking.ui.component.weekNumber
 import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.ChevronLeft
 import net.opatry.lucideicons.ChevronRight
@@ -175,7 +177,15 @@ private fun HistoryContent(
             modifier = Modifier.fillMaxWidth(),
         )
         PeriodNavigation(
-            text = formatters.periodText(state),
+            text = when (state.range) {
+                HistoryRangeOption.Week -> stringResource(
+                    R.string.tracking_history_week_period,
+                    formatters.weekNumber(state.periodStart),
+                    formatters.dayRange(state.periodStart, state.periodEnd),
+                )
+                HistoryRangeOption.Month -> formatters.month(state.periodStart)
+                HistoryRangeOption.Year -> formatters.year(state.periodStart)
+            },
             canGoPrevious = state.canGoPrevious,
             canGoNext = state.canGoNext,
             onShowPrevious = callbacks.onShowPrevious,
@@ -308,7 +318,7 @@ private fun rememberHistoryFormatters(): HistoryFormatters {
 }
 
 /** Date texts of the history, in the locale of the device. */
-private class HistoryFormatters(locale: Locale) {
+private class HistoryFormatters(private val locale: Locale) {
     private val dayFormatter = formatter(locale, "d")
     private val weekdayFormatter = formatter(locale, "EEE")
     private val monthShortFormatter = formatter(locale, "MMM")
@@ -325,12 +335,13 @@ private class HistoryFormatters(locale: Locale) {
 
     fun fullDay(date: LocalDate): String = fullDayFormatter.format(date.toJavaLocalDate())
 
-    fun periodText(state: HistoryUiState.Ready): String = when (state.range) {
-        HistoryRangeOption.Week ->
-            "${dayFormatter.format(state.periodStart.toJavaLocalDate())} – ${fullDay(state.periodEnd)}"
-        HistoryRangeOption.Month -> monthYearFormatter.format(state.periodStart.toJavaLocalDate())
-        HistoryRangeOption.Year -> yearFormatter.format(state.periodStart.toJavaLocalDate())
-    }
+    fun weekNumber(date: LocalDate): Int = weekNumber(date, locale)
+
+    fun dayRange(start: LocalDate, end: LocalDate): String = dayRangeText(start, end, locale)
+
+    fun month(date: LocalDate): String = monthYearFormatter.format(date.toJavaLocalDate())
+
+    fun year(date: LocalDate): String = yearFormatter.format(date.toJavaLocalDate())
 
     private fun formatter(locale: Locale, skeleton: String): DateTimeFormatter =
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
