@@ -64,6 +64,23 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Add an icon by editing the `ICONS` manifest in `tools/lucide/generate-lucide-icons.mjs` and running the generator. Generated files are never hand-edited.
 - Stroke width is 2 (Lucide's default) around 24 dp. Use `"<id>#light"` (1.5) for icons of 48 dp and more, and `"<id>#bold"` (2.5) to mark a selected item.
 
+## Loading indicators
+
+- Use `H2GoLoadingIndicator` (`:design-system`), never Material's `CircularProgressIndicator` or `LinearProgressIndicator`. Detekt enforces it.
+- Pick by situation:
+
+| Situation | Indicator | Size | Color |
+|---|---|---|---|
+| Button, row or other small spot | `FallingDrops` | 24 dp | Single: follows `LocalContentColor`, do not pass one |
+| Screen or large area loading (default) | `RockingGlass` | 48 dp and more | `multiColor()`, or `monoColor()` on a colored container |
+| Calm, longer wait in an empty area | `DropRipple` | 64 dp and more | Single: `primary` by default |
+| Progress is known | `FillingDroplet` | 24 dp and more | `multiColor()`, or `monoColor()` on a colored container |
+
+- Never fake a value for `FillingDroplet`: without a real progress, use another one.
+- One indicator at a time on a screen. Keep the label of a button visible beside its indicator.
+- Wait about 200 ms before showing an indicator when the work is usually faster, so it does not flash.
+- See them all in the design system tab of the developer menu (debug builds). A new indicator or variant is added there, to this table and to `design/brand.html`.
+
 ## Dependency injection — Koin
 
 - Koin 4 DSL. Declare one module per feature and compose them in the app module.
