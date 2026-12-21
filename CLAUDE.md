@@ -30,6 +30,17 @@ node tools/lucide/generate-lucide-icons.mjs --check     # list icons stale vs la
 node tools/store/generate.mjs                           # render store graphics and icons, see tools/store/README.md
 ```
 
+## Android CLI
+
+Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of raw `adb` or ad hoc scripts:
+
+- Install and launch a debug build: build with `./gradlew :h2go-app:assembleDebug` (APK at `h2go-app/build/outputs/apk/debug/h2go-app-debug.apk`), then `android install --device=<serial> <apk>` and `android run --device=<serial> --apks=<apk>`. Several devices can be attached at once, so always pass `--device`.
+- Emulators: `android emulator list`, then `android emulator start <name>`; it returns once the device is ready, as `emulator-5554`.
+- Inspect a running app: `android layout --device=<serial>` dumps the UI tree as JSON; `android screen capture --device=<serial> -o <file>` saves a PNG. Look at the PNG before acting on it. `--annotate` numbers the elements, and `android screen resolve --screenshot <png> --string "#<n>"` gives the coordinates of element n.
+- Docs: `android docs search "<keywords>"`, then `android docs fetch kb://...`. The first search downloads the knowledge base.
+- Device-free check of a debug build: the `apksim` skill in `.claude/skills/apksim/`. Verified for onboarding and taps; widget and system UI still need an emulator or device.
+- Keep captures out of the repository.
+
 ## Facts that bite
 
 - Dependency versions live in `gradle/libs.versions.toml`.

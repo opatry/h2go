@@ -7,6 +7,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - `.editorconfig` is the single source of truth for style. Kotlin: 4-space indent, max line length 120.
 - Do not reformat unrelated code in a change.
 - Run `./gradlew detekt` before committing Kotlin changes.
+- Before committing Kotlin changes, if Android Studio is running with the project open, run `android studio analyze-file <path>` (with `--project <name>` when several projects are open; `android studio check` lists them) on each changed file and fix its warnings, unused imports first. Skip this silently when Android Studio is not running. Android Studio indexes only the open project's main checkout, so a file in a git worktree reports "No issues found!" whatever it contains: run the check on the main checkout after the merge, not as proof for the worktree.
 
 ## Copy
 
