@@ -31,7 +31,8 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.androidx.room)
-
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 // Play Store needs versionCode to climb on every upload. The publish workflow computes it from its run
@@ -185,6 +186,10 @@ dependencies {
     implementation(libs.kotlinx.serialization)
 
     implementation(libs.androidx.room.runtime)
+
+    // release only: debug builds log to Logcat and never send reports
+    releaseImplementation(platform(libs.firebase.bom))
+    releaseImplementation(libs.firebase.crashlytics)
     debugImplementation(libs.androidx.room.ktx)
     implementation(libs.androidx.exifinterface)
 

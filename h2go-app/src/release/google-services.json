@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "461701577582",
+    "project_id": "h2go-b5500",
+    "storage_bucket": "h2go-b5500.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:461701577582:android:58e8b8de973a9a6dc49f7f",
+        "android_client_info": {
+          "package_name": "net.opatry.h2go"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfrHt4xGWhfq6yWdQrnja_0HOrhdmTREE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -32,6 +32,8 @@ plugins {
     alias(libs.plugins.androidx.room) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics) apply false
     alias(libs.plugins.about.libraries) apply false
     alias(libs.plugins.kover)
     alias(libs.plugins.detekt)
