@@ -21,6 +21,8 @@ const ICONS = {
   droplet: "Droplet",
   plus: "Plus",
   minus: "Minus",
+  "circle-plus": "CirclePlus",
+  "circle-minus": "CircleMinus",
   settings: "Settings",
   bell: "Bell",
   target: "Target",

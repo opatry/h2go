@@ -140,14 +140,14 @@ private fun GlassAndCount(real: WidgetProgress, pendingGlasses: Int?) {
             Spacer(modifier = GlanceModifier.size(8.dp))
             Row {
                 WidgetButton(
-                    drawable = R.drawable.lucide_minus,
+                    drawable = R.drawable.lucide_circle_minus,
                     description = context.getString(R.string.widget_remove_glass),
                     enabled = shown.canRemove,
                     action = actionRunCallback<RemoveGlassAction>(),
                 )
                 Spacer(modifier = GlanceModifier.width(8.dp))
                 WidgetButton(
-                    drawable = R.drawable.lucide_plus,
+                    drawable = R.drawable.lucide_circle_plus,
                     description = context.getString(R.string.widget_add_glass),
                     enabled = true,
                     action = actionRunCallback<AddGlassAction>(),
