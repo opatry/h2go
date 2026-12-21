@@ -25,7 +25,7 @@
     <string name="main_history">Historique</string>
     <string name="main_past_day">Jour passé</string>
     <string name="widget_description">Voir la consommation d’eau du jour d’un coup d’œil</string>
-    <string name="widget_setup">Configurer H2Go</string>
+    <string name="widget_setup">Configurer H₂Go</string>
     <string name="widget_add_glass">Ajouter un verre</string>
     <string name="widget_remove_glass">Retirer le dernier verre</string>
     <string name="widget_glasses_count">%1$d / %2$d</string>

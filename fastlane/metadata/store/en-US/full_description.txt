@@ -1,4 +1,4 @@
-H₂Go! helps you drink enough water without thinking about it. Had a glass? Tap once, it's logged.
+H₂Go! helps you drink enough water without thinking about it. Had a glass? Tap once, it’s logged.
 
 One tap, one glass
 Each glass you drink fills up on screen, so you see at a glance how many are left to reach your goal. Tapped by mistake? Remove a glass just as easily.
@@ -12,9 +12,9 @@ Made for your habits
 • Count in milliliters or ounces
 
 Gentle reminders
-If you haven't logged a glass for a while, H₂Go! gives you a nudge. You choose how often, or turn reminders off.
+If you haven’t logged a glass for a while, H₂Go! gives you a nudge. You choose how often, or turn reminders off.
 
-See how you're doing
+See how you’re doing
 Simple charts show your consumption over the weeks and months, next to your goal. Forgot a glass yesterday? You can still add it.
 
 Simple by design

@@ -8,6 +8,18 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Do not reformat unrelated code in a change.
 - Run `./gradlew detekt` before committing Kotlin changes.
 
+## Copy
+
+Applies to every user-facing string: `strings.xml` resources and the store texts under `fastlane/metadata/`.
+
+- Apostrophes are curly (`’`) in English and French, never straight (`'`). Do not escape them as `\'`: the curly form needs no escape.
+- Single quotes are curly too (`‘…’`).
+- Double quotes: curly (`“…”`) in English; French uses guillemets with a no-break space inside (`« … »`).
+- French: a no-break space (U+00A0) before `;`, `?`, `!` and `:`, so a line break never separates them from the word. The brand `H₂Go!` keeps its own `!`.
+- Spell the brand `H₂Go!` (subscript 2) in copy, never `H2Go`.
+- Choose French words that cannot be misread: no `boire` alone for "drink water" (it also means "drink alcohol"); use `s’hydrater`.
+- XML license headers are not user-facing and keep their straight quotes.
+
 ## Kotlin
 
 - Prefer immutability; `data class` for value types; expression bodies when they stay readable.
