@@ -8,6 +8,9 @@ export LANG=en_US.UTF-8
 
 origin=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit
 
+# Fastlane has its own bundle: jekyll (website) and fastlane pin conflicting terminal-table versions.
+export BUNDLE_GEMFILE="${origin}/../fastlane/Gemfile"
+
 # shellcheck disable=SC1091
 . "${origin}/utils.sh"
 
@@ -15,7 +18,7 @@ origin=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit
 available_tracks=("internal" "alpha" "beta" "production")
 default_track="${available_tracks[0]}"
 
-# in-app update priority mapping (none: not provided to Fastlane, feature; 1, bugfix: 3, hotfix: 5)
+# none: not sent to Fastlane; feature: 1, bugfix: 3, hotfix: 5 (Play's in-app update priority scale).
 in_app_update_level=("none" "feature" "bugfix" "hotfix")
 default_in_app_update_level="${in_app_update_level[0]}"
 
@@ -45,16 +48,28 @@ check_in_app_level() {
   fi
 }
 
+# aapt2 reads APKs, not AABs; bundletool dumps the bundle's manifest instead. Fall back to a
+# pinned, cached jar so a fresh runner needs no global install (only java + curl).
 if ! command -v bundletool &> /dev/null; then
   bundletool() {
-    bundletool_version="1.17.1"
-    bundletool_jar="${origin}/bundletool-all-${bundletool_version}.jar"
+    local bundletool_version="1.17.1"
+    local bundletool_jar="${origin}/bundletool-all-${bundletool_version}.jar"
     if [ ! -f "${bundletool_jar}" ]; then
-      curl -s -L -o "${bundletool_jar}" https://github.com/google/bundletool/releases/download/${bundletool_version}/bundletool-all-${bundletool_version}.jar
+      curl -s -L -o "${bundletool_jar}" "https://github.com/google/bundletool/releases/download/${bundletool_version}/bundletool-all-${bundletool_version}.jar"
     fi
     java -jar "${bundletool_jar}" "${@}"
   }
 fi
+
+# none: not sent to Fastlane; feature: 1, bugfix: 3, hotfix: 5 (Play's in-app update priority scale).
+in_app_update_priority_digit() {
+  case "${1}" in
+    feature) echo 1 ;;
+    bugfix) echo 3 ;;
+    hotfix) echo 5 ;;
+    *) echo -1 ;;
+  esac
+}
 
 publish_aab() {
   local aab="${1:-}"
@@ -63,33 +78,28 @@ publish_aab() {
   local track="${2:-"${default_track}"}"
   check_track "${track}" "Invalid track '${YELLOW}${track}${RESET}'"
 
+  local update_level="${3:-"${default_in_app_update_level}"}"
+  check_in_app_level "${update_level}"
+
   metadata_path="${origin}/../fastlane/metadata/store"
 
-  step "Dumping information from App Bundle (AAB) (using ${YELLOW}bundletool${RESET} version $(bundletool version))"
-  manifest_file="${origin}/manifest.xml"
+  # The bundle manifest is the single source for the identity we publish: it already carries the
+  # applicationId and the CI-driven versionCode, so nothing is recomputed here.
+  step "Reading App Bundle (using ${YELLOW}bundletool${RESET} $(bundletool version))"
+  local manifest_file
+  manifest_file=$(mktemp)
+  trap 'rm -f "${manifest_file}"' RETURN
   bundletool dump manifest --bundle="${aab}" > "${manifest_file}"
 
   app_package=$(xmllint --xpath 'string(//manifest/@*[local-name()="package"])' "${manifest_file}")
   version_name=$(xmllint --xpath 'string(//manifest/@*[local-name()="versionName"])' "${manifest_file}")
   version_code=$(xmllint --xpath 'string(//manifest/@*[local-name()="versionCode"])' "${manifest_file}")
-
-  rm "${manifest_file}"
   step_done
 
-  step "Publishing '${YELLOW}${aab##"${origin}/"}${RESET}' (${BLUE_BOLD}${app_package}${RESET} '${MAGENTA_BOLD}${version_name}${RESET}' #${GREEN_BOLD}${version_code}${RESET}) to '${MAGENTA}${track}${RESET}' track"
+  step "Publishing '${YELLOW}${aab##"${origin}/../"}${RESET}' (${BLUE_BOLD}${app_package}${RESET} '${MAGENTA_BOLD}${version_name}${RESET}' #${GREEN_BOLD}${version_code}${RESET}) to '${MAGENTA}${track}${RESET}' track"
 
-  case "${update_level}" in
-    "none") update_level_digit=-1
-    ;;
-    "feature") update_level_digit=1
-    ;;
-    "bugfix") update_level_digit=3
-    ;;
-    "hotfix") update_level_digit=5
-    ;;
-    *) update_level_digit=-1
-    ;;
-  esac
+  local update_level_digit
+  update_level_digit=$(in_app_update_priority_digit "${update_level}")
 
   supply_args=(
     --package_name "${app_package}"
@@ -97,7 +107,7 @@ publish_aab() {
     --metadata_path "${metadata_path}"
   )
 
-  if [ ${update_level_digit} -ge 0 ]; then
+  if [ "${update_level_digit}" -ge 0 ]; then
     supply_args+=(--in_app_update_priority "${update_level_digit}")
   fi
 
@@ -138,8 +148,8 @@ if [ $# -eq 0 ] && [ -z "${CI:-}" ] && command -v fzf &> /dev/null; then
   upload_store_assets=$(ask_yn_choice "${MAGENTA_BOLD}Publish Store assets (descriptions, images & screenshots)?${RESET}")
 
   update_level=$(printf "%s\n" "${in_app_update_level[@]}" \
-            | fzf --prompt "Choose the in-app level update to use" \
-                  --height ~7 \
+            | fzf --prompt "Choose the in-app update priority: " \
+                  --height ~6 \
                   --layout=reverse-list \
                   || true)
   check_in_app_level "${update_level}"
@@ -147,27 +157,35 @@ else
   track="${1:-"${default_track}"}"
   check_track "${track}"
 
-  upload_binary=${2:-true}
-  upload_store_assets=${3:-false}
+  upload_binary="${2:-false}"
+  upload_store_assets="${3:-false}"
 
-  update_level=${4:-"${default_in_app_update_level}"}
+  update_level="${4:-"${default_in_app_update_level}"}"
   check_in_app_level "${update_level}"
 fi
 
 aab="${origin}/../h2go-app/build/outputs/bundle/${build_type}/h2go-app-${build_type}.aab"
 
 if [ -z "${CI:-}" ] && [ "${upload_binary}" = true ]; then
-  warn "Ensure you have properly build an up to date version of '${BLUE}${build_type}${RESET}' App Bundle (AAB)."
+  warn "Publishing from a dev machine: this AAB carries the default 'versionCode' 1 (the published"
+  warn "one is CI's, computed from its run counter and passed via -Pci.version.code). Prefer the workflow."
   if [ -f "${aab}" ]; then
-    echo -e "\n${aab} last modification date"
-    echo -e "${GREEN}$(date -r "${aab}")${RESET}\n"
+    info "${aab##"${origin}/../"} last modification date: ${GREEN}$(date -r "${aab}")${RESET}"
+  else
+    warn "No AAB at ${aab##"${origin}/../"} — build it first: ./gradlew :h2go-app:bundleRelease"
   fi
 fi
 
-[ "${upload_binary}" = false ] && [ "${upload_store_assets}" = false ] && warn "Neither binary nor assets will be published."
+if [ "${upload_binary}" = false ] && [ "${upload_store_assets}" = false ]; then
+  warn "Neither binary nor assets will be published"
+fi
 
 cd "${origin}/.."
 
+step "Validating Play Store service-account key"
 bundle exec fastlane run validate_play_store_json_key
+step_done
+
+"${origin}/check_playstore_requirements.sh"
 
 publish_aab "${aab}" "${track}" "${update_level}"
