@@ -30,6 +30,15 @@ node tools/lucide/generate-lucide-icons.mjs --check     # list icons stale vs la
 node tools/store/generate.mjs                           # render store graphics and icons, see tools/store/README.md
 ```
 
+## Android CLI
+
+Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of raw `adb` or ad hoc scripts:
+
+- Install and launch a debug build: build with `./gradlew :h2go-app:assembleDebug`, then `android install` and `android run`.
+- Inspect a running app: `android layout` dumps the UI tree as JSON; `android screen capture -o <file>` saves a PNG. Look at the PNG before acting on it.
+- Emulators: `android emulator`. Official Android docs: `android docs`.
+- Keep captures out of the repository.
+
 ## Facts that bite
 
 - Dependency versions live in `gradle/libs.versions.toml`.
