@@ -109,7 +109,7 @@ class TodayViewModel(
             observeCurrentDateUseCase()
                 .flatMapLatest { today ->
                     // A future day cannot be shown: it falls back to today.
-                    val day = fixedDate?.coerceAtMost(today) ?: today
+                    val day = minOf(fixedDate ?: today, today)
                     observeDayUseCase(day).map { it.toUiState(today, isFixed = fixedDate != null) }
                 }
                 .collect { _uiState.value = it }
