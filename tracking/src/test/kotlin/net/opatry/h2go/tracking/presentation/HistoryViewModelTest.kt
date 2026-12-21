@@ -55,9 +55,13 @@ class HistoryViewModelTest {
         }
     }
 
-    private fun createViewModel(firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY): HistoryViewModel {
+    private fun createViewModel(
+        firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
+        volumeUnit: VolumeUnit = VolumeUnit.Milliliter,
+        records: FakeDailyRecordRepository = this@HistoryViewModelTest.records,
+    ): HistoryViewModel {
         val clock = FakeClock(Instant.parse("2026-12-21T10:00:00Z"))
-        val preferences = FakeUserPreferencesRepository(aUserPreferences())
+        val preferences = FakeUserPreferencesRepository(aUserPreferences(volumeUnit = volumeUnit))
         return HistoryViewModel(
             observeCurrentDateUseCase = ObserveCurrentDateUseCase(clock) { TimeZone.UTC },
             observeHistoryUseCase = ObserveHistoryUseCase(records, preferences, firstDayOfWeek),
@@ -161,5 +165,80 @@ class HistoryViewModelTest {
         // Then
         assertThat(viewModel.ready.range).isEqualTo(HistoryRangeOption.Month)
         assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 1))
+    }
+
+    @Test
+    fun `given nothing loaded yet, when navigating or changing range, then should do nothing`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.showPrevious()
+        viewModel.showNext()
+        viewModel.selectRange(HistoryRangeOption.Year)
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(HistoryUiState.Idle)
+    }
+
+    @Test
+    fun `given no record before this week, when showing the previous period, then should stay on this week`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel(records = FakeDailyRecordRepository())
+        viewModel.loadHistory()
+        runCurrent()
+
+        // When
+        viewModel.showPrevious()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 21))
+    }
+
+    @Test
+    fun `given a year selected, when loading, then should show the year of today`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+
+        // When
+        viewModel.selectRange(HistoryRangeOption.Year)
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.range).isEqualTo(HistoryRangeOption.Year)
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 1, 1))
+        assertThat(viewModel.ready.bars).hasSize(12)
+    }
+
+    @Test
+    fun `given preferences in ounces, when loading, then should show the history in ounces`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel(volumeUnit = VolumeUnit.Oz)
+
+        // When
+        viewModel.loadHistory()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.isOunce).isTrue()
+    }
+
+    @Test
+    fun `given history already loaded, when loading again, then should keep showing the same history`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+
+        // When
+        viewModel.loadHistory()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 21))
     }
 }
