@@ -20,6 +20,13 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+// Same signatures as in debug builds, which use these parameters.
+@file:Suppress(
+    "UnusedParameter",
+    "FunctionOnlyReturningConstant",
+    "EmptyFunctionBlock",
+)
+
 package net.opatry.h2go.app.dev
 
 import android.content.Context
@@ -36,6 +43,7 @@ val devToolsModules: List<Module> = emptyList()
 
 internal fun databaseName(context: Context): String = DATABASE_NAME
 
-fun EntryProviderScope<NavKey>.devToolsEntries(backStack: NavBackStack<NavKey>) = Unit
+fun EntryProviderScope<NavKey>.devToolsEntries(backStack: NavBackStack<NavKey>) {
+}
 
 fun devToolsSettingsSection(backStack: NavBackStack<NavKey>): DeveloperSection? = null

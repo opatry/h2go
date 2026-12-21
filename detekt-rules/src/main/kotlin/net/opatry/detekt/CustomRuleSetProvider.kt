@@ -32,7 +32,8 @@ class CustomRuleSetProvider : RuleSetProvider {
     override fun instance(config: Config) = RuleSet(
         ruleSetId,
         listOf(
-            CleanArchitectureBoundaryRule(config)
+            CleanArchitectureBoundaryRule(config),
+            MotionDurationRule(config),
         )
     )
 }

@@ -149,6 +149,16 @@ allprojects {
             parallel = true
             ignoreFailures = false
             autoCorrect = true
+            // the default only covers main and test: the developer menu and the device tests follow the same rules
+            source.from(
+                "src/debug/java",
+                "src/debug/kotlin",
+                "src/release/java",
+                "src/release/kotlin",
+                "src/testDebug/java",
+                "src/androidTest/java",
+                "src/androidTest/kotlin",
+            )
         }
 
         dependencies {

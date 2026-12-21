@@ -34,6 +34,7 @@ node tools/store/generate.mjs                           # render store graphics 
 - Dependency versions live in `gradle/libs.versions.toml`.
 - Koin 4 is the DI container.
 - There is no remote API: business logic lives in the app's own domain layer (use cases), not in a backend.
+- After changing a rule in `:detekt-rules`, run `./gradlew --stop` first: a running daemon keeps the old rules and reports nothing.
 - Build and coverage checks run in CI (`.github/workflows/`); keep them green.
 
 ## Testing

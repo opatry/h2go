@@ -112,7 +112,7 @@ private fun Catalogue(bottomPadding: Dp) {
             )
         }
         CatalogueSection("VolumeStepper") {
-            var target by remember { mutableIntStateOf(2000) }
+            var target by remember { mutableIntStateOf(CATALOGUE_TARGET) }
             VolumeStepper(
                 valueText = volumeText(target, isOunce = false),
                 canDecrease = target > MIN_TARGET,
@@ -217,3 +217,5 @@ private fun Swatch(name: String, color: Color) {
 private const val MIN_TARGET = 500
 private const val MAX_TARGET = 4000
 private const val STEP = 250
+
+private const val CATALOGUE_TARGET = 2000

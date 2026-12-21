@@ -60,7 +60,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - `H2GoStateContent` cross-fades between the variants of a `UiState`.
 - Every screen stays usable in landscape on a phone and with the largest font: what does not fit scrolls, and nothing sits under the camera cutout or a side navigation bar.
 - A screen on a dark background in both themes uses `H2GoImmersive`. Text and icons inherit their color from it: do not set it at each call site.
-- Visible changes are animated, with durations from `H2GoMotion`. The `compose-motion` skill says how.
+- Visible changes are animated, with durations from `H2GoMotion`. Detekt reports any other duration and the default timings of Compose. The `compose-motion` skill says how.
 
 ## Icons
 

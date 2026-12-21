@@ -28,7 +28,9 @@ what changed, it does not decorate.
 
 ## Rules
 
-- Durations come from `H2GoMotion`. No literal duration for a transition; an ambient loop keeps its own period.
+- Durations come from `H2GoMotion`, and the default timings of Compose are not used: set `enter` and `exit`,
+  `transitionSpec` or `animationSpec`. Detekt enforces both. An ambient loop keeps its own period, and a `spring` is
+  fine where the motion follows a gesture or a selection.
 - With `AnimatedContent`, set `contentKey` to what makes the content different. Without it, each new value of a state
   object restarts the transition.
 - Do not run the entry animation for content that was already there when the screen opened (see `FullGlass`).

@@ -76,10 +76,12 @@ object FakeHistory {
     }
 
     private fun glassesOn(date: LocalDate, today: LocalDate, random: Random, timeZone: TimeZone): List<FakeGlass> {
-        if (date == today) return glassesAt(date, TODAY_GLASSES, timeZone)
-        if (random.nextInt(PERCENT) < PERCENT_WITHOUT_DATA) return emptyList()
         val base = if (date.dayOfWeek.isoDayNumber >= WEEKEND_FROM_ISO_DAY) WEEKEND_GLASSES else WEEKDAY_GLASSES
-        return glassesAt(date, base + random.nextInt(-GLASS_SPREAD, GLASS_SPREAD + 1), timeZone)
+        return when {
+            date == today -> glassesAt(date, TODAY_GLASSES, timeZone)
+            random.nextInt(PERCENT) < PERCENT_WITHOUT_DATA -> emptyList()
+            else -> glassesAt(date, base + random.nextInt(-GLASS_SPREAD, GLASS_SPREAD + 1), timeZone)
+        }
     }
 
     private fun glassesAt(date: LocalDate, count: Int, timeZone: TimeZone): List<FakeGlass> =

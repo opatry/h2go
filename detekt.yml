@@ -6,6 +6,7 @@ naming:
     active: true
     ignoreAnnotated: ['Composable']
     functionPattern: '^[a-z][A-Za-z0-9]*$'
+    excludes: ['**/test/**', '**/testDebug/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**']
   MatchingDeclarationName:
     active: false
     excludes: ['**/ui/**']
@@ -15,6 +16,8 @@ naming:
     ignoreAnnotated: ['Test', 'ParameterizedTest']
 
 style:
+  MagicNumber:
+    excludes: ['**/test/**', '**/testDebug/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/*.kts']
   ForbiddenImport:
     active: true
     imports:
@@ -103,4 +106,8 @@ performance:
 h2go-rules:
   active: true
   CleanArchitectureBoundaryRule:
+    active: true
+    # the developer menu is tooling: it drives the databases and data sets directly
+    excludes: ['**/src/debug/**']
+  MotionDurationRule:
     active: true

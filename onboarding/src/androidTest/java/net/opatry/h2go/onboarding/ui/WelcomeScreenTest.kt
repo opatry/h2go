@@ -40,7 +40,7 @@ class WelcomeScreenTest {
         var continueClicked = false
         var continueButtonLabel = ""
         setContent {
-                continueButtonLabel = stringResource(R.string.onboarding_welcome_continue_button)
+            continueButtonLabel = stringResource(R.string.onboarding_welcome_continue_button)
             WelcomeScreen {
                 continueClicked = true
             }
