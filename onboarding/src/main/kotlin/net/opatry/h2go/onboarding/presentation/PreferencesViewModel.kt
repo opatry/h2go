@@ -30,59 +30,89 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
-import kotlin.time.Duration
+import net.opatry.h2go.preference.domain.UserPreferences
+import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.preference.domain.withVolumeUnit
+import java.util.Locale
 import kotlin.time.Duration.Companion.hours
 
 class PreferencesViewModel(
     private val saveInitialUserPreferencesUseCase: SaveInitialUserPreferencesUseCase,
-    private val volumeMapper: UserVolumeUnitMapper,
 ) : ViewModel() {
 
-    // TODO get default preferences from domain
-    private val _uiState = MutableStateFlow(
-        PreferencesUiState(
-            // FIXME depends on Locale
-            // FIXME presentation layer version?
-            selectedVolumeUnit = UserVolumeUnit.Milliliter,
-            areNotificationsEnabled = true,
-            notificationsFrequency = 2.hours,
-            notificationsFrequencyBounds = 1.hours..6.hours,
-            isSaving = false,
-        )
-    )
+    private val _uiState = MutableStateFlow<PreferencesUiState>(PreferencesUiState.Idle)
     val uiState = _uiState.asStateFlow()
 
     private val _eventsFlow = MutableSharedFlow<PreferencesEvent>()
     val eventsFlow = _eventsFlow.asSharedFlow()
 
-    fun updateVolumeUnit(unit: UserVolumeUnit) {
-        _uiState.update { it.copy(selectedVolumeUnit = unit) }
+    /** Fills the form with defaults for the user's region. Keeps what is already filled in. */
+    fun loadPreferences(countryCode: String = Locale.getDefault().country) {
+        _uiState.update { state ->
+            state as? PreferencesUiState.Ready ?: PreferencesUiState.Ready(
+                preferences = defaultPreferences(VolumeUnit.forCountry(countryCode)),
+                isSaving = false,
+            )
+        }
     }
 
-    fun enableNotifications(enabled: Boolean) {
-        _uiState.update { it.copy(areNotificationsEnabled = enabled) }
+    fun updateVolumeUnit(choice: VolumeUnitChoice) = updatePreferences { it.withVolumeUnit(choice.toDomain()) }
+
+    fun stepDailyTarget(direction: Int) = updatePreferences {
+        it.copy(dailyTarget = it.volumeUnit.stepDailyTarget(it.dailyTarget, direction))
     }
 
-    fun updateNotificationsFrequency(frequency: Duration) {
-        _uiState.update { it.copy(notificationsFrequency = frequency) }
+    fun stepGlassVolume(direction: Int) = updatePreferences {
+        it.copy(glassVolume = it.volumeUnit.stepGlassVolume(it.glassVolume, direction))
+    }
+
+    fun enableNotifications(enabled: Boolean) = updatePreferences {
+        it.copy(areNotificationsEnabled = enabled)
+    }
+
+    fun updateNotificationsFrequency(hours: Int) = updatePreferences {
+        it.copy(notificationsFrequency = hours.hours)
     }
 
     fun savePreferences() {
+        val readyState = _uiState.value as? PreferencesUiState.Ready ?: return
         viewModelScope.launch {
-            _uiState.update { it.copy(isSaving = true) }
+            _uiState.update { readyState.copy(isSaving = true) }
+            val preferences = readyState.preferences
             try {
                 saveInitialUserPreferencesUseCase(
-                    volumeUnit = volumeMapper.toDomain(uiState.value.selectedVolumeUnit),
-                    areNotificationsEnabled = uiState.value.areNotificationsEnabled,
-                    notificationsFrequency = uiState.value.notificationsFrequency,
+                    volumeUnit = preferences.volumeUnit,
+                    dailyTarget = preferences.dailyTarget,
+                    glassVolume = preferences.glassVolume,
+                    areNotificationsEnabled = preferences.areNotificationsEnabled,
+                    notificationsFrequency = preferences.notificationsFrequency,
                 )
-                _uiState.update { it.copy(isSaving = false) }
+                _uiState.update { readyState.copy(isSaving = false) }
                 _eventsFlow.emit(PreferencesEvent.NavigateToMain)
             } catch (@Suppress("detekt:TooGenericExceptionCaught") e: Exception) {
-                _uiState.update { it.copy(isSaving = false) }
+                _uiState.update { readyState.copy(isSaving = false) }
                 _eventsFlow.emit(PreferencesEvent.Error(e.message))
             }
         }
     }
+
+    private fun updatePreferences(transform: (UserPreferences) -> UserPreferences) {
+        _uiState.update { state ->
+            if (state is PreferencesUiState.Ready) {
+                state.copy(preferences = transform(state.preferences))
+            } else {
+                state
+            }
+        }
+    }
+
+    private fun defaultPreferences(unit: VolumeUnit) = UserPreferences(
+        dailyTarget = unit.defaultDailyTarget,
+        glassVolume = unit.defaultGlassVolume,
+        volumeUnit = unit,
+        areNotificationsEnabled = false,
+        notificationsFrequency = 2.hours,
+    )
 }

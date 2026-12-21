@@ -23,6 +23,7 @@
 package net.opatry.h2go.preference.data
 
 import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
+import net.opatry.h2go.preference.domain.ThemeMode
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
 import kotlin.time.Duration.Companion.hours
@@ -35,6 +36,7 @@ class UserPreferencesMapper {
         volumeUnit = VolumeUnit.valueOf(entity.volumeUnit),
         areNotificationsEnabled = entity.areNotificationsEnabled,
         notificationsFrequency = entity.notificationFrequencyInHours.hours,
+        themeMode = ThemeMode.valueOf(entity.themeMode),
     )
 
     fun toEntity(preferences: UserPreferences) = UserPreferencesEntity(
@@ -43,5 +45,6 @@ class UserPreferencesMapper {
         volumeUnit = preferences.volumeUnit.name,
         areNotificationsEnabled = preferences.areNotificationsEnabled,
         notificationFrequencyInHours = preferences.notificationsFrequency.inWholeHours.toInt(),
+        themeMode = preferences.themeMode.name,
     )
 }

@@ -27,5 +27,11 @@ import kotlinx.serialization.Serializable
 
 object MainRoutes {
     @Serializable
-    data object Main : NavKey
+    data object Today : NavKey
+
+    @Serializable
+    data object History : NavKey
+
+    @Serializable
+    data object PastDay : NavKey
 }

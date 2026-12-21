@@ -37,10 +37,10 @@ class SaveInitialUserPreferencesUseCaseTest {
 
     data class PreferencesParam(
         val volumeUnit: VolumeUnit,
+        val dailyTarget: Int,
+        val glassVolume: Int,
         val areNotificationsEnabled: Boolean,
         val notificationsFrequency: Duration,
-        val expectedDailyTarget: Int,
-        val expectedGlassVolume: Int,
     )
 
     companion object {
@@ -48,17 +48,17 @@ class SaveInitialUserPreferencesUseCaseTest {
         fun preferenceParams() = arrayOf(
             PreferencesParam(
                 volumeUnit = VolumeUnit.Milliliter,
+                dailyTarget = 2000,
+                glassVolume = 250,
                 areNotificationsEnabled = true,
                 notificationsFrequency = 2.hours,
-                expectedDailyTarget = 2000,
-                expectedGlassVolume = 250,
             ),
             PreferencesParam(
                 volumeUnit = VolumeUnit.Oz,
+                dailyTarget = 68,
+                glassVolume = 6,
                 areNotificationsEnabled = false,
                 notificationsFrequency = 4.hours,
-                expectedDailyTarget = 64,
-                expectedGlassVolume = 8,
             ),
         )
     }
@@ -75,6 +75,8 @@ class SaveInitialUserPreferencesUseCaseTest {
         // When
         useCase(
             volumeUnit = givenParam.volumeUnit,
+            dailyTarget = givenParam.dailyTarget,
+            glassVolume = givenParam.glassVolume,
             areNotificationsEnabled = givenParam.areNotificationsEnabled,
             notificationsFrequency = givenParam.notificationsFrequency,
         )
@@ -82,8 +84,8 @@ class SaveInitialUserPreferencesUseCaseTest {
         // Then
         assertThat(repository.getUserPreferences().first()).isEqualTo(
             aUserPreferences(
-                dailyTarget = givenParam.expectedDailyTarget,
-                glassVolume = givenParam.expectedGlassVolume,
+                dailyTarget = givenParam.dailyTarget,
+                glassVolume = givenParam.glassVolume,
                 volumeUnit = givenParam.volumeUnit,
                 areNotificationsEnabled = givenParam.areNotificationsEnabled,
                 notificationsFrequency = givenParam.notificationsFrequency,

@@ -49,6 +49,8 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.androidx.ui.tooling.preview.android)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(projects.lucideIcons)
 
     debugImplementation(platform(libs.compose.bom))
     debugImplementation(libs.androidx.ui.tooling)

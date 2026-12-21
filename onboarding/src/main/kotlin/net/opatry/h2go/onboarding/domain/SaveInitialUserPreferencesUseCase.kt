@@ -32,18 +32,14 @@ class SaveInitialUserPreferencesUseCase(
 ) {
     suspend operator fun invoke(
         volumeUnit: VolumeUnit,
+        dailyTarget: Int,
+        glassVolume: Int,
         areNotificationsEnabled: Boolean,
         notificationsFrequency: Duration,
     ) {
         val preferences = UserPreferences(
-            dailyTarget = when (volumeUnit) {
-                VolumeUnit.Milliliter -> 2000 // 2L
-                VolumeUnit.Oz -> 64 // 64 oz = ~2L
-            },
-            glassVolume = when (volumeUnit) {
-                VolumeUnit.Milliliter -> 250 // 250ml
-                VolumeUnit.Oz -> 8 // 8 oz = ~250ml
-            },
+            dailyTarget = dailyTarget,
+            glassVolume = glassVolume,
             volumeUnit = volumeUnit,
             areNotificationsEnabled = areNotificationsEnabled,
             notificationsFrequency = notificationsFrequency,

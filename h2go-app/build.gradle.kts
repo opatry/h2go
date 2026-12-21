@@ -20,8 +20,13 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+import com.mikepenz.aboutlibraries.plugin.DuplicateMode
+import com.mikepenz.aboutlibraries.plugin.DuplicateRule
+import com.mikepenz.aboutlibraries.plugin.StrictMode
+
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.about.libraries)
     alias(libs.plugins.jetbrains.kotlin.compose.compiler)
     alias(libs.plugins.jetbrains.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -30,6 +35,32 @@ plugins {
 }
 
 val versionCodeValue = System.getenv("CI_BUILD_NUMBER")?.toIntOrNull() ?: 1
+
+// Offline mode downloads no SPDX text: license_config/licenses vendors the texts of the allowed licenses.
+// A dependency bringing a license outside the allow-list fails the build instead of shipping unreviewed.
+aboutLibraries {
+    collect {
+        configPath = file("$rootDir/license_config")
+        offlineMode = true
+        fetchRemoteLicense = true
+        fetchRemoteFunding = false
+        includePlatform = false
+    }
+    library {
+        duplicationMode = DuplicateMode.MERGE
+        duplicationRule = DuplicateRule.SIMPLE
+    }
+    license {
+        strictMode = StrictMode.FAIL
+        allowedLicenses.addAll(
+            "Apache-2.0",
+            "MIT",
+            "BSD-3-Clause",
+            "Android Software Development Kit License",
+            "ASDKL",
+        )
+    }
+}
 
 android {
     namespace = "net.opatry.h2go"
@@ -116,6 +147,10 @@ dependencies {
     implementation(projects.lucideIcons)
     implementation(projects.preferences)
     implementation(projects.onboarding)
+    implementation(projects.settings)
+    implementation(libs.androidx.browser)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.koin.androidx.compose)
 
     implementation(libs.kotlinx.coroutines.android) {
         because("requires Dispatchers.Main & co at runtime for Android")
@@ -160,6 +195,7 @@ dependencies {
     androidTestImplementation(libs.assertj.core)
 
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(projects.testUtil)
     testImplementation(libs.junit)
     testImplementation(libs.assertj.core)
     testImplementation(libs.koin.test)

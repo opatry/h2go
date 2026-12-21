@@ -33,6 +33,7 @@ import net.opatry.h2go.onboarding.ui.WelcomeScreen
 fun EntryProviderScope<NavKey>.onboardingEntries(
     onContinueClicked: () -> Unit,
     onNavigateToMain: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
 ) {
     entry<OnboardingRoutes.Welcome> {
         WelcomeScreen(
@@ -44,6 +45,7 @@ fun EntryProviderScope<NavKey>.onboardingEntries(
     entry<OnboardingRoutes.Preferences> {
         PreferencesScreen(
             onNavigateToMain = onNavigateToMain,
+            onRequestNotificationPermission = onRequestNotificationPermission,
         )
     }
 }

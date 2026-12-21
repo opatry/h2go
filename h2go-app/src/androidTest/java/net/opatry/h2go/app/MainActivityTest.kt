@@ -29,11 +29,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import net.opatry.h2go.app.di.appModule
 import net.opatry.h2go.di.databaseTestModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
 import net.opatry.h2go.onboarding.ui.WelcomeScreenTestTag.CONTINUE_BUTTON
 import net.opatry.h2go.preference.di.preferencesModule
+import net.opatry.h2go.settings.di.settingsModule
 import net.opatry.test.util.android.KoinTestRule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
@@ -48,6 +50,8 @@ class MainActivityTest {
             databaseTestModule,
             preferencesModule,
             onboardingModule,
+            settingsModule,
+            appModule,
         )
     )
 

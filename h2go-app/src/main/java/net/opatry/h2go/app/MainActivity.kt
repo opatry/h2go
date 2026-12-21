@@ -26,13 +26,18 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.app.navigation.MainNavigation
+import net.opatry.h2go.app.presentation.AppViewModel
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.preference.domain.ThemeMode
+import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,11 +46,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            H2GoTheme {
+            val appViewModel: AppViewModel = koinViewModel()
+            LaunchedEffect(Unit) {
+                appViewModel.loadTheme()
+            }
+            val themeMode by appViewModel.themeMode.collectAsStateWithLifecycle()
+            H2GoTheme(
+                darkTheme = when (themeMode) {
+                    ThemeMode.System -> isSystemInDarkTheme()
+                    ThemeMode.Light -> false
+                    ThemeMode.Dark -> true
+                },
+            ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.safeDrawingPadding()) {
-                        MainNavigation()
-                    }
+                    MainNavigation()
                 }
             }
         }

@@ -22,22 +22,16 @@
 
 <resources>
     <string name="onboarding_welcome_title">Commencez votre parcours santé</string>
-    <string name="onboarding_welcome_message">H₂Go! est conçue pour être simple, rapide et bienveillante. Un seul geste suffit pour enregistrer votre consommation d\'eau, depuis l\'application ou votre écran d\'accueil.\n\n</string>
+    <string name="onboarding_welcome_message">Un seul geste suffit pour enregistrer votre consommation d\'eau, depuis l\'application ou votre écran d\'accueil.</string>
     <string name="onboarding_welcome_continue_button">Continuer</string>
 
     <string name="onboarding_preferences_title">Vos préférences</string>
     <string name="onboarding_preferences_volume_unit_title">Unité de volume</string>
-    <string name="onboarding_preferences_volume_unit_ml">Millilitres</string>
-    <string name="onboarding_preferences_volume_unit_oz">Oz</string>
-    <string name="onboarding_preferences_notifications_title">Notifications</string>
-    <string name="onboarding_preferences_notifications_enable">Activer les notifications</string>
-    <string name="onboarding_preferences_notification_frequency_title">Fréquence</string>
-    <plurals name="onboarding_preferences_notification_frequency_value">
-        <item quantity="one">Toutes les %1$d heure</item>
-        <item quantity="many">Toutes les %1$d heures</item>
-        <item quantity="other">Toutes les %1$d heures</item>
-    </plurals>
-    <string name="onboarding_preferences_save_button">Enregistrer</string>
+    <string name="onboarding_preferences_daily_target_title">Objectif quotidien</string>
+    <string name="onboarding_preferences_glass_volume_title">Votre verre habituel</string>
+    <string name="onboarding_preferences_reminders_title">Rappels pour boire</string>
+    <string name="onboarding_preferences_reminders_later">Vous pourrez l\'activer plus tard</string>
+    <string name="onboarding_preferences_start_button">Commencer le suivi</string>
 
     <string name="onboarding_error_title">Erreur</string>
     <string name="onboarding_error_unknown">Erreur inconnue</string>

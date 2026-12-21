@@ -25,7 +25,6 @@ package net.opatry.h2go.onboarding.di
 import net.opatry.h2go.onboarding.domain.CheckUserPreferencesExistUseCase
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
-import net.opatry.h2go.onboarding.presentation.UserVolumeUnitMapper
 import net.opatry.h2go.onboarding.presentation.WelcomeViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -36,6 +35,5 @@ val onboardingModule = module {
     viewModelOf(::WelcomeViewModel)
 
     singleOf(::SaveInitialUserPreferencesUseCase)
-    singleOf(::UserVolumeUnitMapper)
     viewModelOf(::PreferencesViewModel)
 }

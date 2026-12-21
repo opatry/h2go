@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (c) 2025 Olivier Patry
+  Glass of the launcher icon, cropped to its own bounds, for the welcome screen.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="78dp"
+    android:height="98dp"
+    android:viewportWidth="78"
+    android:viewportHeight="98">
+    <group
+        android:translateX="-8"
+        android:translateY="-20">
+        <path
+            android:fillColor="#FFE1F6FF"
+            android:pathData="M19.790,66.840L28.250,33A4.100,4.100 0 0 1 33.630,30.140L79.010,46.660A4.100,4.100 0 0 1 81.290,52.310L75.240,64.720Q74.620,64.300 74,63.800Q66,57.400 58,63.800Q50,70.200 42,63.800Q34,57.400 26,63.800Q22.900,66.280 19.790,66.840Z" />
+        <path
+            android:fillColor="#FF40C4FF"
+            android:pathData="M20,66Q23,65.400 26,63Q34,56.600 42,63Q50,69.400 58,63Q66,56.600 74,63Q74.770,63.610 75.540,64.110L67.870,79.820Q62.940,80.750 58,76.800Q50,70.400 42,76.800Q34,83.200 26,76.800Q22.050,73.640 18.100,73.600Z" />
+        <path
+            android:fillColor="#FF0288D1"
+            android:pathData="M18.300,72.800Q22.150,72.920 26,76Q34,82.400 42,76Q50,69.600 58,76Q63.150,80.120 68.310,78.930L52.180,111.980A8.200,8.200 0 0 1 42.010,116.090L17.350,107.110A8.200,8.200 0 0 1 12.150,97.410Z" />
+        <path
+            android:fillColor="#FF40C4FF"
+            android:pathData="M70.540,39.140A6.160,6.160 0 0 0 76.140,32.460C75.980,30.710 74.960,29.120 73.080,27.870C71.210,26.620 69.710,24.630 69.080,22.480C68.830,24.710 67.700,26.930 66.070,28.490C64.440,30.040 63.710,31.780 63.860,33.540A6.160,6.160 0 0 0 70.540,39.140Z" />
+    </group>
+</vector>

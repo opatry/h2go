@@ -23,27 +23,41 @@
 package net.opatry.h2go.onboarding.ui
 
 import androidx.annotation.VisibleForTesting
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.opatry.h2go.designsystem.BrandColor
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.component.H2GoButton
+import net.opatry.h2go.designsystem.component.StatusBarWhiteIcons
 import net.opatry.h2go.onboarding.R
 import net.opatry.h2go.onboarding.presentation.WelcomeUiState
 import net.opatry.h2go.onboarding.presentation.WelcomeViewModel
@@ -73,46 +87,83 @@ fun WelcomeScreen(
     }
 }
 
+/**
+ * Full-screen brand gradient, with the glass of the icon running off the bottom edge.
+ * Same colors in light and dark, as the brand is.
+ */
 @Composable
 internal fun WelcomeScreen(
     onContinueClicked: () -> Unit,
 ) {
-    Column(
+    StatusBarWhiteIcons()
+    val gradient = Brush.linearGradient(listOf(BrandColor.DeepBlue, BrandColor.Navy))
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
+            .background(gradient),
     ) {
-        Text(
-            text = stringResource(R.string.onboarding_welcome_title),
-            style = MaterialTheme.typography.headlineLarge,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.onboarding_welcome_message),
-            style = MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.Center,
-        )
-        Button(
-            onClick = onContinueClicked,
+        val glassHeight = maxHeight * GLASS_HEIGHT_RATIO
+        val glassWidth = glassHeight * GLASS_ASPECT_RATIO
+        Image(
+            painter = painterResource(R.drawable.ic_welcome_glass),
+            contentDescription = null,
             modifier = Modifier
-                .fillMaxWidth()
-                .testTag(CONTINUE_BUTTON),
+                .size(width = glassWidth, height = glassHeight)
+                .offset(
+                    x = maxWidth * GLASS_CENTER_RATIO - glassWidth / 2,
+                    y = maxHeight - glassHeight + maxHeight * GLASS_OVERFLOW_RATIO,
+                ),
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(horizontal = 24.dp)
+                .padding(top = 28.dp, bottom = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(text = stringResource(R.string.onboarding_welcome_continue_button))
+            Text(
+                text = stringResource(R.string.onboarding_welcome_title),
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+                color = BrandColor.Ice,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.onboarding_welcome_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = BrandColor.Ice,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            H2GoButton(
+                onClick = onContinueClicked,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(CONTINUE_BUTTON),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BrandColor.Ice,
+                    contentColor = BrandColor.Navy,
+                ),
+            ) {
+                Text(text = stringResource(R.string.onboarding_welcome_continue_button))
+            }
         }
     }
 }
+
+private const val GLASS_HEIGHT_RATIO = 0.72f
+private const val GLASS_ASPECT_RATIO = 78f / 98f
+private const val GLASS_CENTER_RATIO = 0.415f
+private const val GLASS_OVERFLOW_RATIO = 0.17f
 
 @PreviewLightDark
 @Composable
 private fun WelcomeScreenContentPreview() {
     H2GoTheme {
-        Surface {
-            WelcomeScreen(
-                onContinueClicked = {},
-            )
-        }
+        WelcomeScreen(
+            onContinueClicked = {},
+        )
     }
 }

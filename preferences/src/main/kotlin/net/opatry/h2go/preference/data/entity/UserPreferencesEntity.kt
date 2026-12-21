@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.preference.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -33,4 +34,6 @@ data class UserPreferencesEntity(
     val volumeUnit: String,
     val areNotificationsEnabled: Boolean,
     val notificationFrequencyInHours: Int,
+    @ColumnInfo(defaultValue = "'System'")
+    val themeMode: String = "System",
 )

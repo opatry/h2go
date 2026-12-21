@@ -42,6 +42,7 @@ val koverProjects = listOf(
     projects.preferences,
     projects.onboarding,
     projects.designSystem,
+    projects.settings,
 )
 
 dependencies {
@@ -62,6 +63,20 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.onboarding.di.*",
     "net.opatry.h2go.onboarding.navigation.*",
     "net.opatry.h2go.onboarding.ui.*",
+    "net.opatry.h2go.settings.di.*",
+    "net.opatry.h2go.settings.navigation.*",
+    "net.opatry.h2go.settings.ui.*",
+    // preview fixtures only exist for @Preview functions
+    "net.opatry.h2go.settings.presentation.PreviewStateKt",
+    "net.opatry.h2go.onboarding.presentation.PreferencesPreviewStateKt",
+    // Compose UI and Android wrappers (Custom Tabs, notification permission, clipboard) need an Android runtime
+    "net.opatry.h2go.app.platform.*",
+    // reads the generated R.raw resource, needs an Android runtime; the parser it wraps is tested on the JVM
+    "net.opatry.h2go.app.data.credits.ResourceLibrariesRepository*",
+    // wire DTOs: their generated serializers and default-argument code, the parser logic is tested through its public parse()
+    "net.opatry.h2go.app.data.credits.AboutLibrariesParser\$Blob*",
+    "net.opatry.h2go.app.ui.*",
+    "net.opatry.h2go.designsystem.component.*",
     // composable applying the theme, needs an Android runtime; colors and typography are tested on their own
     "net.opatry.h2go.designsystem.ThemeKt",
 )

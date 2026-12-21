@@ -1,0 +1,114 @@
+/*
+ * Copyright (c) 2025 Olivier Patry
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, and to permit persons to whom the Software
+ * is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+package net.opatry.h2go.settings.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.preference.domain.NotificationPermission
+import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
+import net.opatry.h2go.preference.domain.UpdateUserPreferencesUseCase
+import net.opatry.h2go.preference.domain.UserPreferences
+import net.opatry.h2go.preference.domain.withVolumeUnit
+import kotlin.time.Duration.Companion.hours
+
+class SettingsViewModel(
+    private val observeUserPreferencesUseCase: ObserveUserPreferencesUseCase,
+    private val updateUserPreferencesUseCase: UpdateUserPreferencesUseCase,
+    private val notificationPermission: NotificationPermission,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<SettingsUiState>(SettingsUiState.Idle)
+    val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+
+    private var observeJob: Job? = null
+
+    /** Starts following the stored preferences. Calling it again while following does nothing. */
+    fun loadSettings() {
+        if (observeJob != null) return
+        observeJob = viewModelScope.launch {
+            observeUserPreferencesUseCase().filterNotNull().collect { preferences ->
+                _uiState.value = SettingsUiState.Ready(
+                    preferences = preferences,
+                    isReminderBlocked = isReminderBlocked(preferences),
+                )
+            }
+        }
+    }
+
+    /** Re-reads the system permission, for when the user comes back from Android settings. */
+    fun refreshNotificationPermission() {
+        _uiState.update { state ->
+            if (state is SettingsUiState.Ready) {
+                state.copy(isReminderBlocked = isReminderBlocked(state.preferences))
+            } else {
+                state
+            }
+        }
+    }
+
+    fun updateVolumeUnit(choice: VolumeUnitChoice) = savePreferences { it.withVolumeUnit(choice.toDomain()) }
+
+    fun stepDailyTarget(direction: Int) = savePreferences {
+        it.copy(dailyTarget = it.volumeUnit.stepDailyTarget(it.dailyTarget, direction))
+    }
+
+    fun stepGlassVolume(direction: Int) = savePreferences {
+        it.copy(glassVolume = it.volumeUnit.stepGlassVolume(it.glassVolume, direction))
+    }
+
+    fun enableReminders(enabled: Boolean) = savePreferences {
+        it.copy(areNotificationsEnabled = enabled)
+    }
+
+    fun updateReminderFrequency(hours: Int) = savePreferences {
+        it.copy(notificationsFrequency = hours.hours)
+    }
+
+    fun updateThemeMode(choice: ThemeChoice) = savePreferences {
+        it.copy(themeMode = choice.toDomain())
+    }
+
+    private fun isReminderBlocked(preferences: UserPreferences) =
+        preferences.areNotificationsEnabled && !notificationPermission.isAllowed()
+
+    private fun savePreferences(transform: (UserPreferences) -> UserPreferences) {
+        val readyState = _uiState.value as? SettingsUiState.Ready ?: return
+        val preferences = transform(readyState.preferences)
+        // Shown at once, so a second change made before storage answers builds on the first one.
+        _uiState.value = readyState.copy(
+            preferences = preferences,
+            isReminderBlocked = isReminderBlocked(preferences),
+        )
+        viewModelScope.launch {
+            updateUserPreferencesUseCase(preferences)
+        }
+    }
+}

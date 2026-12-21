@@ -30,4 +30,5 @@ data class UserPreferences(
     val volumeUnit: VolumeUnit,
     val areNotificationsEnabled: Boolean,
     val notificationsFrequency: Duration,
+    val themeMode: ThemeMode = ThemeMode.System,
 )
