@@ -24,24 +24,13 @@ package net.opatry.h2go.app.dev
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.h2go.app.dev.data.DevDataSets
 import net.opatry.h2go.preference.data.UserPreferencesDao
-
-// Time for the restart message to show before the app is killed.
-private const val RESTART_DELAY_MILLIS = 1_500L
-
-sealed interface DevMenuEvent {
-    data object RestartingShortly : DevMenuEvent
-}
 
 /** Changes that need a restart of the app: the data set and the onboarding state. */
 class DevMenuViewModel(
@@ -54,9 +43,6 @@ class DevMenuViewModel(
 
     private val _isBusy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
-
-    private val _events = MutableSharedFlow<DevMenuEvent>(extraBufferCapacity = 1)
-    val events: SharedFlow<DevMenuEvent> = _events.asSharedFlow()
 
     fun setFakeData(enabled: Boolean, onRestart: () -> Unit) {
         restartAfter(onRestart) {
@@ -74,8 +60,6 @@ class DevMenuViewModel(
         _isBusy.update { true }
         viewModelScope.launch {
             change()
-            _events.emit(DevMenuEvent.RestartingShortly)
-            delay(RESTART_DELAY_MILLIS)
             onRestart()
         }
     }
