@@ -150,6 +150,42 @@ class HistoryViewModelTest {
     }
 
     @Test
+    fun `given logged days in two months, when going to the previous month and back, then should go back again`() =
+        runViewModelTest {
+            // Given
+            val twoMonths = FakeDailyRecordRepository(
+                DailyRecord(
+                    LocalDate(2026, 11, 10),
+                    target = 500,
+                    unit = VolumeUnit.Milliliter,
+                    glasses = listOf(glass("c", 250))
+                ),
+                DailyRecord(
+                    LocalDate(2026, 12, 14),
+                    target = 500,
+                    unit = VolumeUnit.Milliliter,
+                    glasses = listOf(glass("a", 500))
+                ),
+            )
+            val viewModel = createViewModel(records = twoMonths)
+            viewModel.loadHistory()
+            runCurrent()
+            viewModel.selectRange(HistoryRangeOption.Month)
+            runCurrent()
+            viewModel.showPrevious()
+            runCurrent()
+            viewModel.showNext()
+            runCurrent()
+
+            // When
+            viewModel.showPrevious()
+            runCurrent()
+
+            // Then
+            assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 11, 1))
+        }
+
+    @Test
     fun `given a week, when switching to month, then should show the month of its first day`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()
