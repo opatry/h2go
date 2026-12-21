@@ -30,7 +30,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -40,8 +39,10 @@ import net.opatry.h2go.app.data.DATABASE_NAME
 import net.opatry.h2go.app.dev.data.FAKE_DATABASE_NAME
 import net.opatry.h2go.app.dev.data.FakeHistory
 import net.opatry.h2go.designsystem.component.H2GoListGroup
+import net.opatry.h2go.designsystem.component.H2GoSwitchItem
 import net.opatry.h2go.designsystem.component.h2goListItemColors
 
+@Suppress("LongParameterList") // the state and actions of each tool
 @Composable
 internal fun ToolingTab(
     isFakeDataOn: Boolean,
@@ -60,22 +61,17 @@ internal fun ToolingTab(
     ) {
         H2GoListGroup {
             row { shapes ->
-                ListItem(
+                H2GoSwitchItem(
+                    checked = isFakeDataOn,
+                    onCheckedChange = onSetFakeData,
+                    shapes = shapes,
+                    enabled = !isBusy,
                     supportingContent = {
                         Text(
                             "${FakeHistory.MONTHS} months of generated history, in its own database. " +
                                 "Switch off to get your own data back. The app restarts on each switch.",
                         )
                     },
-                    trailingContent = {
-                        Switch(
-                            checked = isFakeDataOn,
-                            enabled = !isBusy,
-                            onCheckedChange = onSetFakeData,
-                        )
-                    },
-                    shapes = shapes,
-                    colors = h2goListItemColors(),
                 ) {
                     Text("Fake data")
                 }

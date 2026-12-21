@@ -30,11 +30,12 @@ Checklist for a screen. CODING_GUIDELINES has the full rules; this is the order 
 - Stateful entry point (`koinViewModel()` + `collectAsStateWithLifecycle()`) delegating to a stateless `internal` composable taking `(uiState, callbacks…)`.
 - `Loading` and in-progress states use `H2GoLoadingIndicator`; pick the variant from "Loading indicators" in CODING_GUIDELINES.
 - Previews on the stateless composable, one per `UiState` variant, light and dark.
-- `H2GoScaffold` for the screen, `H2GoListGroup` with `ListItem` for rows, `H2GoImmersive` for a full-screen dark background.
-- Changes between `UiState` variants, and content that comes and goes, are animated: follow the `compose-motion` skill.
+- `H2GoScaffold` for the screen, `H2GoListGroup` with `ListItem` or `H2GoSwitchItem` for rows, `H2GoBottomSheet` for a sheet, `H2GoImmersive` for a full-screen dark background.
+- `H2GoStateContent` between `UiState` variants. Content that comes and goes is animated too: follow the `compose-motion` skill.
 
 ## Tests
 
 - ViewModel tests with fake use cases or repositories at the boundary. Behavior-first backtick names, Given/When/Then.
 - "Nothing happens" claims need a trip wire (a fake that throws), not a counter.
-- Test-stack specifics follow the migration in progress; see CLAUDE.md.
+- Test-stack specifics: "Testing" in CLAUDE.md and "Tests" in CODING_GUIDELINES.
+- Navigation is an event: never call a navigation callback while composing.

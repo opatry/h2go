@@ -50,11 +50,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoListGroup
+import net.opatry.h2go.designsystem.component.H2GoLoadingArea
 import net.opatry.h2go.designsystem.component.H2GoScaffold
+import net.opatry.h2go.designsystem.component.H2GoStateContent
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.h2goListItemColors
 import net.opatry.h2go.settings.R
@@ -104,15 +108,19 @@ internal fun CreditsScreen(
             )
         },
     ) { bottomPadding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            state = listState,
-            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = bottomPadding),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (uiState is CreditsUiState.Ready) {
-                items(uiState.groups, key = { it.maker }) { group ->
-                    CreditGroupCard(group = group, onOpenUrl = onOpenUrl)
+        H2GoStateContent(state = uiState, modifier = Modifier.fillMaxSize()) { state ->
+            when (state) {
+                CreditsUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
+                CreditsUiState.Loading -> H2GoLoadingArea(modifier = Modifier.padding(bottom = bottomPadding))
+                is CreditsUiState.Ready -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    state = listState,
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = bottomPadding),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(state.groups, key = { it.maker }) { group ->
+                        CreditGroupCard(group = group, onOpenUrl = onOpenUrl)
+                    }
                 }
             }
         }
@@ -172,28 +180,30 @@ private fun CreditGroupCard(
     }
 }
 
+private class CreditsUiStateProvider : PreviewParameterProvider<CreditsUiState> {
+    private val lucide = Credit(
+        name = "Lucide",
+        description = "Icons",
+        version = null,
+        license = "ISC License",
+        url = "https://lucide.dev",
+    )
+
+    override val values: Sequence<CreditsUiState> = sequenceOf(
+        CreditsUiState.Idle,
+        CreditsUiState.Loading,
+        CreditsUiState.Ready(groups = listOf(CreditGroup(maker = "Lucide", initial = 'L', credits = listOf(lucide)))),
+    )
+}
+
 @PreviewLightDark
 @Composable
-private fun CreditsScreenPreview() {
+private fun CreditsScreenPreview(
+    @PreviewParameter(CreditsUiStateProvider::class) uiState: CreditsUiState,
+) {
     H2GoTheme {
         CreditsScreen(
-            uiState = CreditsUiState.Ready(
-                groups = listOf(
-                    CreditGroup(
-                        maker = "Lucide",
-                        initial = 'L',
-                        credits = listOf(
-                            Credit(
-                                name = "Lucide",
-                                description = "Icons",
-                                version = null,
-                                license = "ISC License",
-                                url = "https://lucide.dev",
-                            ),
-                        ),
-                    ),
-                ),
-            ),
+            uiState = uiState,
             onBack = {},
             onOpenUrl = {},
         )

@@ -22,8 +22,13 @@
 
 package net.opatry.h2go.designsystem.component
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ListItemColors
@@ -34,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import net.opatry.h2go.designsystem.H2GoMotion
 
 /** Colors of the `ListItem`s of an [H2GoListGroup]. */
 @Composable
@@ -50,8 +56,8 @@ class H2GoListGroupScope internal constructor() {
     private val rows = mutableListOf<ListGroupRow>()
 
     /**
-     * Adds a row, usually a `ListItem` with the given shapes and [h2goListItemColors]. A row that is not [visible]
-     * keeps its slot, so that its content can animate out.
+     * Adds a row, usually a `ListItem` with the given shapes and [h2goListItemColors]. The row slides in and out when
+     * [visible] changes.
      */
     fun row(visible: Boolean = true, content: @Composable (ListItemShapes) -> Unit) {
         rows.add(ListGroupRow(visible, content))
@@ -62,13 +68,22 @@ class H2GoListGroupScope internal constructor() {
         val visibleRows = rows.filter { it.visible }
         rows.forEach { row ->
             val index = visibleRows.indexOf(row)
-            row.content(
-                if (index >= 0) {
-                    ListItemDefaults.segmentedShapes(index = index, count = visibleRows.size)
-                } else {
-                    ListItemDefaults.segmentedShapes(index = 0, count = 1)
-                },
-            )
+            AnimatedVisibility(
+                visible = row.visible,
+                enter = fadeIn(tween(H2GoMotion.SHORT)) + expandVertically(tween(H2GoMotion.SHORT)),
+                exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkVertically(tween(H2GoMotion.SHORT)),
+            ) {
+                // The gap belongs to the row, so that it opens and closes with it.
+                Box(modifier = Modifier.padding(top = if (index == 0) 0.dp else ListItemDefaults.SegmentedGap)) {
+                    row.content(
+                        if (index >= 0) {
+                            ListItemDefaults.segmentedShapes(index = index, count = visibleRows.size)
+                        } else {
+                            ListItemDefaults.segmentedShapes(index = 0, count = 1)
+                        },
+                    )
+                }
+            }
         }
     }
 }
@@ -79,10 +94,7 @@ fun H2GoListGroup(
     modifier: Modifier = Modifier,
     content: H2GoListGroupScope.() -> Unit,
 ) {
-    Column(
-        modifier = modifier.animateContentSize(),
-        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-    ) {
+    Column(modifier = modifier) {
         H2GoListGroupScope().apply(content).Rows()
     }
 }

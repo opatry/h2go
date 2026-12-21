@@ -24,32 +24,31 @@
 
 package net.opatry.h2go.settings.ui
 
-import android.content.ClipData
 import androidx.annotation.VisibleForTesting
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,25 +58,30 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.ClipEntry
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
+import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.component.H2GoBottomSheet
 import net.opatry.h2go.designsystem.component.H2GoListGroup
 import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
+import net.opatry.h2go.designsystem.component.H2GoStateContent
+import net.opatry.h2go.designsystem.component.H2GoSwitchItem
 import net.opatry.h2go.designsystem.component.H2GoTopBar
-import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
+import net.opatry.h2go.designsystem.component.ReminderFrequencyItem
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.designsystem.component.h2goListItemColors
@@ -119,6 +123,7 @@ fun SettingsScreen(
     onOpenPrivacyPolicy: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -148,6 +153,7 @@ fun SettingsScreen(
         onOpenCredits = onOpenCredits,
         onOpenPrivacyPolicy = onOpenPrivacyPolicy,
         onOpenNotificationSettings = onOpenNotificationSettings,
+        onCopyText = onCopyText,
         developerSection = developerSection,
     )
 }
@@ -167,13 +173,13 @@ internal fun SettingsScreen(
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val copiedMessage = stringResource(R.string.settings_version_copied)
-    var sheet by remember { mutableStateOf<SettingsSheet?>(null) }
+    var sheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
     val ready = uiState as? SettingsUiState.Ready
     val scrollState = rememberScrollState()
     val topBarLifted by remember { derivedStateOf { scrollState.value > 0 } }
@@ -188,26 +194,27 @@ internal fun SettingsScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { bottomPadding ->
-        if (ready != null) {
-            SettingsContent(
-                bottomPadding = bottomPadding,
-                scrollState = scrollState,
-                ready = ready,
-                appVersion = appVersion,
-                onShowSheet = { sheet = it },
-                onCopyVersion = {
-                    scope.launch {
-                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, appVersion)))
-                        snackbarHostState.showSnackbar(copiedMessage)
-                    }
-                },
-                onRemindersChanged = onRemindersChanged,
-                onReminderFrequencyChanged = onReminderFrequencyChanged,
-                onOpenCredits = onOpenCredits,
-                onOpenPrivacyPolicy = onOpenPrivacyPolicy,
-                onOpenNotificationSettings = onOpenNotificationSettings,
-                developerSection = developerSection,
-            )
+        H2GoStateContent(state = uiState, modifier = Modifier.fillMaxSize()) { state ->
+            when (state) {
+                SettingsUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
+                is SettingsUiState.Ready -> SettingsContent(
+                    bottomPadding = bottomPadding,
+                    scrollState = scrollState,
+                    ready = state,
+                    appVersion = appVersion,
+                    onShowSheet = { sheet = it },
+                    onCopyVersion = {
+                        onCopyText(appVersion)
+                        scope.launch { snackbarHostState.showSnackbar(copiedMessage) }
+                    },
+                    onRemindersChanged = onRemindersChanged,
+                    onReminderFrequencyChanged = onReminderFrequencyChanged,
+                    onOpenCredits = onOpenCredits,
+                    onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+                    onOpenNotificationSettings = onOpenNotificationSettings,
+                    developerSection = developerSection,
+                )
+            }
         }
     }
 
@@ -296,23 +303,11 @@ private fun SettingsContent(
                 )
             }
             row(visible = preferences.areNotificationsEnabled) { shapes ->
-                AnimatedVisibility(
-                    visible = preferences.areNotificationsEnabled,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = shapes.shape,
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        ReminderFrequencySlider(
-                            hours = preferences.notificationsFrequency.inWholeHours.toInt(),
-                            onHoursChanged = onReminderFrequencyChanged,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
-                    }
-                }
+                ReminderFrequencyItem(
+                    hours = preferences.notificationsFrequency.inWholeHours.toInt(),
+                    onHoursChanged = onReminderFrequencyChanged,
+                    shapes = shapes,
+                )
             }
         }
 
@@ -377,7 +372,6 @@ private fun SettingsContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Suppress("LongParameterList")
 @Composable
 private fun SettingsSheetHost(
@@ -392,52 +386,37 @@ private fun SettingsSheetHost(
     val preferences = ready.preferences
     when (sheet) {
         null -> Unit
-        SettingsSheet.DailyTarget -> ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = null) {
-            StepperSheet(
-                title = stringResource(R.string.settings_daily_target),
-                note = stringResource(R.string.settings_daily_target_note),
-                valueText = volumeText(preferences.dailyTarget, ready.isOunce),
-                canDecrease = ready.canDecreaseDailyTarget,
-                canIncrease = ready.canIncreaseDailyTarget,
-                onDecrease = { onDailyTargetStepped(-1) },
-                onIncrease = { onDailyTargetStepped(1) },
-            )
-        }
+        SettingsSheet.DailyTarget -> StepperSheet(
+            title = stringResource(R.string.settings_daily_target),
+            note = stringResource(R.string.settings_daily_target_note),
+            valueText = volumeText(preferences.dailyTarget, ready.isOunce),
+            canDecrease = ready.canDecreaseDailyTarget,
+            canIncrease = ready.canIncreaseDailyTarget,
+            onStepped = onDailyTargetStepped,
+            onDismiss = onDismiss,
+        )
 
-        SettingsSheet.GlassVolume -> ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = null) {
-            StepperSheet(
-                title = stringResource(R.string.settings_glass_size),
-                note = stringResource(R.string.settings_glass_size_note),
-                valueText = volumeText(preferences.glassVolume, ready.isOunce),
-                canDecrease = ready.canDecreaseGlassVolume,
-                canIncrease = ready.canIncreaseGlassVolume,
-                onDecrease = { onGlassVolumeStepped(-1) },
-                onIncrease = { onGlassVolumeStepped(1) },
-            )
-        }
+        SettingsSheet.GlassVolume -> StepperSheet(
+            title = stringResource(R.string.settings_glass_size),
+            note = stringResource(R.string.settings_glass_size_note),
+            valueText = volumeText(preferences.glassVolume, ready.isOunce),
+            canDecrease = ready.canDecreaseGlassVolume,
+            canIncrease = ready.canIncreaseGlassVolume,
+            onStepped = onGlassVolumeStepped,
+            onDismiss = onDismiss,
+        )
 
-        SettingsSheet.VolumeUnit -> ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = null) {
-            ChoiceSheet(
-                title = stringResource(R.string.settings_volume_unit),
-                selected = ready.volumeUnit,
-                options = VolumeUnitChoice.entries,
-                labelOf = { stringResource(it.nameRes) },
-                onSelected = {
-                    onVolumeUnitSelected(it)
-                    onDismiss()
-                },
-            )
-        }
+        SettingsSheet.VolumeUnit -> VolumeUnitSheet(
+            selected = ready.volumeUnit,
+            onSelected = onVolumeUnitSelected,
+            onDismiss = onDismiss,
+        )
 
-        SettingsSheet.Theme -> ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = null) {
-            ThemeSheet(
-                selected = ready.themeChoice,
-                onSelected = {
-                    onThemeSelected(it)
-                    onDismiss()
-                },
-            )
-        }
+        SettingsSheet.Theme -> ThemeSheet(
+            selected = ready.themeChoice,
+            onSelected = onThemeSelected,
+            onDismiss = onDismiss,
+        )
     }
 }
 
@@ -469,6 +448,8 @@ private fun SettingsItem(
     }
 }
 
+private enum class ReminderStatus { On, Off, Blocked }
+
 @Composable
 private fun ReminderItem(
     isEnabled: Boolean,
@@ -477,45 +458,68 @@ private fun ReminderItem(
     onRemindersChanged: (Boolean) -> Unit,
     onOpenNotificationSettings: () -> Unit,
 ) {
-    ListItem(
-        leadingContent = {
-            Icon(
-                imageVector = if (isEnabled && !isBlocked) LucideIcons.BellRing else LucideIcons.BellOff,
-                contentDescription = null,
-            )
-        },
-        trailingContent = {
-            Switch(
-                modifier = Modifier.testTag(REMINDERS_SWITCH),
-                checked = isEnabled,
-                onCheckedChange = onRemindersChanged,
-            )
-        },
+    val status = when {
+        isBlocked -> ReminderStatus.Blocked
+        isEnabled -> ReminderStatus.On
+        else -> ReminderStatus.Off
+    }
+    H2GoSwitchItem(
+        checked = isEnabled,
+        onCheckedChange = onRemindersChanged,
         shapes = shapes,
-        colors = h2goListItemColors(),
-        supportingContent = {
-            Column {
-                Text(
-                    text = stringResource(
-                        when {
-                            isBlocked -> R.string.settings_reminders_blocked
-                            isEnabled -> R.string.settings_reminders_on
-                            else -> R.string.settings_reminders_off
-                        },
-                    ),
+        modifier = Modifier.testTag(REMINDERS_SWITCH),
+        leadingContent = {
+            Crossfade(
+                targetState = status == ReminderStatus.On,
+                animationSpec = tween(H2GoMotion.SHORT),
+                label = "reminderIcon",
+            ) { isRinging ->
+                Icon(
+                    imageVector = if (isRinging) LucideIcons.BellRing else LucideIcons.BellOff,
+                    contentDescription = null,
                 )
-                if (isBlocked) {
-                    TextButton(
-                        onClick = onOpenNotificationSettings,
-                        contentPadding = PaddingValues(horizontal = 0.dp),
-                    ) {
-                        Text(text = stringResource(R.string.settings_open_system_settings))
-                    }
-                }
+            }
+        },
+        supportingContent = {
+            AnimatedContent(
+                targetState = status,
+                transitionSpec = {
+                    fadeIn(tween(H2GoMotion.SHORT)) togetherWith fadeOut(tween(H2GoMotion.SHORT)) using
+                        SizeTransform { _, _ -> tween(H2GoMotion.SHORT) }
+                },
+                label = "reminderStatus",
+            ) { shown ->
+                ReminderStatusText(shown, onOpenNotificationSettings)
             }
         },
     ) {
         Text(text = stringResource(R.string.settings_reminders_title))
+    }
+}
+
+@Composable
+private fun ReminderStatusText(
+    status: ReminderStatus,
+    onOpenNotificationSettings: () -> Unit,
+) {
+    Column {
+        Text(
+            text = stringResource(
+                when (status) {
+                    ReminderStatus.Blocked -> R.string.settings_reminders_blocked
+                    ReminderStatus.On -> R.string.settings_reminders_on
+                    ReminderStatus.Off -> R.string.settings_reminders_off
+                },
+            ),
+        )
+        if (status == ReminderStatus.Blocked) {
+            TextButton(
+                onClick = onOpenNotificationSettings,
+                contentPadding = PaddingValues(horizontal = 0.dp),
+            ) {
+                Text(text = stringResource(R.string.settings_open_system_settings))
+            }
+        }
     }
 }
 
@@ -527,18 +531,16 @@ private fun StepperSheet(
     valueText: String,
     canDecrease: Boolean,
     canIncrease: Boolean,
-    onDecrease: () -> Unit,
-    onIncrease: () -> Unit,
+    onStepped: (direction: Int) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 24.dp, bottom = 32.dp)) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(16.dp))
+    H2GoBottomSheet(title = title, onDismiss = onDismiss) {
         VolumeStepper(
             valueText = valueText,
             canDecrease = canDecrease,
             canIncrease = canIncrease,
-            onDecrease = onDecrease,
-            onIncrease = onIncrease,
+            onDecrease = { onStepped(-1) },
+            onIncrease = { onStepped(1) },
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(text = note, style = MaterialTheme.typography.bodyMedium)
@@ -546,21 +548,20 @@ private fun StepperSheet(
 }
 
 @Composable
-private fun <T> ChoiceSheet(
-    title: String,
-    selected: T,
-    options: List<T>,
-    labelOf: @Composable (T) -> String,
-    onSelected: (T) -> Unit,
+private fun VolumeUnitSheet(
+    selected: VolumeUnitChoice,
+    onSelected: (VolumeUnitChoice) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 24.dp, bottom = 32.dp)) {
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(16.dp))
+    H2GoBottomSheet(title = stringResource(R.string.settings_volume_unit), onDismiss = onDismiss) { close ->
         H2GoSegmentedControl(
-            options = options,
+            options = VolumeUnitChoice.entries,
             selected = selected,
-            onSelected = onSelected,
-            labelOf = labelOf,
+            onSelected = {
+                onSelected(it)
+                close()
+            },
+            labelOf = { stringResource(it.nameRes) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -570,16 +571,18 @@ private fun <T> ChoiceSheet(
 private fun ThemeSheet(
     selected: ThemeChoice,
     onSelected: (ThemeChoice) -> Unit,
+    onDismiss: () -> Unit,
 ) {
-    Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 24.dp, bottom = 32.dp)) {
-        Text(text = stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleLarge)
-        Spacer(modifier = Modifier.height(16.dp))
+    H2GoBottomSheet(title = stringResource(R.string.settings_theme), onDismiss = onDismiss) { close ->
         H2GoListGroup {
             ThemeChoice.entries.forEach { choice ->
                 row { shapes ->
                     ListItem(
                         selected = choice == selected,
-                        onClick = { onSelected(choice) },
+                        onClick = {
+                            onSelected(choice)
+                            close()
+                        },
                         leadingContent = { Icon(imageVector = themeIcon(choice), contentDescription = null) },
                         shapes = shapes,
                         colors = h2goListItemColors(),
@@ -592,12 +595,23 @@ private fun ThemeSheet(
     }
 }
 
+private class SettingsUiStateProvider : PreviewParameterProvider<SettingsUiState> {
+    override val values: Sequence<SettingsUiState> = sequenceOf(
+        SettingsUiState.Idle,
+        previewSettingsState(),
+        previewSettingsState(isReminderBlocked = false),
+        previewSettingsState(areRemindersEnabled = false, isReminderBlocked = false, isOunce = true),
+    )
+}
+
 @PreviewLightDark
 @Composable
-private fun SettingsScreenPreview() {
+private fun SettingsScreenPreview(
+    @PreviewParameter(SettingsUiStateProvider::class) uiState: SettingsUiState,
+) {
     H2GoTheme {
         SettingsScreen(
-            uiState = previewSettingsState(),
+            uiState = uiState,
             appVersion = "0.1.0",
             onBack = {},
             onDailyTargetStepped = {},
@@ -609,6 +623,7 @@ private fun SettingsScreenPreview() {
             onOpenCredits = {},
             onOpenPrivacyPolicy = {},
             onOpenNotificationSettings = {},
+            onCopyText = {},
         )
     }
 }

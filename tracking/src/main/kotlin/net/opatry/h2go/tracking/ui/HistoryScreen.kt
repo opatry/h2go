@@ -22,39 +22,53 @@
 
 package net.opatry.h2go.tracking.ui
 
-import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toJavaLocalDate
 import net.opatry.h2go.designsystem.H2GoMotion
+import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoEmptyState
 import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
+import net.opatry.h2go.designsystem.component.H2GoStateContent
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.tracking.R
@@ -62,24 +76,26 @@ import net.opatry.h2go.tracking.presentation.HistoryBar
 import net.opatry.h2go.tracking.presentation.HistoryRangeOption
 import net.opatry.h2go.tracking.presentation.HistoryUiState
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
+import net.opatry.h2go.tracking.presentation.previewHistoryState
 import net.opatry.h2go.tracking.ui.component.DailyStats
 import net.opatry.h2go.tracking.ui.component.HistoryChart
 import net.opatry.h2go.tracking.ui.component.HistoryChartLegend
+import net.opatry.h2go.tracking.ui.component.HistoryFormatters
+import net.opatry.h2go.tracking.ui.component.PeriodNavigation
 import net.opatry.h2go.tracking.ui.component.SelectedDay
 import net.opatry.h2go.tracking.ui.component.SwipeablePeriod
-import net.opatry.h2go.tracking.ui.component.dayRangeText
-import net.opatry.h2go.tracking.ui.component.isMonthDayLabelled
+import net.opatry.h2go.tracking.ui.component.rememberHistoryFormatters
 import net.opatry.h2go.tracking.ui.component.weekNumber
 import net.opatry.lucideicons.ChartColumnLight
-import net.opatry.lucideicons.ChevronLeft
-import net.opatry.lucideicons.ChevronRight
 import net.opatry.lucideicons.LucideIcons
 import org.koin.androidx.compose.koinViewModel
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private val ContentPadding = 16.dp
 private val ChartCardPadding = 12.dp
+private val SectionSpacing = 12.dp
+
+// The empty message and its illustration fit too.
+private val ChartCardMinHeight = 280.dp
 
 @Composable
 fun HistoryScreen(
@@ -118,26 +134,30 @@ internal fun HistoryScreen(
     onOpenDay: (LocalDate) -> Unit,
     onBack: () -> Unit,
 ) {
+    val scrollState = rememberScrollState()
+    val topBarLifted by remember { derivedStateOf { scrollState.value > 0 } }
     H2GoScaffold(
         topBar = {
-            H2GoTopBar(title = stringResource(R.string.tracking_history), onBack = onBack)
+            H2GoTopBar(title = stringResource(R.string.tracking_history), lifted = topBarLifted, onBack = onBack)
         },
     ) { bottomPadding ->
-        val modifier = Modifier.padding(bottom = bottomPadding).fillMaxSize()
-        when (uiState) {
-            HistoryUiState.Idle -> Box(modifier = modifier)
-            is HistoryUiState.Ready -> HistoryContent(
-                state = uiState,
-                callbacks = HistoryCallbacks(
-                    onSelectRange,
-                    onShowPrevious,
-                    onShowNext,
-                    onSelectBar,
-                    onDrillDown,
-                    onOpenDay
-                ),
-                modifier = modifier,
-            )
+        H2GoStateContent(state = uiState, modifier = Modifier.fillMaxSize()) { state ->
+            when (state) {
+                HistoryUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
+                is HistoryUiState.Ready -> HistoryContent(
+                    state = state,
+                    callbacks = HistoryCallbacks(
+                        onSelectRange,
+                        onShowPrevious,
+                        onShowNext,
+                        onSelectBar,
+                        onDrillDown,
+                        onOpenDay,
+                    ),
+                    scrollState = scrollState,
+                    bottomPadding = bottomPadding,
+                )
+            }
         }
     }
 }
@@ -162,42 +182,73 @@ private fun opensFinerPeriod(state: HistoryUiState.Ready, date: LocalDate): Bool
 private fun HistoryContent(
     state: HistoryUiState.Ready,
     callbacks: HistoryCallbacks,
-    modifier: Modifier = Modifier,
+    scrollState: ScrollState,
+    bottomPadding: Dp,
 ) {
     val formatters = rememberHistoryFormatters()
-    Column(
-        modifier = modifier.padding(horizontal = ContentPadding).padding(top = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        H2GoSegmentedControl(
-            options = HistoryRangeOption.entries,
-            selected = state.range,
-            onSelected = callbacks.onSelectRange,
-            labelOf = { range -> stringResource(range.labelRes()) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        PeriodNavigation(
-            text = when (state.range) {
-                HistoryRangeOption.Week -> stringResource(
-                    R.string.tracking_history_week_period,
-                    formatters.weekNumber(state.periodStart),
-                    formatters.dayRange(state.periodStart, state.periodEnd),
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // The chart takes the height that is left. When that is too little, in landscape or with a large font, it keeps
+        // its minimum and the content scrolls: the intrinsic height is what includes this minimum.
+        Column(
+            modifier = Modifier
+                .verticalScroll(scrollState)
+                .heightIn(min = maxHeight)
+                .height(IntrinsicSize.Min)
+                .padding(start = ContentPadding, top = 8.dp, end = ContentPadding, bottom = bottomPadding),
+        ) {
+            H2GoSegmentedControl(
+                options = HistoryRangeOption.entries,
+                selected = state.range,
+                onSelected = callbacks.onSelectRange,
+                labelOf = { range -> stringResource(range.labelRes()) },
+                modifier = Modifier.fillMaxWidth().padding(bottom = SectionSpacing),
+            )
+            PeriodNavigation(
+                text = when (state.range) {
+                    HistoryRangeOption.Week -> stringResource(
+                        R.string.tracking_history_week_period,
+                        formatters.weekNumber(state.periodStart),
+                        formatters.dayRange(state.periodStart, state.periodEnd),
+                    )
+                    HistoryRangeOption.Month -> formatters.month(state.periodStart)
+                    HistoryRangeOption.Year -> formatters.year(state.periodStart)
+                },
+                canGoPrevious = state.canGoPrevious,
+                canGoNext = state.canGoNext,
+                onShowPrevious = callbacks.onShowPrevious,
+                onShowNext = callbacks.onShowNext,
+                modifier = Modifier.padding(bottom = SectionSpacing),
+            )
+            DataVisibility(visible = state.hasData) {
+                DailyStats(state, modifier = Modifier.padding(bottom = SectionSpacing))
+            }
+            ChartCard(
+                state = state,
+                callbacks = callbacks,
+                formatters = formatters,
+                modifier = Modifier.weight(1f).heightIn(min = ChartCardMinHeight).fillMaxWidth(),
+            )
+            DataVisibility(visible = state.hasData) {
+                SelectedDay(
+                    state = state,
+                    onOpenDay = callbacks.onOpenDay,
+                    onShowWeek = callbacks.onDrillDown,
+                    modifier = Modifier.padding(top = SectionSpacing),
                 )
-                HistoryRangeOption.Month -> formatters.month(state.periodStart)
-                HistoryRangeOption.Year -> formatters.year(state.periodStart)
-            },
-            canGoPrevious = state.canGoPrevious,
-            canGoNext = state.canGoNext,
-            onShowPrevious = callbacks.onShowPrevious,
-            onShowNext = callbacks.onShowNext,
-        )
-        if (state.hasData) {
-            DailyStats(state)
+            }
         }
-        ChartCard(state, callbacks, formatters, modifier = Modifier.weight(1f).fillMaxWidth())
-        if (state.hasData) {
-            SelectedDay(state, onOpenDay = callbacks.onOpenDay, onShowWeek = callbacks.onDrillDown)
-        }
+    }
+}
+
+@Composable
+private fun ColumnScope.DataVisibility(visible: Boolean, content: @Composable () -> Unit) {
+    // The chart takes or gives back the height of these parts as they move.
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(H2GoMotion.SHORT)) + expandVertically(tween(H2GoMotion.SHORT)),
+        exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkVertically(tween(H2GoMotion.SHORT)),
+    ) {
+        content()
     }
 }
 
@@ -214,6 +265,11 @@ private fun ChartCard(
         animationSpec = tween(H2GoMotion.SHORT),
         label = "chartCard",
     )
+    // Only the first chart of the screen grows in. The next ones slide in, and one signal is enough.
+    var hasShownChart by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.hasData) {
+        if (state.hasData) hasShownChart = true
+    }
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
@@ -222,38 +278,14 @@ private fun ChartCard(
     ) {
         Column(modifier = Modifier.padding(ChartCardPadding)) {
             SwipeablePeriod(
-                periodKey = state.periodStart to state.range,
-                canGoPrevious = state.canGoPrevious,
-                canGoNext = state.canGoNext,
+                state = state,
                 onShowPrevious = callbacks.onShowPrevious,
                 onShowNext = callbacks.onShowNext,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-            ) {
-                if (state.hasData) {
-                    HistoryChart(
-                        bars = state.bars,
-                        labelOf = { date -> formatters.labelOf(state.range, date, state.selectedBar?.date) },
-                        describe = { bar -> describeBar(bar, state.isOunce, formatters) },
-                        selectedDate = state.selectedBar?.date,
-                        onSelect = { date ->
-                            if (opensFinerPeriod(state, date)) {
-                                callbacks.onDrillDown(date)
-                            } else {
-                                callbacks.onSelectBar(date)
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    H2GoEmptyState(
-                        icon = LucideIcons.ChartColumnLight,
-                        title = stringResource(R.string.tracking_history_empty),
-                        description = stringResource(R.string.tracking_history_empty_description),
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+            ) { shown ->
+                PeriodChart(shown, callbacks, formatters, growsIn = !hasShownChart)
             }
-            AnimatedVisibility(visible = state.hasData) {
+            DataVisibility(visible = state.hasData) {
                 HistoryChartLegend(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
         }
@@ -261,35 +293,35 @@ private fun ChartCard(
 }
 
 @Composable
-private fun PeriodNavigation(
-    text: String,
-    canGoPrevious: Boolean,
-    canGoNext: Boolean,
-    onShowPrevious: () -> Unit,
-    onShowNext: () -> Unit,
+private fun PeriodChart(
+    state: HistoryUiState.Ready,
+    callbacks: HistoryCallbacks,
+    formatters: HistoryFormatters,
+    growsIn: Boolean,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = onShowPrevious, enabled = canGoPrevious) {
-            Icon(
-                imageVector = LucideIcons.ChevronLeft,
-                contentDescription = stringResource(R.string.tracking_history_previous),
-            )
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
+    if (state.hasData) {
+        HistoryChart(
+            bars = state.bars,
+            labelOf = { date -> formatters.labelOf(state.range, date, state.selectedBar?.date) },
+            describe = { bar -> describeBar(bar, state.isOunce, formatters) },
+            selectedDate = state.selectedBar?.date,
+            onSelect = { date ->
+                if (opensFinerPeriod(state, date)) {
+                    callbacks.onDrillDown(date)
+                } else {
+                    callbacks.onSelectBar(date)
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+            growsIn = growsIn,
         )
-        IconButton(onClick = onShowNext, enabled = canGoNext) {
-            Icon(
-                imageVector = LucideIcons.ChevronRight,
-                contentDescription = stringResource(R.string.tracking_history_next),
-            )
-        }
+    } else {
+        H2GoEmptyState(
+            icon = LucideIcons.ChartColumnLight,
+            title = stringResource(R.string.tracking_history_empty),
+            description = stringResource(R.string.tracking_history_empty_description),
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 
@@ -311,38 +343,32 @@ private fun HistoryRangeOption.labelRes(): Int = when (this) {
     HistoryRangeOption.Year -> R.string.tracking_history_year
 }
 
-@Composable
-private fun rememberHistoryFormatters(): HistoryFormatters {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(locale) { HistoryFormatters(locale) }
+private class HistoryUiStateProvider : PreviewParameterProvider<HistoryUiState> {
+    override val values: Sequence<HistoryUiState> = sequenceOf(
+        HistoryUiState.Idle,
+        previewHistoryState(HistoryRangeOption.Week),
+        previewHistoryState(HistoryRangeOption.Month, isSelected = true),
+        previewHistoryState(HistoryRangeOption.Year),
+        previewHistoryState(HistoryRangeOption.Week, hasData = false),
+    )
 }
 
-/** Date texts of the history, in the locale of the device. */
-private class HistoryFormatters(private val locale: Locale) {
-    private val dayFormatter = formatter(locale, "d")
-    private val weekdayFormatter = formatter(locale, "EEE")
-    private val monthShortFormatter = formatter(locale, "MMM")
-    private val fullDayFormatter = formatter(locale, "EEEEdMMMM")
-    private val monthYearFormatter = formatter(locale, "MMMMy")
-    private val yearFormatter = formatter(locale, "y")
-
-    fun labelOf(range: HistoryRangeOption, date: LocalDate, selected: LocalDate?): String = when (range) {
-        HistoryRangeOption.Week -> weekdayFormatter.format(date.toJavaLocalDate())
-        HistoryRangeOption.Month ->
-            if (isMonthDayLabelled(date.day, selected?.day)) dayFormatter.format(date.toJavaLocalDate()) else ""
-        HistoryRangeOption.Year -> monthShortFormatter.format(date.toJavaLocalDate())
+@PreviewLightDark
+@Preview(name = "Landscape", widthDp = 720, heightDp = 360)
+@Composable
+private fun HistoryScreenPreview(
+    @PreviewParameter(HistoryUiStateProvider::class) uiState: HistoryUiState,
+) {
+    H2GoTheme {
+        HistoryScreen(
+            uiState = uiState,
+            onSelectRange = {},
+            onShowPrevious = {},
+            onShowNext = {},
+            onSelectBar = {},
+            onDrillDown = {},
+            onOpenDay = {},
+            onBack = {},
+        )
     }
-
-    fun fullDay(date: LocalDate): String = fullDayFormatter.format(date.toJavaLocalDate())
-
-    fun weekNumber(date: LocalDate): Int = weekNumber(date, locale)
-
-    fun dayRange(start: LocalDate, end: LocalDate): String = dayRangeText(start, end, locale)
-
-    fun month(date: LocalDate): String = monthYearFormatter.format(date.toJavaLocalDate())
-
-    fun year(date: LocalDate): String = yearFormatter.format(date.toJavaLocalDate())
-
-    private fun formatter(locale: Locale, skeleton: String): DateTimeFormatter =
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
 }

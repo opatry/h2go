@@ -87,6 +87,7 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.settings.presentation.PreviewStateKt",
     "net.opatry.h2go.onboarding.presentation.PreferencesPreviewStateKt",
     "net.opatry.h2go.tracking.presentation.TodayPreviewStateKt",
+    "net.opatry.h2go.tracking.presentation.HistoryPreviewStateKt",
     // home screen widget (Glance) draws and receives taps through the Android framework; its progress logic is tested in tracking
     "net.opatry.h2go.app.widget.*",
     // Compose UI and Android wrappers (Custom Tabs, notification permission, clipboard) need an Android runtime
@@ -148,6 +149,16 @@ allprojects {
             parallel = true
             ignoreFailures = false
             autoCorrect = true
+            // the default only covers main and test: the developer menu and the device tests follow the same rules
+            source.from(
+                "src/debug/java",
+                "src/debug/kotlin",
+                "src/release/java",
+                "src/release/kotlin",
+                "src/testDebug/java",
+                "src/androidTest/java",
+                "src/androidTest/kotlin",
+            )
         }
 
         dependencies {

@@ -1,9 +1,33 @@
+/*
+ * Copyright (c) 2025 Olivier Patry
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, and to permit persons to whom the Software
+ * is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
 package net.opatry.h2go.tracking.ui
 
 import android.text.format.DateFormat
 import androidx.annotation.VisibleForTesting
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +43,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -31,7 +55,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -60,17 +83,19 @@ import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
 import net.opatry.h2go.designsystem.component.H2GoScaffold
+import net.opatry.h2go.designsystem.component.H2GoStateContent
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.tracking.R
-import net.opatry.h2go.tracking.presentation.GlassItem
 import net.opatry.h2go.tracking.presentation.TodayUiState
 import net.opatry.h2go.tracking.presentation.TodayViewModel
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.ADD_BUTTON
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.EMPTY_GLASS
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.FULL_GLASS
+import net.opatry.h2go.tracking.ui.component.GlassGridState
 import net.opatry.h2go.tracking.ui.component.GlassIcon
 import net.opatry.h2go.tracking.ui.component.WaterBackground
+import net.opatry.h2go.tracking.ui.component.withDraining
 import net.opatry.lucideicons.ChartColumn
 import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.Plus
@@ -173,24 +198,32 @@ internal fun DayScreen(
             topBar = topBar,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomAction = {
-                when (uiState) {
-                    TodayUiState.Idle -> Unit
-                    is TodayUiState.Ready -> AddGlassButton(
-                        volume = volumeText(uiState.glassVolume, uiState.isOunce),
-                        onClick = onAddGlass,
-                    )
+                val ready = uiState as? TodayUiState.Ready
+                AnimatedVisibility(
+                    visible = ready != null,
+                    enter = fadeIn(tween(H2GoMotion.SHORT)),
+                    exit = fadeOut(tween(H2GoMotion.SHORT)),
+                ) {
+                    if (ready != null) {
+                        AddGlassButton(
+                            volume = volumeText(ready.glassVolume, ready.isOunce),
+                            onClick = onAddGlass,
+                        )
+                    }
                 }
             },
         ) { bottomPadding ->
-            when (uiState) {
-                TodayUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
-                is TodayUiState.Ready -> GlassGrid(
-                    showDate = showDate,
-                    state = uiState,
-                    onAddGlass = onAddGlass,
-                    onRemoveGlass = onRemoveGlass,
-                    modifier = Modifier.padding(bottom = bottomPadding).fillMaxSize(),
-                )
+            H2GoStateContent(state = uiState, modifier = Modifier.fillMaxSize()) { state ->
+                when (state) {
+                    TodayUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
+                    is TodayUiState.Ready -> GlassGrid(
+                        showDate = showDate,
+                        state = state,
+                        onAddGlass = onAddGlass,
+                        onRemoveGlass = onRemoveGlass,
+                        modifier = Modifier.padding(bottom = bottomPadding).fillMaxSize(),
+                    )
+                }
             }
         }
     }
@@ -222,8 +255,12 @@ private fun GlassGrid(
     onRemoveGlass: (glassId: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Glasses logged before the day was shown start full; only those added from now on fill up.
-    val loggedBeforeShown = remember(state.date) { state.glasses.mapTo(mutableSetOf(), GlassItem::id) }
+    val gridState = remember(state.date) { GlassGridState(state.glasses) }
+    // Belongs to the grid: a glass keeps draining when its cell scrolls out of view.
+    val scope = rememberCoroutineScope()
+    val shownGlasses = state.glasses.withDraining(gridState.draining)
+    // A draining glass still takes the place of the empty one that follows its removal.
+    val emptyGlassCount = (state.emptyGlassCount - (shownGlasses.size - state.glasses.size)).coerceAtLeast(0)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(GlassCellMinWidth),
         modifier = modifier,
@@ -235,15 +272,25 @@ private fun GlassGrid(
         item(key = "progress", span = { GridItemSpan(maxLineSpan) }) {
             DayHeader(state, showDate = showDate)
         }
-        items(state.glasses, key = GlassItem::id) { glass ->
-            FullGlass(
+        itemsIndexed(shownGlasses, key = { _, glass -> glass.id }) { index, glass ->
+            LaunchedEffect(gridState) { gridState.fill(glass.id) }
+            GlassCell(
+                fillLevel = { gridState.level(glass.id).value },
                 volume = volumeText(glass.volume, state.isOunce),
-                isNew = glass.id !in loggedBeforeShown,
-                onRemove = { onRemoveGlass(glass.id) },
-                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+                description = stringResource(R.string.tracking_remove_glass, volumeText(glass.volume, state.isOunce)),
+                onClick = {
+                    // Removed at once, so that leaving the screen cannot lose it; only the water takes its time.
+                    if (!gridState.isDraining(glass.id)) {
+                        scope.launch { gridState.drain(glass, index) }
+                        onRemoveGlass(glass.id)
+                    }
+                },
+                modifier = Modifier
+                    .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                    .testTag(FULL_GLASS),
             )
         }
-        items(state.emptyGlassCount, key = { "empty-$it" }) {
+        items(emptyGlassCount, key = { "empty-$it" }) {
             GlassCell(
                 fillLevel = { 0f },
                 volume = null,
@@ -253,37 +300,6 @@ private fun GlassGrid(
             )
         }
     }
-}
-
-// A tapped glass drains first; it is removed only once it is empty.
-@Composable
-private fun LazyGridItemScope.FullGlass(
-    volume: String,
-    isNew: Boolean,
-    onRemove: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val fillLevel = remember { Animatable(if (isNew) 0f else 1f) }
-    val scope = rememberCoroutineScope()
-    var isRemoving by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (isNew) fillLevel.animateTo(1f, tween(H2GoMotion.FILL))
-    }
-    GlassCell(
-        fillLevel = { fillLevel.value },
-        volume = volume,
-        description = stringResource(R.string.tracking_remove_glass, volume),
-        onClick = {
-            if (!isRemoving) {
-                isRemoving = true
-                scope.launch {
-                    fillLevel.animateTo(0f, tween(H2GoMotion.FILL))
-                    onRemove()
-                }
-            }
-        },
-        modifier = modifier.testTag(FULL_GLASS),
-    )
 }
 
 @Composable

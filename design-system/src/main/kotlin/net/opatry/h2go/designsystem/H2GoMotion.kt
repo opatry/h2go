@@ -32,4 +32,7 @@ object H2GoMotion {
 
     /** A level or a bar filling up: slow enough to be followed. */
     const val FILL = 600
+
+    /** Wait before a loading indicator appears, so that fast work does not flash it. */
+    const val INDICATOR_DELAY = 200
 }

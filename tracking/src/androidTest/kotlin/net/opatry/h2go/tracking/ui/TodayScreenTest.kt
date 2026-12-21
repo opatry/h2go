@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -108,8 +109,58 @@ class TodayScreenTest {
         onAllNodesWithTag(FULL_GLASS)[1].performClick()
 
         // Then
-        waitForIdle() // the glass drains before it is removed
         assertThat(removedIds).containsExactly("1")
+    }
+
+    @Test
+    fun givenGlasses_whenTappingAFullOne_thenShouldRemoveItWithoutWaitingForItToDrain() = runComposeUiTest {
+        // Given
+        setScreen(previewTodayState(glassCount = 3))
+        waitForIdle()
+        mainClock.autoAdvance = false
+
+        // When
+        onAllNodesWithTag(FULL_GLASS)[1].performClick()
+        mainClock.advanceTimeByFrame()
+
+        // Then
+        assertThat(removedIds).containsExactly("1")
+    }
+
+    @Test
+    fun givenGlasses_whenOneIsRemoved_thenShouldKeepItsPlaceUntilItIsEmpty() = runComposeUiTest {
+        // Given
+        var uiState by mutableStateOf(previewTodayState(glassCount = 3))
+        setContent {
+            H2GoTheme {
+                TodayScreen(
+                    uiState = uiState,
+                    onAddGlass = {},
+                    onRemoveGlass = { id ->
+                        uiState = uiState.copy(
+                            glasses = uiState.glasses.filterNot { it.id == id },
+                            emptyGlassCount = uiState.emptyGlassCount + 1,
+                        )
+                    },
+                    onOpenHistory = {},
+                    onOpenSettings = {},
+                )
+            }
+        }
+        waitForIdle()
+        mainClock.autoAdvance = false
+
+        // When
+        onAllNodesWithTag(FULL_GLASS)[1].performClick()
+        mainClock.advanceTimeBy(100)
+
+        // Then
+        onAllNodesWithTag(FULL_GLASS).assertCountEquals(3)
+        onAllNodesWithTag(EMPTY_GLASS).assertCountEquals(5)
+        mainClock.autoAdvance = true
+        waitForIdle()
+        onAllNodesWithTag(FULL_GLASS).assertCountEquals(2)
+        onAllNodesWithTag(EMPTY_GLASS).assertCountEquals(6)
     }
 
     @Test

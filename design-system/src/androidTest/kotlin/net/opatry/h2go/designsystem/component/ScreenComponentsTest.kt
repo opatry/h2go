@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.designsystem.component
 
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,14 +35,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import net.opatry.h2go.designsystem.BrandColor
 import net.opatry.h2go.designsystem.H2GoDimens
 import net.opatry.h2go.designsystem.H2GoTheme
@@ -50,6 +57,7 @@ import org.junit.Test
 
 private const val ACTION = "ACTION"
 private const val CONTENT = "CONTENT"
+private const val CUTOUT_PIXELS = 200
 
 /** The pieces every screen is built from. */
 @OptIn(ExperimentalTestApi::class)
@@ -142,5 +150,28 @@ class ScreenComponentsTest {
         // Then
         assertThat(shapes["first"]).isEqualTo(expectedFirst)
         assertThat(shapes["last"]).isEqualTo(expectedLast)
+    }
+
+    @Test
+    fun givenLandscapeCutout_whenShowingTheTopBar_thenBackShouldStayClearOfIt() = runComposeUiTest {
+        // Given
+        lateinit var view: View
+        var cutout = 0.dp
+        setContent {
+            view = LocalView.current
+            cutout = with(LocalDensity.current) { CUTOUT_PIXELS.toDp() }
+            H2GoTheme { H2GoTopBar(title = "Title", onBack = {}) }
+        }
+
+        // When
+        runOnIdle {
+            val insets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(CUTOUT_PIXELS, 0, 0, 0))
+                .build()
+            ViewCompat.dispatchApplyWindowInsets(view, insets)
+        }
+
+        // Then
+        assertThat(onNodeWithContentDescription("Back").getBoundsInRoot().left).isGreaterThanOrEqualTo(cutout)
     }
 }

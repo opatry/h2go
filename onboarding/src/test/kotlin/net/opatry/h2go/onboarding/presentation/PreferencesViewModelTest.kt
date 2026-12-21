@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.onboarding.presentation
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
@@ -215,6 +216,26 @@ class PreferencesViewModelTest {
         assertThat(repository.getUserPreferences().first()).isNull()
         assertThat(readyStateOf(viewModel).isSaving).isFalse()
         assertThat(collectedEvents).containsExactly(PreferencesEvent.Error(expectedErrorMessage))
+    }
+
+    @Test
+    fun `given loaded preferences, when saving is cancelled, then should not report an error`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository(updateFailure = CancellationException()))
+        viewModel.loadPreferences(countryCode = "FR")
+        val collectedEvents = mutableListOf<PreferencesEvent>()
+        val eventCollectorJob = launch(UnconfinedTestDispatcher()) {
+            viewModel.eventsFlow.toList(collectedEvents)
+        }
+
+        // When
+        viewModel.savePreferences()
+
+        // Then
+        advanceUntilIdle()
+        eventCollectorJob.cancel()
+        assertThat(collectedEvents).isEmpty()
+        assertThat(readyStateOf(viewModel).isSaving).isFalse()
     }
 
     @Test

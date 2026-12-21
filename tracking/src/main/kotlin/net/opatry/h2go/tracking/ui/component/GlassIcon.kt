@@ -41,8 +41,8 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import net.opatry.h2go.designsystem.BrandColor
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.progress
 
 private const val VIEWPORT_WIDTH = 52f
 private const val VIEWPORT_HEIGHT = 60f
@@ -62,6 +62,7 @@ internal fun GlassIcon(
 ) {
     val outline = remember { PathParser().parsePathString(GLASS_OUTLINE).toPath() }
     val glassColor = MaterialTheme.colorScheme.surface.copy(alpha = GLASS_ALPHA)
+    val waterColor = MaterialTheme.colorScheme.progress
     val emptyOutlineColor = MaterialTheme.colorScheme.outline
     Canvas(modifier = modifier.size(VIEWPORT_WIDTH.dp, VIEWPORT_HEIGHT.dp)) {
         val level = fillLevel()
@@ -70,7 +71,7 @@ internal fun GlassIcon(
             if (level > 0f) {
                 clipPath(outline) {
                     drawRect(
-                        color = BrandColor.Ocean,
+                        color = waterColor,
                         topLeft = Offset(0f, lerp(EMPTY_WATER_TOP, FULL_WATER_TOP, level)),
                         size = Size(VIEWPORT_WIDTH, VIEWPORT_HEIGHT),
                     )
@@ -78,7 +79,7 @@ internal fun GlassIcon(
             }
             drawPath(
                 path = outline,
-                color = if (level > 0f) BrandColor.Ocean else emptyOutlineColor,
+                color = if (level > 0f) waterColor else emptyOutlineColor,
                 style = Stroke(width = OUTLINE_WIDTH),
             )
         }

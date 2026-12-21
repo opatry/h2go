@@ -10,8 +10,9 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:h2go-app` — the application: UI, navigation, DI, persistence, widget.
 - `:onboarding` — onboarding feature module.
 - `:tracking` — daily records and glasses: persistence, use cases and the Today screen. Settings go through its `ApplyPreferencesUseCase`, which keeps the target of today in step.
-- `:preferences` — preferences feature module.
-- `:design-system` — `H2GoTheme`: brand colors, fonts, typography, motion, and the shared components (`H2GoScaffold`, `H2GoListGroup`, `H2GoImmersive`…). Loading states use its `H2GoLoadingIndicator`, never a Material progress indicator (which one to use: "Loading indicators" in CODING_GUIDELINES). Brand reference: `design/brand.html`.
+- `:preferences` — stored preferences: domain and persistence, no screen.
+- `:settings` — Settings and Credits screens.
+- `:design-system` — `H2GoTheme`: brand colors, fonts, typography, motion, and the shared components (`H2GoScaffold`, `H2GoListGroup`, `H2GoBottomSheet`, `H2GoImmersive`…). Loading states use its `H2GoLoadingIndicator`, never a Material progress indicator (which one to use: "Loading indicators" in CODING_GUIDELINES). Brand reference: `design/brand.html`.
 - `:lucide-icons` — generated `ImageVector` extension properties for Lucide icons.
 - `:detekt-rules` — custom detekt rules.
 - `:test-util`, `:android-test-util` — shared test utilities.
@@ -33,6 +34,7 @@ node tools/store/generate.mjs                           # render store graphics 
 - Dependency versions live in `gradle/libs.versions.toml`.
 - Koin 4 is the DI container.
 - There is no remote API: business logic lives in the app's own domain layer (use cases), not in a backend.
+- After changing a rule in `:detekt-rules`, run `./gradlew --stop` first: a running daemon keeps the old rules and reports nothing.
 - Build and coverage checks run in CI (`.github/workflows/`); keep them green.
 
 ## Testing

@@ -26,9 +26,11 @@ import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,7 +45,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,15 +57,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
+import net.opatry.h2go.designsystem.component.H2GoListGroup
 import net.opatry.h2go.designsystem.component.H2GoLoadingIndicator
 import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
-import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
+import net.opatry.h2go.designsystem.component.H2GoSwitchItem
+import net.opatry.h2go.designsystem.component.ReminderFrequencyItem
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.designsystem.component.volumeText
@@ -75,8 +80,6 @@ import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
 import net.opatry.h2go.onboarding.presentation.previewPreferencesState
 import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
 import org.koin.androidx.compose.koinViewModel
-
-private const val SAVING_INDICATOR_DELAY_MILLIS = 200
 
 @VisibleForTesting
 object PreferencesScreenTestTag {
@@ -186,8 +189,8 @@ private fun PreferencesForm(
                     AnimatedVisibility(
                         visible = state.isSaving,
                         // a fast save must not flash the indicator
-                        enter = fadeIn(tween(H2GoMotion.SHORT, delayMillis = SAVING_INDICATOR_DELAY_MILLIS)) +
-                            expandHorizontally(tween(H2GoMotion.SHORT, delayMillis = SAVING_INDICATOR_DELAY_MILLIS)),
+                        enter = fadeIn(tween(H2GoMotion.SHORT, delayMillis = H2GoMotion.INDICATOR_DELAY)) +
+                            expandHorizontally(tween(H2GoMotion.SHORT, delayMillis = H2GoMotion.INDICATOR_DELAY)),
                         exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkHorizontally(tween(H2GoMotion.SHORT)),
                     ) {
                         H2GoLoadingIndicator.FallingDrops()
@@ -248,35 +251,48 @@ private fun PreferencesForm(
             )
 
             Spacer(modifier = Modifier.height(32.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.onboarding_preferences_reminders_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    if (!state.preferences.areNotificationsEnabled) {
-                        Text(
-                            text = stringResource(R.string.onboarding_preferences_reminders_later),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+            ReminderRows(
+                areRemindersEnabled = state.preferences.areNotificationsEnabled,
+                reminderHours = state.reminderHours,
+                onRemindersChanged = onRemindersChanged,
+                onReminderFrequencyChanged = onReminderFrequencyChanged,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReminderRows(
+    areRemindersEnabled: Boolean,
+    reminderHours: Int,
+    onRemindersChanged: (Boolean) -> Unit,
+    onReminderFrequencyChanged: (Int) -> Unit,
+) {
+    H2GoListGroup {
+        row { shapes ->
+            H2GoSwitchItem(
+                checked = areRemindersEnabled,
+                onCheckedChange = onRemindersChanged,
+                shapes = shapes,
+                supportingContent = {
+                    AnimatedVisibility(
+                        visible = !areRemindersEnabled,
+                        enter = fadeIn(tween(H2GoMotion.SHORT)) + expandVertically(tween(H2GoMotion.SHORT)),
+                        exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkVertically(tween(H2GoMotion.SHORT)),
+                    ) {
+                        Text(text = stringResource(R.string.onboarding_preferences_reminders_later))
                     }
-                }
-                Switch(
-                    checked = state.preferences.areNotificationsEnabled,
-                    onCheckedChange = onRemindersChanged,
-                )
+                },
+            ) {
+                Text(text = stringResource(R.string.onboarding_preferences_reminders_title))
             }
-            AnimatedVisibility(visible = state.preferences.areNotificationsEnabled) {
-                ReminderFrequencySlider(
-                    hours = state.reminderHours,
-                    onHoursChanged = onReminderFrequencyChanged,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
+        }
+        row(visible = areRemindersEnabled) { shapes ->
+            ReminderFrequencyItem(
+                hours = reminderHours,
+                onHoursChanged = onReminderFrequencyChanged,
+                shapes = shapes,
+            )
         }
     }
 }
@@ -295,13 +311,24 @@ private fun VolumeUnitChoiceRow(
     )
 }
 
+private class PreferencesUiStateProvider : PreviewParameterProvider<PreferencesUiState> {
+    override val values: Sequence<PreferencesUiState> = sequenceOf(
+        PreferencesUiState.Idle,
+        previewPreferencesState(),
+        previewPreferencesState(isOunce = true, areRemindersEnabled = false),
+        previewPreferencesState().copy(isSaving = true),
+    )
+}
+
 @PreviewLightDark
 @Composable
-private fun PreferencesScreenPreview() {
+private fun PreferencesScreenPreview(
+    @PreviewParameter(PreferencesUiStateProvider::class) uiState: PreferencesUiState,
+) {
     H2GoTheme {
         Surface {
             PreferencesScreen(
-                uiState = previewPreferencesState(),
+                uiState = uiState,
                 onVolumeUnitSelected = {},
                 onDailyTargetStepped = {},
                 onGlassVolumeStepped = {},

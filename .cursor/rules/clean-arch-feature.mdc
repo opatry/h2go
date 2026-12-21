@@ -109,9 +109,9 @@ See details in [viewmodel.mdc](mdc:.cursor/rules/viewmodel.mdc).
 ## Testing Strategy
 
 ### Unit Tests
-- **Domain**: Test use cases with mocked repositories
-- **Data**: Test repository implementations with mocked data sources
-- **Presentation**: Test ViewModels with mocked use cases
+- **Domain**: Test use cases with fake repositories
+- **Data**: Test repository implementations with an in-memory database or fake data sources
+- **Presentation**: Test ViewModels with real use cases on fake repositories
 
 ## Common Anti-Patterns to Avoid
 

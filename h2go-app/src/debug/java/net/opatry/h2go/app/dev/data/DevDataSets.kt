@@ -25,7 +25,6 @@ package net.opatry.h2go.app.dev.data
 import android.content.Context
 import androidx.room.Room
 import androidx.room.withTransaction
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import net.opatry.h2go.app.data.DATABASE_NAME

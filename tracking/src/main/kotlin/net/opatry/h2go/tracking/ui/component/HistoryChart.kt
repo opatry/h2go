@@ -25,7 +25,6 @@ package net.opatry.h2go.tracking.ui.component
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -36,6 +35,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,18 +50,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -84,6 +87,7 @@ import net.opatry.h2go.tracking.R
 import net.opatry.h2go.tracking.presentation.HistoryBar
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 
 private const val BAR_WIDTH_FRACTION = 0.65f
 private const val BAND_INITIAL_WIDTH_FRACTION = 0.5f
@@ -116,6 +120,7 @@ fun HistoryChart(
     selectedDate: LocalDate?,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    growsIn: Boolean = false,
 ) {
     val maxVolume = max(1, bars.maxOfOrNull { max(it.consumedVolume ?: 0, it.target ?: 0) } ?: 0)
     Box(modifier = modifier.padding(horizontal = ColumnsHorizontalPadding)) {
@@ -136,6 +141,7 @@ fun HistoryChart(
                     description = describe(bar),
                     isSelected = bar.date == selectedDate,
                     onSelect = onSelect,
+                    growsIn = growsIn,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
@@ -191,18 +197,14 @@ private fun BarColumn(
     description: String,
     isSelected: Boolean,
     onSelect: (LocalDate) -> Unit,
+    growsIn: Boolean,
     modifier: Modifier,
 ) {
     val consumed = bar.consumedVolume
-    // Bars grow from the baseline to their height once they are on screen, and again when their data changes.
-    var isOnScreen by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { isOnScreen = true }
-    val targetFraction = if (isOnScreen && consumed != null) consumed.toFloat() / maxVolume else 0f
-    val fraction by animateFloatAsState(
-        targetValue = targetFraction,
-        animationSpec = tween(durationMillis = H2GoMotion.FILL),
-        label = "barFraction",
-    )
+    val targetFraction = if (consumed != null) consumed.toFloat() / maxVolume else 0f
+    val fraction = remember { Animatable(if (growsIn) 0f else targetFraction) }
+    LaunchedEffect(targetFraction) { fraction.animateTo(targetFraction, tween(H2GoMotion.FILL)) }
+    val color = barColor(isMet = consumed != null && bar.target != null && consumed >= bar.target)
     Column(
         modifier = modifier
             // the band shows the tap: a ripple would be a second signal, cut to the narrow column
@@ -218,22 +220,13 @@ private fun BarColumn(
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(top = BarsTopPadding),
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            if (consumed != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(BAR_WIDTH_FRACTION)
-                        .fillMaxHeight(fraction)
-                        .background(
-                            color = barColor(isMet = bar.target != null && consumed >= bar.target),
-                            shape = RoundedCornerShape(topStart = BarCornerRadius, topEnd = BarCornerRadius),
-                        ),
-                )
-            }
-        }
+        Spacer(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(top = BarsTopPadding)
+                .drawBehind { drawBar(fraction.value, color) },
+        )
         // A label may be wider than its column: it is centred on the column and never wrapped or cut.
         Text(
             text = label,
@@ -249,6 +242,21 @@ private fun BarColumn(
                 .wrapContentSize(Alignment.Center, unbounded = true),
         )
     }
+}
+
+// Drawn rather than laid out: a month has 31 bars that change on every frame while they grow.
+private fun DrawScope.drawBar(fraction: Float, color: Color) {
+    if (fraction <= 0f) return
+    val width = size.width * BAR_WIDTH_FRACTION
+    val height = size.height * fraction
+    val left = (size.width - width) / 2
+    val corner = CornerRadius(min(BarCornerRadius.toPx(), min(width / 2, height)))
+    val bar = RoundRect(
+        rect = Rect(left = left, top = size.height - height, right = left + width, bottom = size.height),
+        topLeft = corner,
+        topRight = corner,
+    )
+    drawPath(Path().apply { addRoundRect(bar) }, color)
 }
 
 @Composable

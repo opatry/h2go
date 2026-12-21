@@ -95,7 +95,10 @@ internal fun DevMenuContent(
                         enter = fadeIn(tween(H2GoMotion.SHORT)),
                         exit = fadeOut(tween(H2GoMotion.SHORT)),
                     ) {
-                        CatalogueThemeToggle(isDark = isCatalogueDark, onToggle = { isCatalogueDark = !isCatalogueDark })
+                        CatalogueThemeToggle(
+                            isDark = isCatalogueDark,
+                            onToggle = { isCatalogueDark = !isCatalogueDark },
+                        )
                     }
                 },
             )
@@ -125,9 +128,9 @@ internal fun DevMenuContent(
     }
 }
 
-/** Switches the theme of the catalogue only: the rest of the app keeps its own. */
 @Composable
 private fun CatalogueThemeToggle(isDark: Boolean, onToggle: () -> Unit) {
+    // Only the catalogue switches: the rest of the app keeps its own theme.
     IconButton(onClick = onToggle) {
         Crossfade(targetState = isDark, animationSpec = tween(H2GoMotion.SHORT), label = "catalogueTheme") { dark ->
             Icon(

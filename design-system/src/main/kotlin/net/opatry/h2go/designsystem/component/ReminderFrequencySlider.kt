@@ -23,12 +23,17 @@
 package net.opatry.h2go.designsystem.component
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.R
 import kotlin.math.roundToInt
 
@@ -54,6 +59,27 @@ fun ReminderFrequencySlider(
         Text(
             text = pluralStringResource(R.plurals.design_system_reminder_frequency, hours, hours),
             style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+/** The [ReminderFrequencySlider] as a row of an [H2GoListGroup]. */
+@Composable
+fun ReminderFrequencyItem(
+    hours: Int,
+    onHoursChanged: (Int) -> Unit,
+    shapes: ListItemShapes,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shapes.shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        ReminderFrequencySlider(
+            hours = hours,
+            onHoursChanged = onHoursChanged,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
     }
 }
