@@ -22,7 +22,9 @@
 
 package net.opatry.h2go.tracking.di
 
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.isoDayNumber
 import net.opatry.h2go.tracking.data.DailyRecordMapper
 import net.opatry.h2go.tracking.data.DailyRecordRepositoryImpl
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
@@ -30,13 +32,17 @@ import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
+import net.opatry.h2go.tracking.domain.ObserveHistoryUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
+import net.opatry.h2go.tracking.presentation.HistoryViewModel
 import net.opatry.h2go.tracking.presentation.TodayViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlin.time.Clock
 
 val trackingModule = module {
@@ -52,6 +58,12 @@ val trackingModule = module {
     singleOf(::AddGlassUseCase)
     singleOf(::RemoveGlassUseCase)
     singleOf(::ApplyPreferencesUseCase)
+    single<DayOfWeek> {
+        val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+        DayOfWeek.entries.first { it.isoDayNumber == firstDay.value }
+    }
+    singleOf(::ObserveHistoryUseCase)
 
     viewModelOf(::TodayViewModel)
+    viewModelOf(::HistoryViewModel)
 }

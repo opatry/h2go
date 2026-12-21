@@ -27,4 +27,20 @@
     <string name="tracking_add_glass">Ajouter un verre, %1$s</string>
     <string name="tracking_fill_glass">Remplir un verre</string>
     <string name="tracking_remove_glass">Retirer ce verre de %1$s</string>
+    <string name="tracking_open_history">Historique</string>
+    <string name="tracking_history">Historique</string>
+    <string name="tracking_history_previous">Période précédente</string>
+    <string name="tracking_history_next">Période suivante</string>
+    <string name="tracking_history_empty">Rien d’enregistré sur cette période</string>
+    <string name="tracking_history_daily_average">Moyenne quotidienne : %1$s</string>
+    <string name="tracking_history_no_value">aucune donnée</string>
+    <string name="tracking_history_bar">%1$s : %2$s sur %3$s</string>
+    <string name="tracking_history_bar_no_data">%1$s : aucune donnée</string>
+    <string name="tracking_history_week">Semaine</string>
+    <string name="tracking_history_month">Mois</string>
+    <string name="tracking_history_year">Année</string>
+    <plurals name="tracking_history_days_on_target">
+        <item quantity="one">%d jour dans l’objectif</item>
+        <item quantity="other">%d jours dans l’objectif</item>
+    </plurals>
 </resources>
