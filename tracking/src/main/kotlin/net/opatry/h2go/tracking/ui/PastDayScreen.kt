@@ -103,6 +103,8 @@ internal fun PastDayScreen(
     val ready = uiState as? TodayUiState.Ready
     DayScreen(
         uiState = uiState,
+        // The top bar already shows the date of the day.
+        showDate = false,
         topBar = {
             H2GoTopBar(
                 title = ready?.let { dateText(it.date) }.orEmpty(),

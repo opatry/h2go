@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -131,6 +132,7 @@ internal fun TodayScreen(
 ) {
     DayScreen(
         uiState = uiState,
+        showDate = true,
         topBar = {
             H2GoTopBar(
                 title = stringResource(R.string.tracking_today),
@@ -160,6 +162,7 @@ internal fun TodayScreen(
 @Composable
 internal fun DayScreen(
     uiState: TodayUiState,
+    showDate: Boolean,
     topBar: @Composable () -> Unit,
     onAddGlass: () -> Unit,
     onRemoveGlass: (glassId: String) -> Unit,
@@ -190,6 +193,7 @@ internal fun DayScreen(
             when (uiState) {
                 TodayUiState.Idle -> Box(modifier = Modifier.padding(innerPadding).fillMaxSize())
                 is TodayUiState.Ready -> GlassGrid(
+                    showDate = showDate,
                     state = uiState,
                     onAddGlass = onAddGlass,
                     onRemoveGlass = onRemoveGlass,
@@ -223,6 +227,7 @@ private fun AddGlassButton(
 
 @Composable
 private fun GlassGrid(
+    showDate: Boolean,
     state: TodayUiState.Ready,
     onAddGlass: () -> Unit,
     onRemoveGlass: (glassId: String) -> Unit,
@@ -239,7 +244,7 @@ private fun GlassGrid(
     ) {
         // Scrolls with the glasses, so they stay reachable in landscape or with a large font.
         item(key = "progress", span = { GridItemSpan(maxLineSpan) }) {
-            DayHeader(state)
+            DayHeader(state, showDate = showDate)
         }
         items(state.glasses, key = GlassItem::id) { glass ->
             FullGlass(
@@ -293,35 +298,44 @@ private fun LazyGridItemScope.FullGlass(
 }
 
 @Composable
-private fun DayHeader(state: TodayUiState.Ready) {
+private fun DayHeader(state: TodayUiState.Ready, showDate: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(
-            text = dateText(state.date),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        if (showDate) {
+            Text(
+                text = dateText(state.date),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
         // read as one sentence, again each time a glass is added or removed
-        Column(
+        Row(
             modifier = Modifier
                 .padding(top = 8.dp)
                 .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.Bottom,
         ) {
             Text(
-                text = "${state.consumedVolume}",
-                style = MaterialTheme.typography.displayLarge,
+                text = volumeText(state.consumedVolume, state.isOunce),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.alignByBaseline(),
             )
+            Spacer(modifier = Modifier.width(ValueTargetSpacing))
             Text(
                 text = stringResource(R.string.tracking_of_target, volumeText(state.target, state.isOunce)),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline(),
             )
         }
     }
 }
+
+private val ValueTargetSpacing = 6.dp
 
 @Composable
 internal fun dateText(date: LocalDate): String {

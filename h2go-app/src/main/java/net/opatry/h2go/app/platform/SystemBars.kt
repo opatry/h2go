@@ -28,8 +28,11 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 
-/** Status bar icons are dark on a light background and light on a dark one. */
-fun statusBarUsesDarkIcons(isOnboarding: Boolean, isDarkTheme: Boolean): Boolean = !isOnboarding && !isDarkTheme
+/**
+ * Status bar icons are dark on a light background and light on a dark one. An immersive screen is always drawn on a
+ * dark background, whatever the theme, so it always gets light icons.
+ */
+fun statusBarUsesDarkIcons(isImmersive: Boolean, isDarkTheme: Boolean): Boolean = !isImmersive && !isDarkTheme
 
 /** Sets the status bar icons of the activity; the status bar itself is drawn edge to edge by the activity. */
 @Composable

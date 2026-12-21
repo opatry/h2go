@@ -52,6 +52,9 @@ import net.opatry.h2go.tracking.ui.TodayScreen
 
 private const val DARK_LUMINANCE = 0.5f
 
+// Screens drawn on a dark background whatever the theme, such as the welcome screen.
+private val immersiveRoutes: Set<NavKey> = setOf(OnboardingRoutes.Welcome)
+
 @Composable
 fun MainNavigation(
     backStack: NavBackStack<NavKey> = rememberNavBackStack(OnboardingRoutes.Welcome),
@@ -61,10 +64,9 @@ fun MainNavigation(
     val requestNotificationPermission = rememberPermissionRequest()
     val openNotificationSettings = rememberNotificationSettings()
 
-    // Onboarding is always on a dark blue background, whatever the theme: its status bar keeps light icons.
-    val isOnboarding = backStack.lastOrNull() in setOf(OnboardingRoutes.Welcome, OnboardingRoutes.Preferences)
+    val isImmersive = backStack.lastOrNull() in immersiveRoutes
     val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE
-    SystemBarIcons(darkIcons = statusBarUsesDarkIcons(isOnboarding = isOnboarding, isDarkTheme = isDarkTheme))
+    SystemBarIcons(darkIcons = statusBarUsesDarkIcons(isImmersive = isImmersive, isDarkTheme = isDarkTheme))
 
     NavDisplay(
         backStack = backStack,

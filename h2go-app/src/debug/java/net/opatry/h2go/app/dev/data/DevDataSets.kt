@@ -24,6 +24,7 @@ package net.opatry.h2go.app.dev.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.withTransaction
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -68,7 +69,8 @@ class DevDataSets(private val context: Context) {
 
     fun disableFakeData() = setFakeData(enabled = false)
 
-    private suspend fun seed(database: H2GoDatabase, data: FakeData) {
+    // One transaction for the whole history: one per glass made seeding take seconds.
+    private suspend fun seed(database: H2GoDatabase, data: FakeData) = database.withTransaction {
         UserPreferencesRepositoryImpl(database.userPreferencesDao(), UserPreferencesMapper())
             .updateUserPreferences(data.preferences)
         val records = DailyRecordRepositoryImpl(database.dailyRecordDao(), DailyRecordMapper())

@@ -29,17 +29,17 @@ class SystemBarsTest {
 
     @Test
     fun `given light theme outside onboarding, when choosing status bar icons, then should use dark icons`() {
-        assertThat(statusBarUsesDarkIcons(isOnboarding = false, isDarkTheme = false)).isTrue()
+        assertThat(statusBarUsesDarkIcons(isImmersive = false, isDarkTheme = false)).isTrue()
     }
 
     @Test
     fun `given dark theme outside onboarding, when choosing status bar icons, then should use light icons`() {
-        assertThat(statusBarUsesDarkIcons(isOnboarding = false, isDarkTheme = true)).isFalse()
+        assertThat(statusBarUsesDarkIcons(isImmersive = false, isDarkTheme = true)).isFalse()
     }
 
     @Test
-    fun `given onboarding whatever the theme, when choosing status bar icons, then should use light icons`() {
-        assertThat(statusBarUsesDarkIcons(isOnboarding = true, isDarkTheme = false)).isFalse()
-        assertThat(statusBarUsesDarkIcons(isOnboarding = true, isDarkTheme = true)).isFalse()
+    fun `given an immersive screen whatever the theme, when choosing status bar icons, then should use light icons`() {
+        assertThat(statusBarUsesDarkIcons(isImmersive = true, isDarkTheme = false)).isFalse()
+        assertThat(statusBarUsesDarkIcons(isImmersive = true, isDarkTheme = true)).isFalse()
     }
 }
