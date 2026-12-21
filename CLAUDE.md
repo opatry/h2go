@@ -39,6 +39,19 @@ node tools/store/generate.mjs                           # render store graphics 
 
 - No mocking library: tests use hand-written fakes (e.g. `FakeUserPreferencesRepository` in `onboarding/src/test`) and exercise real use cases and ViewModels behind them. Assert on behavior (state, emitted events, stored data), not on calls.
 
+## Working with the agent (worktree flow)
+
+Every task starts in a git worktree under `.claude/worktrees/` on its own branch, never by editing the main checkout. Work stays local: merge into local `main`, do not push.
+
+1. Create the worktree on a task branch from `main`, and work only there. Name every git command with its target (`git -C <worktree> ...`) rather than `cd` chains.
+2. Commit on the task branch; verify in the worktree before finishing.
+3. When finished, land it from the main checkout on `main`: `git merge --no-ff <task>`. One merge commit per task.
+4. Clean up right after landing, in this order:
+   - `git worktree remove <worktree-path>`. It refuses a dirty worktree, so unfinished work is never lost.
+   - `git branch -d <task>`. Run it after the removal, since git refuses to delete a branch still checked out in a worktree. Lowercase `-d` refuses anything not merged into `main`.
+   - If an empty directory remains under `.claude/worktrees/`, `rmdir` it. Never `rm -r`.
+5. Check with `git worktree list` and `git branch --merged main` that no landed worktree or branch is left behind. Stashes are shared across worktrees: never use bare `git stash` or `git stash pop`.
+
 ## Attribution
 
 - Do not add Claude co-author or attribution trailers to git commits.
