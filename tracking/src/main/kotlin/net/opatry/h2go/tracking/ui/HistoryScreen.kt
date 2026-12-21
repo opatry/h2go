@@ -151,6 +151,13 @@ private data class HistoryCallbacks(
     val onOpenDay: (LocalDate) -> Unit,
 )
 
+// A month opens its week on a second tap on the selected day; the first tap only inspects it.
+private fun opensFinerPeriod(state: HistoryUiState.Ready, date: LocalDate): Boolean = when (state.range) {
+    HistoryRangeOption.Year -> true
+    HistoryRangeOption.Month -> date == state.selectedBar?.date
+    HistoryRangeOption.Week -> false
+}
+
 @Composable
 private fun HistoryContent(
     state: HistoryUiState.Ready,
@@ -191,8 +198,7 @@ private fun HistoryContent(
                     describe = { bar -> describeBar(bar, state.isOunce, formatters) },
                     selectedDate = state.selectedBar?.date,
                     onSelect = { date ->
-                        // A year is a set of months to open, not a day to inspect.
-                        if (state.range == HistoryRangeOption.Year) {
+                        if (opensFinerPeriod(state, date)) {
                             callbacks.onDrillDown(date)
                         } else {
                             callbacks.onSelectBar(date)
