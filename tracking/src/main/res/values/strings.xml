@@ -27,4 +27,20 @@
     <string name="tracking_add_glass">Add a glass, %1$s</string>
     <string name="tracking_fill_glass">Fill a glass</string>
     <string name="tracking_remove_glass">Remove this %1$s glass</string>
+    <string name="tracking_open_history">History</string>
+    <string name="tracking_history">History</string>
+    <string name="tracking_history_previous">Previous period</string>
+    <string name="tracking_history_next">Next period</string>
+    <string name="tracking_history_empty">Nothing logged in this period</string>
+    <string name="tracking_history_daily_average">Daily average: %1$s</string>
+    <string name="tracking_history_no_value">no data</string>
+    <string name="tracking_history_bar">%1$s: %2$s of %3$s</string>
+    <string name="tracking_history_bar_no_data">%1$s: no data</string>
+    <string name="tracking_history_week">Week</string>
+    <string name="tracking_history_month">Month</string>
+    <string name="tracking_history_year">Year</string>
+    <plurals name="tracking_history_days_on_target">
+        <item quantity="one">%d day on target</item>
+        <item quantity="other">%d days on target</item>
+    </plurals>
 </resources>

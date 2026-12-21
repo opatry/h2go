@@ -1,0 +1,165 @@
+package net.opatry.h2go.tracking.presentation
+
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.tracking.domain.DailyRecord
+import net.opatry.h2go.tracking.domain.Glass
+import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
+import net.opatry.h2go.tracking.domain.ObserveHistoryUseCase
+import net.opatry.h2go.tracking.fake.FakeClock
+import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
+import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
+import net.opatry.h2go.tracking.fake.aUserPreferences
+import net.opatry.test.util.MainDispatcherExtension
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import kotlin.time.Instant
+
+/** Following the date never ends, so tests use `runCurrent()` and stop the view model when done. */
+@OptIn(ExperimentalCoroutinesApi::class)
+@ExtendWith(MainDispatcherExtension::class)
+class HistoryViewModelTest {
+    private val records = FakeDailyRecordRepository(
+        DailyRecord(
+            LocalDate(2026, 12, 14),
+            target = 500,
+            unit = VolumeUnit.Milliliter,
+            glasses = listOf(glass("a", 500))
+        ),
+        DailyRecord(
+            LocalDate(2026, 12, 15),
+            target = 500,
+            unit = VolumeUnit.Milliliter,
+            glasses = listOf(glass("b", 250))
+        ),
+    )
+    private val viewModels = mutableListOf<HistoryViewModel>()
+
+    private fun glass(id: String, volume: Int) =
+        Glass(id, volume, VolumeUnit.Milliliter, Instant.parse("2026-12-14T10:00:00Z"))
+
+    private fun runViewModelTest(testBody: suspend TestScope.() -> Unit) = runTest {
+        try {
+            testBody()
+        } finally {
+            viewModels.forEach { it.viewModelScope.cancel() }
+        }
+    }
+
+    private fun createViewModel(firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY): HistoryViewModel {
+        val clock = FakeClock(Instant.parse("2026-12-21T10:00:00Z"))
+        val preferences = FakeUserPreferencesRepository(aUserPreferences())
+        return HistoryViewModel(
+            observeCurrentDateUseCase = ObserveCurrentDateUseCase(clock) { TimeZone.UTC },
+            observeHistoryUseCase = ObserveHistoryUseCase(records, preferences, firstDayOfWeek),
+        ).also(viewModels::add)
+    }
+
+    private val HistoryViewModel.ready get() = uiState.value as HistoryUiState.Ready
+
+    @Test
+    fun `given days logged, when loading this week, then should show its seven bars`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.loadHistory()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.range).isEqualTo(HistoryRangeOption.Week)
+        assertThat(viewModel.ready.bars).hasSize(7)
+        assertThat(viewModel.ready.hasData).isFalse()
+    }
+
+    @Test
+    fun `given this week, when showing the previous period, then should show the week before`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+
+        // When
+        viewModel.showPrevious()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 14))
+        assertThat(viewModel.ready.canGoNext).isTrue()
+    }
+
+    @Test
+    fun `given the current week, when showing the next period, then should not move past today`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+
+        // When
+        viewModel.showNext()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 21))
+        assertThat(viewModel.ready.canGoNext).isFalse()
+    }
+
+    @Test
+    fun `given a bar with data, when selecting it, then should show that day`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+        viewModel.showPrevious()
+        runCurrent()
+
+        // When
+        viewModel.selectBar(LocalDate(2026, 12, 14))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.selectedBar?.consumedVolume).isEqualTo(500)
+    }
+
+    @Test
+    fun `given a bar without data, when selecting it, then should not select it`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+
+        // When
+        viewModel.selectBar(LocalDate(2026, 12, 16))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.selectedBar).isNull()
+    }
+
+    @Test
+    fun `given a week, when switching to month, then should show the month of its first day`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+        viewModel.showPrevious()
+        runCurrent()
+
+        // When
+        viewModel.selectRange(HistoryRangeOption.Month)
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.range).isEqualTo(HistoryRangeOption.Month)
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 1))
+    }
+}

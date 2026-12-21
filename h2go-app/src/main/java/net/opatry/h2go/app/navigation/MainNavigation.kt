@@ -43,6 +43,7 @@ import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
 import net.opatry.h2go.settings.navigation.SettingsRoutes
 import net.opatry.h2go.settings.navigation.settingsEntries
+import net.opatry.h2go.tracking.ui.HistoryScreen
 import net.opatry.h2go.tracking.ui.TodayScreen
 
 @Composable
@@ -81,13 +82,13 @@ fun MainNavigation(
 
             entry<MainRoutes.Today>(metadata = peerTransitions()) {
                 TodayScreen(
+                    onOpenHistory = { backStack.add(MainRoutes.History) },
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
                 )
             }
 
             entry<MainRoutes.History>(metadata = peerTransitions()) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.main_history),
+                HistoryScreen(
                     onBack = { backStack.removeLastOrNull() },
                 )
             }

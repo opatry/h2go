@@ -72,6 +72,7 @@ import net.opatry.h2go.tracking.ui.TodayScreenTestTag.EMPTY_GLASS
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.FULL_GLASS
 import net.opatry.h2go.tracking.ui.component.GlassIcon
 import net.opatry.h2go.tracking.ui.component.WaterBackground
+import net.opatry.lucideicons.ChartColumn
 import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.Plus
 import net.opatry.lucideicons.Settings
@@ -93,6 +94,7 @@ private val GlassCellMinHeight = 96.dp
 
 @Composable
 fun TodayScreen(
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: TodayViewModel = koinViewModel(),
 ) {
@@ -107,6 +109,7 @@ fun TodayScreen(
         uiState = uiState,
         onAddGlass = viewModel::addGlass,
         onRemoveGlass = viewModel::removeGlass,
+        onOpenHistory = onOpenHistory,
         onOpenSettings = onOpenSettings,
     )
 }
@@ -116,6 +119,7 @@ internal fun TodayScreen(
     uiState: TodayUiState,
     onAddGlass: () -> Unit,
     onRemoveGlass: (glassId: String) -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val waterLevel = when (uiState) {
@@ -131,6 +135,12 @@ internal fun TodayScreen(
                 H2GoTopBar(
                     title = stringResource(R.string.tracking_today),
                     actions = {
+                        IconButton(onClick = onOpenHistory) {
+                            Icon(
+                                imageVector = LucideIcons.ChartColumn,
+                                contentDescription = stringResource(R.string.tracking_open_history),
+                            )
+                        }
                         IconButton(onClick = onOpenSettings) {
                             Icon(
                                 imageVector = LucideIcons.Settings,
@@ -335,6 +345,7 @@ private fun TodayScreenPreview(
             uiState = uiState,
             onAddGlass = {},
             onRemoveGlass = {},
+            onOpenHistory = {},
             onOpenSettings = {},
         )
     }
