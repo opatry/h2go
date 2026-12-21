@@ -152,14 +152,14 @@ private fun WidgetContent(state: WidgetProgress?) {
             Spacer(modifier = GlanceModifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 WidgetButton(
-                    drawable = R.drawable.widget_remove,
+                    drawable = R.drawable.lucide_minus,
                     description = LocalContext.current.getString(R.string.widget_remove_glass),
                     enabled = state.canRemove,
                     action = actionRunCallback<RemoveGlassAction>(),
                 )
                 Spacer(modifier = GlanceModifier.width(16.dp))
                 WidgetButton(
-                    drawable = R.drawable.widget_add,
+                    drawable = R.drawable.lucide_plus,
                     description = LocalContext.current.getString(R.string.widget_add_glass),
                     enabled = true,
                     action = actionRunCallback<AddGlassAction>(),
