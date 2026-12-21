@@ -44,6 +44,10 @@ class DailyRecordMapper {
         )
     }
 
+    /** Maps the [rows] of several days, grouped by date and in date order. Days without a record are absent. */
+    fun toDomainList(rows: List<DailyRecordRow>): List<DailyRecord> =
+        rows.groupBy { it.record.date }.values.mapNotNull(::toDomain)
+
     private fun toDomain(entity: GlassEntity) = Glass(
         id = entity.id,
         volume = entity.volume,

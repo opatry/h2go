@@ -61,6 +61,14 @@ class FakeDailyRecordRepository(
 
     override fun observeRecord(date: LocalDate): Flow<DailyRecord?> = storage.map { it[date] }.distinctUntilChanged()
 
+    override fun observeRecords(from: LocalDate, to: LocalDate): Flow<List<DailyRecord>> = storage
+        .map { records -> records.values.filter { it.date in from..to }.sortedBy(DailyRecord::date) }
+        .distinctUntilChanged()
+
+    override fun observeFirstRecordDate(): Flow<LocalDate?> = storage
+        .map { records -> records.keys.minOrNull() }
+        .distinctUntilChanged()
+
     override suspend fun addGlass(date: LocalDate, target: Int, unit: VolumeUnit, glass: Glass) {
         storage.update { records ->
             val record = records[date] ?: DailyRecord(date, target, unit)

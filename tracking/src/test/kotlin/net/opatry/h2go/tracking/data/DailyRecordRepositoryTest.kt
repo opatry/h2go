@@ -26,8 +26,11 @@ import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.tracking.domain.DailyRecord
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.Glass
 import org.assertj.core.api.Assertions.assertThat
@@ -104,6 +107,43 @@ class DailyRecordRepositoryTest {
 
         // Then
         assertThat(isRemoved).isFalse()
+    }
+
+    @Test
+    fun `given days inside and outside a range, when observing it, then should keep those in date order`() = runTest {
+        // Given
+        addGlass(today, aGlass("c"))
+        addGlass(yesterday, aGlass("b"))
+        addGlass(yesterday.minus(1, DateTimeUnit.DAY), aGlass("a"))
+
+        // When
+        val records = repository.observeRecords(yesterday, today).first()
+
+        // Then
+        assertThat(records.map(DailyRecord::date)).containsExactly(yesterday, today)
+        assertThat(records.first().glasses).containsExactly(aGlass("b"))
+    }
+
+    @Test
+    fun `given days logged over time, when observing the first record date, then should be the oldest one`() = runTest {
+        // Given
+        addGlass(today, aGlass("b"))
+        addGlass(yesterday, aGlass("a"))
+
+        // When
+        val firstDate = repository.observeFirstRecordDate().first()
+
+        // Then
+        assertThat(firstDate).isEqualTo(yesterday)
+    }
+
+    @Test
+    fun `given nothing logged, when observing the first record date, then should be null`() = runTest {
+        // When
+        val firstDate = repository.observeFirstRecordDate().first()
+
+        // Then
+        assertThat(firstDate).isNull()
     }
 
     @Test

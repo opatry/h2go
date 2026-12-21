@@ -62,6 +62,11 @@ class FakeDailyRecordRepository(
 ) : DailyRecordRepository {
     override fun observeRecord(date: LocalDate): Flow<DailyRecord?> = error("settings never read a day")
 
+    override fun observeRecords(from: LocalDate, to: LocalDate): Flow<List<DailyRecord>> =
+        error("settings never read a range of days")
+
+    override fun observeFirstRecordDate(): Flow<LocalDate?> = error("settings never read the first day")
+
     override suspend fun addGlass(date: LocalDate, target: Int, unit: VolumeUnit, glass: Glass) =
         error("settings never add a glass")
 
