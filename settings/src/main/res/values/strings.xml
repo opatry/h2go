@@ -28,7 +28,7 @@
     <string name="settings_glass_size_note">Used for the next glasses. The ones you logged keep their size.</string>
     <string name="settings_volume_unit">Volume unit</string>
     <string name="settings_reminders">Reminders</string>
-    <string name="settings_reminders_title">Drink reminders</string>
+    <string name="settings_reminders_title">Hydration reminders</string>
     <string name="settings_reminders_on">When nothing is logged for a while</string>
     <string name="settings_reminders_off">Off</string>
     <string name="settings_reminders_blocked">Your phone is blocking notifications for H₂Go!</string>

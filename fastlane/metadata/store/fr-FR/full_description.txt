@@ -1,4 +1,4 @@
-H₂Go! vous aide à boire assez d’eau sans y penser. Un verre bu ? Un appui, et c’est noté.
+H₂Go! vous aide à vous hydrater suffisamment sans y penser. Un verre d’eau ? Un appui, et c’est noté.
 
 Un appui, un verre
 Chaque verre bu se remplit à l’écran : vous voyez d’un coup d’œil combien il en reste pour atteindre votre objectif. Un appui de trop ? Retirez un verre tout aussi facilement.

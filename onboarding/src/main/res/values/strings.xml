@@ -29,7 +29,7 @@
     <string name="onboarding_preferences_volume_unit_title">Volume unit</string>
     <string name="onboarding_preferences_daily_target_title">Daily target</string>
     <string name="onboarding_preferences_glass_volume_title">Your usual glass</string>
-    <string name="onboarding_preferences_reminders_title">Remind me to drink</string>
+    <string name="onboarding_preferences_reminders_title">Remind me to stay hydrated</string>
     <string name="onboarding_preferences_reminders_later">You can turn this on later</string>
     <string name="onboarding_preferences_start_button">Start tracking</string>
 
