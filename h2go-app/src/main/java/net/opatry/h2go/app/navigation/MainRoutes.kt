@@ -23,6 +23,7 @@
 package net.opatry.h2go.app.navigation
 
 import androidx.navigation3.runtime.NavKey
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
 object MainRoutes {
@@ -33,5 +34,5 @@ object MainRoutes {
     data object History : NavKey
 
     @Serializable
-    data object PastDay : NavKey
+    data class PastDay(val date: LocalDate) : NavKey
 }

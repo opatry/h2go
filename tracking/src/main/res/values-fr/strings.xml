@@ -43,4 +43,8 @@
         <item quantity="one">%d jour dans l’objectif</item>
         <item quantity="other">%d jours dans l’objectif</item>
     </plurals>
+    <string name="tracking_edited_far_in_past">Vous avez modifié des données passées</string>
+    <string name="tracking_previous_day">Jour précédent</string>
+    <string name="tracking_next_day">Jour suivant</string>
+    <string name="tracking_open_day">Modifier ce jour</string>
 </resources>

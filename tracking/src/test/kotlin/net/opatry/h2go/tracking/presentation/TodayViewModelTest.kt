@@ -25,6 +25,8 @@ package net.opatry.h2go.tracking.presentation
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -227,5 +229,154 @@ class TodayViewModelTest {
 
         // Then
         assertThat(viewModel.uiState.value).isEqualTo(TodayUiState.Idle)
+    }
+
+    @Test
+    fun `given a past day, when loading it, then should show the arrows and allow the next day`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.loadDay(LocalDate(2026, 12, 14))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.date).isEqualTo(LocalDate(2026, 12, 14))
+        assertThat(viewModel.ready.showsNavigation).isTrue()
+        assertThat(viewModel.ready.canGoNext).isTrue()
+    }
+
+    @Test
+    fun `given today shown as a past day, when going next, then should not go to the future`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 21))
+        runCurrent()
+
+        // When
+        viewModel.showNextDay()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.date).isEqualTo(LocalDate(2026, 12, 21))
+        assertThat(viewModel.ready.canGoNext).isFalse()
+    }
+
+    @Test
+    fun `given a past day, when going to the previous day, then should show the day before`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 14))
+        runCurrent()
+
+        // When
+        viewModel.showPreviousDay()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.date).isEqualTo(LocalDate(2026, 12, 13))
+    }
+
+    @Test
+    fun `given a past day, when adding a glass, then should change only that day`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 14))
+        runCurrent()
+
+        // When
+        viewModel.addGlass()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.consumedVolume).isEqualTo(250)
+        assertThat(records.observeRecord(LocalDate(2026, 12, 21)).first()).isNull()
+    }
+
+    @Test
+    fun `given a day more than a week back, when editing it, then should send the edited event`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 13))
+        runCurrent()
+        val events = mutableListOf<TodayEvent>()
+        backgroundScope.launch { viewModel.events.collect(events::add) }
+
+        // When
+        viewModel.addGlass()
+        runCurrent()
+
+        // Then
+        assertThat(events).containsExactly(TodayEvent.EditedFarInPast)
+    }
+
+    @Test
+    fun `given a day exactly a week back, when editing it, then should send no event`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 14))
+        runCurrent()
+        val events = mutableListOf<TodayEvent>()
+        backgroundScope.launch { viewModel.events.collect(events::add) }
+
+        // When
+        viewModel.addGlass()
+        runCurrent()
+
+        // Then
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun `given today shown, when going to the previous or next day, then should stay on today`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+
+        // When
+        viewModel.showPreviousDay()
+        viewModel.showNextDay()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.date).isEqualTo(LocalDate(2026, 12, 21))
+        assertThat(viewModel.ready.showsNavigation).isFalse()
+    }
+
+    @Test
+    fun `given nothing loaded yet, when acting on glasses or days, then should do nothing`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.addGlass()
+        viewModel.removeGlass("any")
+        viewModel.showPreviousDay()
+        viewModel.showNextDay()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(TodayUiState.Idle)
+    }
+
+    @Test
+    fun `given a glass a week back or more, when removing it, then should send the edited event`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 13))
+        runCurrent()
+        viewModel.addGlass()
+        runCurrent()
+        val events = mutableListOf<TodayEvent>()
+        backgroundScope.launch { viewModel.events.collect(events::add) }
+
+        // When
+        viewModel.removeGlass(viewModel.ready.glasses.single().id)
+        runCurrent()
+
+        // Then
+        assertThat(events).containsExactly(TodayEvent.EditedFarInPast)
+        assertThat(viewModel.ready.consumedVolume).isEqualTo(0)
     }
 }
