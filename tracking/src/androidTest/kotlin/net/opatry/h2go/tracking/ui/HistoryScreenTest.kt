@@ -30,9 +30,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipeRight
@@ -84,6 +87,19 @@ class HistoryScreenTest {
 
         // Then
         assertThat(barOf(14).getUnclippedBoundsInRoot().height).isGreaterThan(150.dp)
+    }
+
+    @Test
+    fun givenAPeriodWithoutData_whenShown_thenItShouldShowItsEmptyStateAndNoBar() = runComposeUiTest {
+        // Given
+        val empty = week.copy(bars = week.bars.map { it.copy(consumedVolume = null) })
+
+        // When
+        setScreen({ empty })
+
+        // Then
+        onNodeWithText("Nothing logged in this period").assertIsDisplayed()
+        onAllNodes(hasClickAction() and hasContentDescription("December", substring = true)).assertCountEquals(0)
     }
 
     @Test
