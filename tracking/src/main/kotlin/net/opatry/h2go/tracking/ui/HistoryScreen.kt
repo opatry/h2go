@@ -57,6 +57,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
+import net.opatry.h2go.designsystem.component.H2GoEmptyState
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.volumeText
@@ -66,6 +67,7 @@ import net.opatry.h2go.tracking.presentation.HistoryRangeOption
 import net.opatry.h2go.tracking.presentation.HistoryUiState
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
 import net.opatry.h2go.tracking.ui.component.HistoryChart
+import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.ChevronLeft
 import net.opatry.lucideicons.ChevronRight
 import net.opatry.lucideicons.LucideIcons
@@ -173,13 +175,12 @@ private fun HistoryContent(
             )
             Summary(state, onOpenDay = callbacks.onOpenDay)
         } else {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(R.string.tracking_history_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-            }
+            H2GoEmptyState(
+                icon = LucideIcons.ChartColumnLight,
+                title = stringResource(R.string.tracking_history_empty),
+                description = stringResource(R.string.tracking_history_empty_description),
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }

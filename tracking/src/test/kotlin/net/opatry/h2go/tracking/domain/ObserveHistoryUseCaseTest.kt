@@ -149,6 +149,18 @@ class ObserveHistoryUseCaseTest {
     }
 
     @Test
+    fun `given a week without any record, when observing, then should give every day the current target`() = runTest {
+        // Given
+        val useCase = useCase()
+
+        // When
+        val history = useCase(december14thWeek, today).first()
+
+        // Then
+        assertThat(history.entries).allSatisfy { assertThat(it.target).isEqualTo(2000) }
+    }
+
+    @Test
     fun `given a past day with its own target, when observing, then should keep that target`() = runTest {
         // Given
         val useCase = useCase(

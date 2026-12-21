@@ -32,6 +32,7 @@
     <string name="tracking_history_previous">Previous period</string>
     <string name="tracking_history_next">Next period</string>
     <string name="tracking_history_empty">Nothing logged in this period</string>
+    <string name="tracking_history_empty_description">Log a glass today and your history appears here.</string>
     <string name="tracking_history_daily_average">Daily average: %1$s</string>
     <string name="tracking_history_no_value">no data</string>
     <string name="tracking_history_bar">%1$s: %2$s of %3$s</string>

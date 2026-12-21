@@ -25,6 +25,7 @@ const ICONS = {
   bell: "Bell",
   target: "Target",
   "chart-column": "ChartColumn",
+  "chart-column#light": "ChartColumnLight",
   "calendar-days": "CalendarDays",
   "arrow-left": "ArrowLeft",
   "chevron-left": "ChevronLeft",
