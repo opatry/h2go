@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,6 +55,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.tracking.presentation.HistoryBar
@@ -153,19 +155,25 @@ private fun BarColumn(
                 )
             }
         }
+        // A label may be wider than its column: it is centred on the column and never wrapped or cut.
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             textAlign = TextAlign.Center,
             maxLines = 1,
-            modifier = Modifier.height(LabelHeight).padding(top = LabelTopPadding),
+            softWrap = false,
+            overflow = TextOverflow.Visible,
+            modifier = Modifier
+                .height(LabelHeight)
+                .padding(top = LabelTopPadding)
+                .wrapContentWidth(Alignment.CenterHorizontally, unbounded = true),
         )
     }
 }
 
 @Composable
 private fun barColor(isSelected: Boolean, isMet: Boolean): Color = when {
-    isSelected -> MaterialTheme.colorScheme.tertiary
+    isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
     isMet -> MaterialTheme.colorScheme.primary
     else -> MaterialTheme.colorScheme.primaryContainer
 }
@@ -177,18 +185,33 @@ private fun TargetLines(
     color: Color,
     modifier: Modifier,
 ) {
-    // One horizontal segment per entry, at its own target, across the full width.
+    // One line per run of days sharing a target, so the dashes flow across the whole range.
     Canvas(modifier = modifier) {
         val columnWidth = size.width / max(1, bars.size)
         val path = Path()
-        bars.forEachIndexed { index, bar ->
-            if (bar.target != null) {
-                val y = size.height * (1 - bar.target.toFloat() / maxVolume)
-                val left = index * columnWidth
-                path.moveTo(left, y)
-                path.lineTo(left + columnWidth, y)
-            }
+        targetRuns(bars).forEach { run ->
+            val y = size.height * (1 - run.target.toFloat() / maxVolume)
+            path.moveTo(run.first * columnWidth, y)
+            path.lineTo((run.last + 1) * columnWidth, y)
         }
         drawPath(path = path, color = color, style = Stroke(width = TargetStrokeWidth.toPx(), pathEffect = TargetDash))
     }
+}
+
+/** Consecutive entries, from [first] to [last] included, that share the same [target]. */
+internal data class TargetRun(val first: Int, val last: Int, val target: Int)
+
+/** Groups the entries by the target they share: a run breaks where the target changes or an entry has none. */
+internal fun targetRuns(bars: List<HistoryBar>): List<TargetRun> {
+    val runs = mutableListOf<TargetRun>()
+    for (index in bars.indices) {
+        val target = bars[index].target ?: continue
+        val last = runs.lastOrNull()
+        if (last != null && last.last == index - 1 && last.target == target) {
+            runs[runs.lastIndex] = last.copy(last = index)
+        } else {
+            runs.add(TargetRun(first = index, last = index, target = target))
+        }
+    }
+    return runs
 }

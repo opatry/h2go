@@ -20,24 +20,22 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.app.dev.ui
+package net.opatry.h2go.settings.ui
 
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import net.opatry.lucideicons.LucideIcons
-import net.opatry.lucideicons.Settings
+import androidx.compose.ui.graphics.vector.ImageVector
 
-/** Entry to the developer menu, shown at the end of Settings in debug builds only. */
-@Composable
-fun DeveloperToolsRow(onOpen: () -> Unit) {
-    ListItem(
-        headlineContent = { Text("Developer tools") },
-        supportingContent = { Text("Debug build only") },
-        leadingContent = { Icon(LucideIcons.Settings, contentDescription = null) },
-        modifier = Modifier.clickable(onClick = onOpen),
-    )
-}
+/**
+ * Rows of a section shown at the end of Settings. Only debug builds provide one; release builds show nothing.
+ * The [title] and the row texts are given as they are shown: the section is not translated.
+ */
+data class DeveloperSection(
+    val title: String,
+    val items: List<DeveloperItem>,
+)
+
+data class DeveloperItem(
+    val icon: ImageVector,
+    val title: String,
+    val supporting: String?,
+    val onClick: () -> Unit,
+)

@@ -22,11 +22,11 @@
 
 package net.opatry.h2go.settings.navigation
 
-import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import net.opatry.h2go.settings.presentation.LegalLinks
 import net.opatry.h2go.settings.ui.CreditsScreen
+import net.opatry.h2go.settings.ui.DeveloperSection
 import net.opatry.h2go.settings.ui.SettingsScreen
 
 /**
@@ -41,7 +41,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
     onOpenUrl: (String) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
-    developerSection: (@Composable () -> Unit)? = null,
+    developerSection: DeveloperSection? = null,
 ) {
     entry<SettingsRoutes.Settings> {
         SettingsScreen(

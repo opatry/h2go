@@ -23,11 +23,11 @@
 package net.opatry.h2go.app.dev
 
 import android.content.Context
-import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import net.opatry.h2go.app.data.DATABASE_NAME
+import net.opatry.h2go.settings.ui.DeveloperSection
 import org.koin.core.module.Module
 
 // Release builds ship no developer tools: no menu, no fake data, always the user's database.
@@ -38,4 +38,4 @@ internal fun databaseName(context: Context): String = DATABASE_NAME
 
 fun EntryProviderScope<NavKey>.devToolsEntries(backStack: NavBackStack<NavKey>) = Unit
 
-fun devToolsSettingsSection(backStack: NavBackStack<NavKey>): (@Composable () -> Unit)? = null
+fun devToolsSettingsSection(backStack: NavBackStack<NavKey>): DeveloperSection? = null

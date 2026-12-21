@@ -63,6 +63,7 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.app.dev.DevToolsKt",
     "net.opatry.h2go.app.dev.data.DevDataSets*",
     "net.opatry.h2go.app.dev.data.AppRestartKt",
+    "net.opatry.h2go.app.dev.data.FakeDataReceiver*",
     "net.opatry.h2go.app.ComposableSingletons*",
     "net.opatry.h2go.app.H2GoApplication",
     // drives the platform splash screen view, needs an Android runtime; its timing is tested on its own

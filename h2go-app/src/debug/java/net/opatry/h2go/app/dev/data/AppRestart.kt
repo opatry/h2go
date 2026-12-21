@@ -24,19 +24,15 @@ package net.opatry.h2go.app.dev.data
 
 import android.content.Context
 import android.content.Intent
-import android.os.Handler
-import android.os.Looper
-import kotlin.system.exitProcess
-
-private const val RESTART_DELAY_MILLIS = 300L
+import android.os.Process
 
 /**
- * Relaunches the app so the database of the chosen data set opens. Debug builds only: a switch of data set is rare
- * and the simplest reliable way to drop the open database.
+ * Relaunches the app so the database of the chosen data set opens. The new task is started first, then this process
+ * is killed: the launch is owned by the system, so it survives. Same approach as the family app's mock switch.
  */
 fun restartApp(context: Context) {
     val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
     context.startActivity(intent)
-    Handler(Looper.getMainLooper()).postDelayed({ exitProcess(0) }, RESTART_DELAY_MILLIS)
+    Process.killProcess(Process.myPid())
 }

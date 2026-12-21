@@ -23,7 +23,6 @@
 package net.opatry.h2go.app.dev
 
 import android.content.Context
-import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -32,7 +31,10 @@ import net.opatry.h2go.app.dev.data.DevDataSets
 import net.opatry.h2go.app.dev.data.FAKE_DATABASE_NAME
 import net.opatry.h2go.app.dev.data.isFakeDataEnabled
 import net.opatry.h2go.app.dev.ui.DevMenuScreen
-import net.opatry.h2go.app.dev.ui.DeveloperToolsRow
+import net.opatry.h2go.settings.ui.DeveloperItem
+import net.opatry.h2go.settings.ui.DeveloperSection
+import net.opatry.lucideicons.LucideIcons
+import net.opatry.lucideicons.Settings
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
@@ -58,6 +60,14 @@ fun EntryProviderScope<NavKey>.devToolsEntries(backStack: NavBackStack<NavKey>) 
     }
 }
 
-fun devToolsSettingsSection(backStack: NavBackStack<NavKey>): (@Composable () -> Unit)? = {
-    DeveloperToolsRow(onOpen = { backStack.add(DevMenuRoute) })
-}
+fun devToolsSettingsSection(backStack: NavBackStack<NavKey>): DeveloperSection = DeveloperSection(
+    title = "Development",
+    items = listOf(
+        DeveloperItem(
+            icon = LucideIcons.Settings,
+            title = "Developer tools",
+            supporting = "Fake data and design system",
+            onClick = { backStack.add(DevMenuRoute) },
+        ),
+    ),
+)
