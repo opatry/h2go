@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -55,6 +56,7 @@ class HistoryViewModel(
     private val selection = MutableStateFlow(Selection(HistoryRange.Week, start = null))
     private val selectedDate = MutableStateFlow<LocalDate?>(null)
     private var shown: History? = null
+    private var today: LocalDate? = null
 
     private var observeJob: Job? = null
 
@@ -63,6 +65,7 @@ class HistoryViewModel(
         observeJob?.cancel()
         observeJob = viewModelScope.launch {
             observeCurrentDateUseCase()
+                .onEach { today = it }
                 .flatMapLatest { today ->
                     selection.flatMapLatest { current ->
                         val period = observeHistoryUseCase.periodOf(current.range, current.start ?: today)
@@ -79,8 +82,16 @@ class HistoryViewModel(
 
     fun selectRange(range: HistoryRangeOption) {
         val history = shown ?: return
+        val today = today ?: return
         selectedDate.value = null
-        selection.update { Selection(range.toDomain(), start = history.period.start) }
+        // Coming from a year, the year's own first month would be an arbitrary jump: stay on its latest month,
+        // which is the current one when the year is the current year.
+        val anchor = if (history.period.range == HistoryRange.Year) {
+            minOf(history.period.end, today)
+        } else {
+            history.period.start
+        }
+        selection.update { Selection(range.toDomain(), start = anchor) }
     }
 
     fun showPrevious() {

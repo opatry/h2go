@@ -186,6 +186,23 @@ class HistoryViewModelTest {
         }
 
     @Test
+    fun `given a year, when switching to month, then should show the current month, not January`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadHistory()
+        runCurrent()
+        viewModel.selectRange(HistoryRangeOption.Year)
+        runCurrent()
+
+        // When
+        viewModel.selectRange(HistoryRangeOption.Month)
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 12, 1))
+    }
+
+    @Test
     fun `given a week, when switching to month, then should show the month of its first day`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()
