@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -40,34 +38,20 @@ import androidx.compose.ui.unit.dp
 import net.opatry.h2go.R
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoTopBar
-import net.opatry.lucideicons.LucideIcons
-import net.opatry.lucideicons.Settings
 
 /**
- * Stands in for a screen that is not built yet. Shows its title and that it is coming,
- * and keeps the way to settings open from the main screen.
+ * Stands in for a screen that is not built yet. Shows its title and that it is coming.
  */
 @Composable
 fun PlaceholderScreen(
     title: String,
     onBack: (() -> Unit)? = null,
-    onOpenSettings: (() -> Unit)? = null,
 ) {
     Scaffold(
         topBar = {
             H2GoTopBar(
                 title = title,
                 onBack = onBack,
-                actions = {
-                    if (onOpenSettings != null) {
-                        IconButton(onClick = onOpenSettings) {
-                            Icon(
-                                imageVector = LucideIcons.Settings,
-                                contentDescription = stringResource(R.string.placeholder_settings),
-                            )
-                        }
-                    }
-                },
             )
         },
     ) { innerPadding ->
@@ -94,6 +78,6 @@ fun PlaceholderScreen(
 @Composable
 private fun PlaceholderScreenPreview() {
     H2GoTheme {
-        PlaceholderScreen(title = "Today", onOpenSettings = {})
+        PlaceholderScreen(title = "History", onBack = {})
     }
 }

@@ -22,6 +22,7 @@
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.jetbrains.kotlin.compose.compiler)
     alias(libs.plugins.ksp)
 }
 
@@ -33,11 +34,17 @@ android {
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
 
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
         consumerProguardFiles("consumer-rules.pro")
     }
 
     kotlin {
         jvmToolchain(17)
+    }
+
+    buildFeatures {
+        compose = true
     }
 }
 
@@ -45,12 +52,27 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
     // dates are part of the public API of this module
     api(libs.kotlinx.datetime)
+    implementation(projects.designSystem)
+    implementation(projects.lucideIcons)
     implementation(projects.preferences)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.room.common)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.core)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.graphics)
+    implementation(libs.androidx.ui.tooling.preview.android)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+
+    debugImplementation(platform(libs.compose.bom))
+    debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     kspTest(libs.androidx.room.compiler)
 
@@ -61,4 +83,11 @@ dependencies {
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testRuntimeOnly(libs.androidx.sqlite.jvm)
     testImplementation(libs.koin.test)
+    testImplementation(projects.testUtil)
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.junit4)
+    androidTestImplementation(libs.assertj.core)
 }

@@ -9,7 +9,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 
 - `:h2go-app` — the application: UI, navigation, DI, persistence, widget.
 - `:onboarding` — onboarding feature module.
-- `:tracking` — daily records and glasses: persistence and use cases. Settings go through its `ApplyPreferencesUseCase`, which keeps the target of today in step.
+- `:tracking` — daily records and glasses: persistence, use cases and the Today screen. Settings go through its `ApplyPreferencesUseCase`, which keeps the target of today in step.
 - `:preferences` — preferences feature module.
 - `:design-system` — `H2GoTheme`: brand colors, fonts and typography. Brand reference: `design/brand.html`.
 - `:lucide-icons` — generated `ImageVector` extension properties for Lucide icons.

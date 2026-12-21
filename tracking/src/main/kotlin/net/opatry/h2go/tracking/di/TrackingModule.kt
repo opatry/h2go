@@ -33,7 +33,9 @@ import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.RestoreGlassUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
+import net.opatry.h2go.tracking.presentation.TodayViewModel
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.time.Clock
@@ -52,4 +54,6 @@ val trackingModule = module {
     singleOf(::RemoveGlassUseCase)
     singleOf(::RestoreGlassUseCase)
     singleOf(::ApplyPreferencesUseCase)
+
+    viewModelOf(::TodayViewModel)
 }

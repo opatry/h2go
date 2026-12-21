@@ -85,16 +85,17 @@ Full reference: `design/brand.html`.
     *   **Acceptance Criteria:**
         *   The UI displays one filled glass icon for each `glassVolume` I have consumed. The consumed volume (e.g., "25 cl") is displayed below each filled glass.
         *   The UI displays empty glass icons up to my daily target.
-        *   A special glass icon with a "+" symbol is always visible at the end of the glass list.
+        *   When the target is not a multiple of the glass volume, the last empty glass goes over it.
+        *   A button at the bottom always offers to add a glass and shows its volume.
 *   **FS-2.2: Add Water:** As a user, I want to add one glass of water to my daily total with a single tap.
     *   **Acceptance Criteria:**
-        *   Tapping the "+" glass icon increments my `consumedVolume` by the configured `glassVolume`.
+        *   Tapping the bottom button or an empty glass logs one glass of the configured `glassVolume`.
         *   If there are empty glasses, the first empty glass visually transforms into a filled glass.
-        *   If all target glasses are full, a new filled glass is added to the list before the "+" icon.
+        *   If all target glasses are full, a new filled glass is added at the end of the list.
 *   **FS-2.3: Remove Water:** As a user, I want to be able to remove one glass of water in case of a mistake.
     *   **Acceptance Criteria:**
-        *   Tapping a "filled" glass icon prompts for confirmation (e.g., an alert dialog: "Remove one glass?").
-        *   Upon confirmation, the `consumedVolume` is decremented by `glassVolume` and the last filled glass visually transforms into an empty glass (or is removed if it was an "extra" glass).
+        *   Tapping a filled glass removes that glass at once, with the volume it was logged with. It becomes an empty glass, or disappears if it was an "extra" glass.
+        *   A snackbar offers to undo, which puts the glass back at its place.
 *   **FS-2.4: Motivational Messages:** As a user, I want to receive positive feedback to stay motivated.
     *   **Acceptance Criteria:**
         *   When `consumedVolume` >= `targetVolume`, a celebratory message is displayed (e.g., "Goal reached! You're awesome!").
@@ -231,7 +232,7 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
 | ID       | Feature                   | Verification Steps                                                                                                                                                                                                           | Status                |
 |----------|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
 | **QA-1** | Initial Setup             | 1. Launch app first time. 2. Verify onboarding appears. 3. Verify config screen appears. 4. Set unit to 'oz', target to 64, glass to 8. 5. Save and verify main screen reflects these settings.                              | `[ ] PASS` `[ ] FAIL` |
-| **QA-2** | Add/Remove Water (App)    | 1. On main screen, tap '+'. 2. Verify one glass fills and total volume updates. 3. Tap a filled glass. 4. Verify confirmation appears. 5. Confirm and verify glass becomes empty and total decrements.                       | `[ ] PASS` `[ ] FAIL` |
+| **QA-2** | Add/Remove Water (App)    | 1. On main screen, tap the add button. 2. Verify one glass fills and total volume updates. 3. Tap a filled glass. 4. Verify it becomes empty, total decrements and a snackbar offers Undo. 5. Tap Undo and verify glass and total are back.                       | `[ ] PASS` `[ ] FAIL` |
 | **QA-3** | Add/Remove Water (Widget) | 1. Add widget to home screen. 2. Tap '+' on widget. 3. Verify widget UI updates. 4. Open app and verify data is consistent. 5. Tap '-' on widget and verify both widget and app update.                                      | `[ ] PASS` `[ ] FAIL` |
 | **QA-4** | History Graph             | 1. Add data for several days. 2. Go to history screen. 3. Verify bar chart shows correct data. 4. Change target in settings. 5. Add water for today. 6. Verify graph shows old target for old days and new target for today. | `[ ] PASS` `[ ] FAIL` |
 | **QA-5** | History Navigation        | 1. In history, switch between Week/Month/Year views. 2. Verify date range and graph update correctly. 3. Use prev/next arrows and verify navigation.                                                                         | `[ ] PASS` `[ ] FAIL` |
