@@ -29,6 +29,8 @@ Checklist for a screen. CODING_GUIDELINES has the full rules; this is the order 
 
 - Stateful entry point (`koinViewModel()` + `collectAsStateWithLifecycle()`) delegating to a stateless `internal` composable taking `(uiState, callbacks…)`.
 - Previews on the stateless composable, one per `UiState` variant, light and dark.
+- `H2GoScaffold` for the screen, `H2GoListGroup` with `ListItem` for rows, `H2GoImmersive` for a full-screen dark background.
+- Changes between `UiState` variants, and content that comes and goes, are animated: follow the `compose-motion` skill.
 
 ## Tests
 

@@ -38,9 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,7 +53,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.component.H2GoListGroup
+import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoTopBar
+import net.opatry.h2go.designsystem.component.h2goListItemColors
 import net.opatry.h2go.settings.R
 import net.opatry.h2go.settings.presentation.Credit
 import net.opatry.h2go.settings.presentation.CreditGroup
@@ -94,7 +95,7 @@ internal fun CreditsScreen(
     val listState = rememberLazyListState()
     val topBarLifted by remember { derivedStateOf { listState.canScrollBackward } }
 
-    Scaffold(
+    H2GoScaffold(
         topBar = {
             H2GoTopBar(
                 title = stringResource(R.string.credits_title),
@@ -102,13 +103,11 @@ internal fun CreditsScreen(
                 onBack = onBack,
             )
         },
-    ) { innerPadding ->
+    ) { bottomPadding ->
         LazyColumn(
-            modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = bottomPadding),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (uiState is CreditsUiState.Ready) {
@@ -146,27 +145,27 @@ private fun CreditGroupCard(
             }
             Text(text = group.maker, style = MaterialTheme.typography.titleSmall)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-            group.credits.forEachIndexed { index, credit ->
-                ListItem(
-                    onClick = { onOpenUrl(credit.url) },
-                    supportingContent = { Text(text = credit.description) },
-                    overlineContent = { Text(text = credit.license) },
-                    trailingContent = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            credit.version?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
-                            Icon(imageVector = LucideIcons.ExternalLink, contentDescription = null)
-                        }
-                    },
-                    shapes = ListItemDefaults.segmentedShapes(index = index, count = group.credits.size),
-                    colors = ListItemDefaults.segmentedColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                ) {
-                    Text(text = credit.name)
+        H2GoListGroup {
+            group.credits.forEach { credit ->
+                row { shapes ->
+                    ListItem(
+                        onClick = { onOpenUrl(credit.url) },
+                        supportingContent = { Text(text = credit.description) },
+                        overlineContent = { Text(text = credit.license) },
+                        trailingContent = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                credit.version?.let { Text(text = it, style = MaterialTheme.typography.bodySmall) }
+                                Icon(imageVector = LucideIcons.ExternalLink, contentDescription = null)
+                            }
+                        },
+                        shapes = shapes,
+                        colors = h2goListItemColors(),
+                    ) {
+                        Text(text = credit.name)
+                    }
                 }
             }
         }

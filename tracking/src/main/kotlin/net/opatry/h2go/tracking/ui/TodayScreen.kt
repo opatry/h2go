@@ -12,16 +12,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
@@ -30,7 +25,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -62,8 +56,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
+import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
+import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.tracking.R
@@ -89,9 +85,6 @@ object TodayScreenTestTag {
     const val EMPTY_GLASS = "TODAY_EMPTY_GLASS"
 }
 
-/** How long a glass takes to fill or to empty. */
-@VisibleForTesting
-const val FILL_DURATION_MILLIS = 600
 private val GlassCellMinWidth = 76.dp
 private val GlassCellMinHeight = 96.dp
 
@@ -174,12 +167,12 @@ internal fun DayScreen(
     }
     Box(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
         WaterBackground(level = waterLevel, modifier = Modifier.matchParentSize())
-        Scaffold(
+        H2GoScaffold(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
             topBar = topBar,
             snackbarHost = { SnackbarHost(snackbarHostState) },
-            bottomBar = {
+            bottomAction = {
                 when (uiState) {
                     TodayUiState.Idle -> Unit
                     is TodayUiState.Ready -> AddGlassButton(
@@ -188,16 +181,15 @@ internal fun DayScreen(
                     )
                 }
             },
-            contentWindowInsets = WindowInsets.safeDrawing,
-        ) { innerPadding ->
+        ) { bottomPadding ->
             when (uiState) {
-                TodayUiState.Idle -> Box(modifier = Modifier.padding(innerPadding).fillMaxSize())
+                TodayUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
                 is TodayUiState.Ready -> GlassGrid(
                     showDate = showDate,
                     state = uiState,
                     onAddGlass = onAddGlass,
                     onRemoveGlass = onRemoveGlass,
-                    modifier = Modifier.padding(innerPadding).fillMaxSize(),
+                    modifier = Modifier.padding(bottom = bottomPadding).fillMaxSize(),
                 )
             }
         }
@@ -212,10 +204,7 @@ private fun AddGlassButton(
     H2GoButton(
         onClick = onClick,
         modifier = Modifier
-            .windowInsetsPadding(
-                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp)
             .fillMaxWidth()
             .testTag(ADD_BUTTON),
     ) {
@@ -278,7 +267,7 @@ private fun LazyGridItemScope.FullGlass(
     val scope = rememberCoroutineScope()
     var isRemoving by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (isNew) fillLevel.animateTo(1f, tween(FILL_DURATION_MILLIS))
+        if (isNew) fillLevel.animateTo(1f, tween(H2GoMotion.FILL))
     }
     GlassCell(
         fillLevel = { fillLevel.value },
@@ -288,7 +277,7 @@ private fun LazyGridItemScope.FullGlass(
             if (!isRemoving) {
                 isRemoving = true
                 scope.launch {
-                    fillLevel.animateTo(0f, tween(FILL_DURATION_MILLIS))
+                    fillLevel.animateTo(0f, tween(H2GoMotion.FILL))
                     onRemove()
                 }
             }

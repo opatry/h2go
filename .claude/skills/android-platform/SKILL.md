@@ -15,4 +15,5 @@ Checklist for platform integration. Platform APIs go through one wrapper; screen
 - **Feedback:** Snackbar, not Toast.
 - **Clipboard:** `LocalClipboard`.
 - **Window size:** size from the window, not the configuration.
-- **System bars:** one owner for the icon color.
+- **System bars:** `MainNavigation` is the only owner of the status bar icon color. Screens never set it.
+- **Immersive screen** (dark background in both themes, such as Welcome): wrap its content in `H2GoImmersive`, which provides the dark colors and the content color, and add its route to `immersiveRoutes` in `MainNavigation`, which makes the status bar icons light.

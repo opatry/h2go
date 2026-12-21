@@ -27,15 +27,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import net.opatry.h2go.designsystem.component.H2GoEmptyState
+import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.volumeText
@@ -111,13 +109,12 @@ internal fun HistoryScreen(
     onOpenDay: (LocalDate) -> Unit,
     onBack: () -> Unit,
 ) {
-    Scaffold(
+    H2GoScaffold(
         topBar = {
             H2GoTopBar(title = stringResource(R.string.tracking_history), onBack = onBack)
         },
-        contentWindowInsets = WindowInsets.safeDrawing,
-    ) { innerPadding ->
-        val modifier = Modifier.padding(innerPadding).fillMaxSize()
+    ) { bottomPadding ->
+        val modifier = Modifier.padding(bottom = bottomPadding).fillMaxSize()
         when (uiState) {
             HistoryUiState.Idle -> Box(modifier = modifier)
             is HistoryUiState.Ready -> HistoryContent(
@@ -160,7 +157,7 @@ private fun HistoryContent(
 ) {
     val formatters = rememberHistoryFormatters()
     Column(
-        modifier = modifier.padding(horizontal = ContentPadding).padding(top = 8.dp, bottom = 24.dp),
+        modifier = modifier.padding(horizontal = ContentPadding).padding(top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         H2GoSegmentedControl(

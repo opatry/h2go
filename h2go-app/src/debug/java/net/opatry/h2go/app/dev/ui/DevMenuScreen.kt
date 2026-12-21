@@ -22,24 +22,37 @@
 
 package net.opatry.h2go.app.dev.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.app.dev.DevMenuViewModel
 import net.opatry.h2go.app.dev.data.restartApp
+import net.opatry.h2go.designsystem.H2GoMotion
+import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoTopBar
+import net.opatry.lucideicons.LucideIcons
+import net.opatry.lucideicons.Moon
+import net.opatry.lucideicons.Sun
 import org.koin.compose.viewmodel.koinViewModel
 
 /** The developer menu, reached from Settings in debug builds. */
@@ -69,10 +82,26 @@ internal fun DevMenuContent(
     onResetOnboarding: () -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
-    Scaffold(
-        topBar = { H2GoTopBar(title = "Developer tools", onBack = onBack) },
-    ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
+    val isAppDark = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE
+    var isCatalogueDark by rememberSaveable { mutableStateOf(isAppDark) }
+    H2GoScaffold(
+        topBar = {
+            H2GoTopBar(
+                title = "Developer tools",
+                onBack = onBack,
+                actions = {
+                    AnimatedVisibility(
+                        visible = DevTab.entries[selectedTab] == DevTab.DesignSystem,
+                        enter = fadeIn(tween(H2GoMotion.SHORT)),
+                        exit = fadeOut(tween(H2GoMotion.SHORT)),
+                    ) {
+                        CatalogueThemeToggle(isDark = isCatalogueDark, onToggle = { isCatalogueDark = !isCatalogueDark })
+                    }
+                },
+            )
+        },
+    ) { bottomPadding ->
+        Column(modifier = Modifier.fillMaxSize()) {
             PrimaryTabRow(selectedTabIndex = selectedTab) {
                 DevTab.entries.forEachIndexed { index, tab ->
                     Tab(
@@ -88,12 +117,28 @@ internal fun DevMenuContent(
                     isBusy = isBusy,
                     onSetFakeData = onSetFakeData,
                     onResetOnboarding = onResetOnboarding,
+                    bottomPadding = bottomPadding,
                 )
-                DevTab.DesignSystem -> DesignSystemTab()
+                DevTab.DesignSystem -> DesignSystemTab(isDark = isCatalogueDark, bottomPadding = bottomPadding)
             }
         }
     }
 }
+
+/** Switches the theme of the catalogue only: the rest of the app keeps its own. */
+@Composable
+private fun CatalogueThemeToggle(isDark: Boolean, onToggle: () -> Unit) {
+    IconButton(onClick = onToggle) {
+        Crossfade(targetState = isDark, animationSpec = tween(H2GoMotion.SHORT), label = "catalogueTheme") { dark ->
+            Icon(
+                imageVector = if (dark) LucideIcons.Sun else LucideIcons.Moon,
+                contentDescription = if (dark) "Show components in light theme" else "Show components in dark theme",
+            )
+        }
+    }
+}
+
+private const val DARK_LUMINANCE = 0.5f
 
 private enum class DevTab(val label: String) {
     Tooling("Tooling"),

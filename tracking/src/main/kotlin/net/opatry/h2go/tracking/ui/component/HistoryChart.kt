@@ -59,12 +59,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
+import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.tracking.presentation.HistoryBar
 import kotlin.math.max
 
 private const val BAR_WIDTH_FRACTION = 0.7f
 private const val TARGET_DASH_LENGTH = 10f
-private const val GROW_DURATION_MILLIS = 600
 private val BarHorizontalPadding = 2.dp
 private val BarCornerRadius = 4.dp
 private val LabelHeight = 24.dp
@@ -133,7 +133,7 @@ private fun BarColumn(
     val targetFraction = if (isOnScreen && consumed != null) consumed.toFloat() / maxVolume else 0f
     val fraction by animateFloatAsState(
         targetValue = targetFraction,
-        animationSpec = tween(durationMillis = GROW_DURATION_MILLIS),
+        animationSpec = tween(durationMillis = H2GoMotion.FILL),
         label = "barFraction",
     )
     Column(

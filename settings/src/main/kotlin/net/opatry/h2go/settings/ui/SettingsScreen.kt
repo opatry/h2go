@@ -27,13 +27,11 @@ package net.opatry.h2go.settings.ui
 import android.content.ClipData
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -45,12 +43,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemColors
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -72,16 +67,20 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.component.H2GoListGroup
+import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.ReminderFrequencySlider
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.designsystem.component.h2goListItemColors
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.settings.R
 import net.opatry.h2go.settings.presentation.SettingsUiState
@@ -179,7 +178,7 @@ internal fun SettingsScreen(
     val scrollState = rememberScrollState()
     val topBarLifted by remember { derivedStateOf { scrollState.value > 0 } }
 
-    Scaffold(
+    H2GoScaffold(
         topBar = {
             H2GoTopBar(
                 title = stringResource(R.string.settings_title),
@@ -188,10 +187,10 @@ internal fun SettingsScreen(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { innerPadding ->
+    ) { bottomPadding ->
         if (ready != null) {
             SettingsContent(
-                modifier = Modifier.padding(innerPadding),
+                bottomPadding = bottomPadding,
                 scrollState = scrollState,
                 ready = ready,
                 appVersion = appVersion,
@@ -235,7 +234,7 @@ private enum class SettingsSheet {
 @Suppress("LongParameterList")
 @Composable
 private fun SettingsContent(
-    modifier: Modifier,
+    bottomPadding: Dp,
     ready: SettingsUiState.Ready,
     scrollState: ScrollState,
     appVersion: String,
@@ -250,12 +249,13 @@ private fun SettingsContent(
 ) {
     val preferences = ready.preferences
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = bottomPadding),
     ) {
-        SettingsGroup(title = stringResource(R.string.settings_hydration)) {
+        H2GoListGroup(title = stringResource(R.string.settings_hydration)) {
             row { shapes ->
                 SettingsItem(
                     icon = LucideIcons.Target,
@@ -285,7 +285,7 @@ private fun SettingsContent(
             }
         }
 
-        SettingsGroup(title = stringResource(R.string.settings_reminders)) {
+        H2GoListGroup(title = stringResource(R.string.settings_reminders)) {
             row { shapes ->
                 ReminderItem(
                     isEnabled = preferences.areNotificationsEnabled,
@@ -316,7 +316,7 @@ private fun SettingsContent(
             }
         }
 
-        SettingsGroup(title = stringResource(R.string.settings_appearance)) {
+        H2GoListGroup(title = stringResource(R.string.settings_appearance)) {
             row { shapes ->
                 SettingsItem(
                     icon = themeIcon(ready.themeChoice),
@@ -328,7 +328,7 @@ private fun SettingsContent(
             }
         }
 
-        SettingsGroup(title = stringResource(R.string.settings_about)) {
+        H2GoListGroup(title = stringResource(R.string.settings_about)) {
             row { shapes ->
                 SettingsItem(
                     icon = LucideIcons.Info,
@@ -360,7 +360,7 @@ private fun SettingsContent(
             }
         }
         developerSection?.let { section ->
-            SettingsGroup(title = section.title) {
+            H2GoListGroup(title = section.title) {
                 section.items.forEach { item ->
                     row { shapes ->
                         SettingsItem(
@@ -447,58 +447,6 @@ private fun themeIcon(choice: ThemeChoice): ImageVector = when (choice) {
     ThemeChoice.Dark -> LucideIcons.Moon
 }
 
-/** Card colour of the rows in a settings or credits group. */
-@Composable
-internal fun segmentedRowColors(): ListItemColors =
-    ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-
-/** One row of a [SettingsGroup]. A hidden row keeps its slot in the group so it can animate out. */
-private data class SegmentedRow(
-    val visible: Boolean,
-    val content: @Composable (ListItemShapes) -> Unit,
-)
-
-/** Collects the rows of a [SettingsGroup]; each row is drawn with the shapes of its position among the visible rows. */
-private class SegmentedRows {
-    val rows = mutableListOf<SegmentedRow>()
-
-    fun row(visible: Boolean = true, content: @Composable (ListItemShapes) -> Unit) {
-        rows.add(SegmentedRow(visible, content))
-    }
-}
-
-@Composable
-private fun SettingsGroup(
-    title: String,
-    content: SegmentedRows.() -> Unit,
-) {
-    val rows = SegmentedRows().apply(content).rows
-    val visibleRows = rows.filter { it.visible }
-    Column(modifier = Modifier.padding(top = 16.dp)) {
-        Text(
-            text = title,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Column(
-            modifier = Modifier.animateContentSize(),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-        ) {
-            rows.forEach { row ->
-                val index = visibleRows.indexOf(row)
-                row.content(
-                    if (index >= 0) {
-                        ListItemDefaults.segmentedShapes(index = index, count = visibleRows.size)
-                    } else {
-                        ListItemDefaults.segmentedShapes(index = 0, count = 1)
-                    },
-                )
-            }
-        }
-    }
-}
-
 @Suppress("LongParameterList")
 @Composable
 private fun SettingsItem(
@@ -515,7 +463,7 @@ private fun SettingsItem(
         supportingContent = supporting?.let { { Text(text = it) } },
         trailingContent = trailing?.let { { Icon(imageVector = it, contentDescription = null) } },
         shapes = shapes,
-        colors = segmentedRowColors(),
+        colors = h2goListItemColors(),
     ) {
         Text(text = title)
     }
@@ -544,7 +492,7 @@ private fun ReminderItem(
             )
         },
         shapes = shapes,
-        colors = segmentedRowColors(),
+        colors = h2goListItemColors(),
         supportingContent = {
             Column {
                 Text(
@@ -626,18 +574,18 @@ private fun ThemeSheet(
     Column(modifier = Modifier.padding(horizontal = 24.dp).padding(top = 24.dp, bottom = 32.dp)) {
         Text(text = stringResource(R.string.settings_theme), style = MaterialTheme.typography.titleLarge)
         Spacer(modifier = Modifier.height(16.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-            ThemeChoice.entries.forEachIndexed { index, choice ->
-                ListItem(
-                    selected = choice == selected,
-                    onClick = { onSelected(choice) },
-                    leadingContent = { Icon(imageVector = themeIcon(choice), contentDescription = null) },
-                    shapes = ListItemDefaults.segmentedShapes(index = index, count = ThemeChoice.entries.size),
-                    colors = ListItemDefaults.segmentedColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer
-                    ),
-                ) {
-                    Text(text = stringResource(choice.nameRes))
+        H2GoListGroup {
+            ThemeChoice.entries.forEach { choice ->
+                row { shapes ->
+                    ListItem(
+                        selected = choice == selected,
+                        onClick = { onSelected(choice) },
+                        leadingContent = { Icon(imageVector = themeIcon(choice), contentDescription = null) },
+                        shapes = shapes,
+                        colors = h2goListItemColors(),
+                    ) {
+                        Text(text = stringResource(choice.nameRes))
+                    }
                 }
             }
         }

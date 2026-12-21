@@ -15,6 +15,12 @@ naming:
     ignoreAnnotated: ['Test', 'ParameterizedTest']
 
 style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'androidx.compose.material3.Scaffold'
+        reason: 'Use H2GoScaffold: it keeps the content away from the navigation bar.'
+    excludes: ['**/design-system/**']
   UnusedPrivateMember:
     active: true
     ignoreAnnotated: ['Preview', 'PreviewLightDark']

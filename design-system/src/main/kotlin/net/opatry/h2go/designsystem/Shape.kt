@@ -40,9 +40,12 @@ val H2GoShapes = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
-/** Sizes shared by the controls of the design system. */
+/** Sizes shared by the screens and the controls. */
 object H2GoDimens {
     val ActionHeight = 56.dp
+
+    /** Space between the end of a screen's content and the navigation bar, or the screen edge without one. */
+    val ScreenBottomSpacing = 24.dp
 }
 
 /** Corner radius of a shape token, as [Dp]. Motion that morphs corners reads it from here. */
