@@ -27,30 +27,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -66,7 +59,9 @@ import net.opatry.h2go.tracking.presentation.HistoryBar
 import net.opatry.h2go.tracking.presentation.HistoryRangeOption
 import net.opatry.h2go.tracking.presentation.HistoryUiState
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
+import net.opatry.h2go.tracking.ui.component.DailyStats
 import net.opatry.h2go.tracking.ui.component.HistoryChart
+import net.opatry.h2go.tracking.ui.component.SelectedDay
 import net.opatry.h2go.tracking.ui.component.SwipeablePeriod
 import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.ChevronLeft
@@ -78,7 +73,6 @@ import java.util.Locale
 
 private const val MONTH_LABEL_EVERY = 5
 private val ContentPadding = 16.dp
-private val SummarySpacing = 16.dp
 
 @Composable
 fun HistoryScreen(
@@ -166,7 +160,7 @@ private fun HistoryContent(
 ) {
     val formatters = rememberHistoryFormatters()
     Column(
-        modifier = modifier.padding(horizontal = ContentPadding, vertical = 8.dp),
+        modifier = modifier.padding(horizontal = ContentPadding).padding(top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         H2GoSegmentedControl(
@@ -183,6 +177,9 @@ private fun HistoryContent(
             onShowPrevious = callbacks.onShowPrevious,
             onShowNext = callbacks.onShowNext,
         )
+        if (state.hasData) {
+            DailyStats(state)
+        }
         SwipeablePeriod(
             periodKey = state.periodStart to state.range,
             canGoPrevious = state.canGoPrevious,
@@ -216,7 +213,7 @@ private fun HistoryContent(
             }
         }
         if (state.hasData) {
-            Summary(state, onOpenDay = callbacks.onOpenDay, onShowWeek = callbacks.onDrillDown)
+            SelectedDay(state, onOpenDay = callbacks.onOpenDay, onShowWeek = callbacks.onDrillDown)
         }
     }
 }
@@ -249,60 +246,6 @@ private fun PeriodNavigation(
             Icon(
                 imageVector = LucideIcons.ChevronRight,
                 contentDescription = stringResource(R.string.tracking_history_next),
-            )
-        }
-    }
-}
-
-@Composable
-private fun Summary(
-    state: HistoryUiState.Ready,
-    onOpenDay: (LocalDate) -> Unit,
-    onShowWeek: (LocalDate) -> Unit,
-) {
-    val selected = state.selectedBar
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        if (selected != null) {
-            Text(
-                text = volumeText(selected.consumedVolume ?: 0, state.isOunce),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(
-                text = stringResource(R.string.tracking_of_target, volumeText(selected.target ?: 0, state.isOunce)),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            // A month of the year view is not a day that can be edited.
-            if (state.range != HistoryRangeOption.Year) {
-                TextButton(onClick = { onOpenDay(selected.date) }) {
-                    Text(text = stringResource(R.string.tracking_open_day))
-                }
-            }
-            if (state.range == HistoryRangeOption.Month) {
-                TextButton(onClick = { onShowWeek(selected.date) }) {
-                    Text(text = stringResource(R.string.tracking_show_week))
-                }
-            }
-        }
-        Row {
-            val average = state.dailyAverage
-                ?.let { volumeText(it, state.isOunce) }
-                ?: stringResource(R.string.tracking_history_no_value)
-            Text(
-                text = stringResource(R.string.tracking_history_daily_average, average),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Spacer(modifier = Modifier.width(SummarySpacing))
-            Text(
-                text = pluralStringResource(
-                    R.plurals.tracking_history_days_on_target,
-                    state.daysOnTarget,
-                    state.daysOnTarget,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }

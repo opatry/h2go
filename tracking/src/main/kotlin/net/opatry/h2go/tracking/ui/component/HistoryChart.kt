@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -69,6 +70,9 @@ private val BarCornerRadius = 4.dp
 private val LabelHeight = 24.dp
 private val LabelTopPadding = 4.dp
 private val TargetStrokeWidth = 2.dp
+private val TargetHaloWidth = 5.dp
+private const val SELECTED_MARKER_FRACTION = 0.4f
+private val SelectedMarkerHeight = 3.dp
 private val TargetDash = PathEffect.dashPathEffect(floatArrayOf(TARGET_DASH_LENGTH, TARGET_DASH_LENGTH))
 
 /**
@@ -104,7 +108,7 @@ fun HistoryChart(
             TargetLines(
                 bars = bars,
                 maxVolume = maxVolume,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -149,13 +153,21 @@ private fun BarColumn(
                         .fillMaxHeight(fraction)
                         .padding(horizontal = BarHorizontalPadding)
                         .background(
-                            color = barColor(isSelected, isMet = bar.target != null && consumed >= bar.target),
+                            color = barColor(isMet = bar.target != null && consumed >= bar.target),
                             shape = RoundedCornerShape(topStart = BarCornerRadius, topEnd = BarCornerRadius),
                         ),
                 )
             }
         }
         // A label may be wider than its column: it is centred on the column and never wrapped or cut.
+        // Marks the selected column; the bar keeps its met or unmet colour.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(SELECTED_MARKER_FRACTION)
+                .height(SelectedMarkerHeight)
+                .clip(RoundedCornerShape(SelectedMarkerHeight / 2))
+                .background(if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent),
+        )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -172,11 +184,8 @@ private fun BarColumn(
 }
 
 @Composable
-private fun barColor(isSelected: Boolean, isMet: Boolean): Color = when {
-    isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
-    isMet -> MaterialTheme.colorScheme.primary
-    else -> MaterialTheme.colorScheme.primaryContainer
-}
+private fun barColor(isMet: Boolean): Color =
+    if (isMet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
 
 @Composable
 private fun TargetLines(
@@ -185,7 +194,9 @@ private fun TargetLines(
     color: Color,
     modifier: Modifier,
 ) {
-    // One line per run of days sharing a target, so the dashes flow across the whole range.
+    val halo = MaterialTheme.colorScheme.surface
+    // One line per run of days sharing a target, so the dashes flow across the whole range. A halo of the surface
+    // colour around the dashes keeps them readable on any bar.
     Canvas(modifier = modifier) {
         val columnWidth = size.width / max(1, bars.size)
         val path = Path()
@@ -194,6 +205,7 @@ private fun TargetLines(
             path.moveTo(run.first * columnWidth, y)
             path.lineTo((run.last + 1) * columnWidth, y)
         }
+        drawPath(path = path, color = halo, style = Stroke(width = TargetHaloWidth.toPx(), pathEffect = TargetDash))
         drawPath(path = path, color = color, style = Stroke(width = TargetStrokeWidth.toPx(), pathEffect = TargetDash))
     }
 }
