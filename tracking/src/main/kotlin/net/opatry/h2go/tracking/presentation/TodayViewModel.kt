@@ -108,7 +108,9 @@ class TodayViewModel(
         observeJob = viewModelScope.launch {
             observeCurrentDateUseCase()
                 .flatMapLatest { today ->
-                    observeDayUseCase(fixedDate ?: today).map { it.toUiState(today, isFixed = fixedDate != null) }
+                    // A future day cannot be shown: it falls back to today.
+                    val day = fixedDate?.coerceAtMost(today) ?: today
+                    observeDayUseCase(day).map { it.toUiState(today, isFixed = fixedDate != null) }
                 }
                 .collect { _uiState.value = it }
         }

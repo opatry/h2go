@@ -300,6 +300,20 @@ class TodayViewModelTest {
     }
 
     @Test
+    fun `given a future day requested, when loading it, then should show today instead`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.loadDay(LocalDate(2026, 12, 22))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.date).isEqualTo(LocalDate(2026, 12, 21))
+        assertThat(viewModel.ready.canGoNext).isFalse()
+    }
+
+    @Test
     fun `given a past day, when going to the previous day, then should show the day before`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()
