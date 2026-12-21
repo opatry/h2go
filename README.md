@@ -1,6 +1,6 @@
 [![MIT License](https://img.shields.io/badge/license-MIT-rgb%2813%2C71%2C161%29)](https://github.com/opatry/h2go/blob/main/LICENSE)
 [![Build & Test](https://github.com/opatry/h2go/actions/workflows/build.yml/badge.svg)](https://github.com/opatry/h2go/actions/workflows/build.yml)
-![Coverage 98%](https://img.shields.io/badge/Coverage-98%25-rgb%2860%2C179%2C113%29)
+![Coverage 97%](https://img.shields.io/badge/Coverage-97%25-rgb%2860%2C179%2C113%29)
 
 ---
 
