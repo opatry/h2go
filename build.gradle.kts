@@ -41,6 +41,7 @@ val koverProjects = listOf(
     projects.h2goApp,
     projects.preferences,
     projects.onboarding,
+    projects.tracking,
     projects.designSystem,
     projects.settings,
 )
@@ -62,6 +63,9 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.preference.data.*Dao",
     "net.opatry.h2go.preference.data.*Dao\$DefaultImpls",
     "net.opatry.h2go.preference.di.*",
+    "net.opatry.h2go.tracking.data.*Dao",
+    "net.opatry.h2go.tracking.data.*Dao\$DefaultImpls",
+    "net.opatry.h2go.tracking.di.*",
     "net.opatry.h2go.onboarding.di.*",
     "net.opatry.h2go.onboarding.navigation.*",
     "net.opatry.h2go.onboarding.ui.*",

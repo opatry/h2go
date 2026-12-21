@@ -35,4 +35,8 @@ val databaseTestModule = module {
     single {
         get<H2GoDatabase>().userPreferencesDao()
     }
+
+    single {
+        get<H2GoDatabase>().dailyRecordDao()
+    }
 }

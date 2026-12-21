@@ -28,6 +28,7 @@ import net.opatry.h2go.app.di.appModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.preference.di.preferencesModule
 import net.opatry.h2go.settings.di.settingsModule
+import net.opatry.h2go.tracking.di.trackingModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.androix.startup.KoinStartup
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -42,6 +43,7 @@ class H2GoApplication : Application(), KoinStartup {
             databaseModule,
             preferencesModule,
             onboardingModule,
+            trackingModule,
             settingsModule,
             appModule,
         )

@@ -27,16 +27,24 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import net.opatry.h2go.preference.data.UserPreferencesDao
 import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
+import net.opatry.h2go.tracking.data.DailyRecordDao
+import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
+import net.opatry.h2go.tracking.data.entity.GlassEntity
 
 @Database(
     entities = [
-        UserPreferencesEntity::class
+        UserPreferencesEntity::class,
+        DailyRecordEntity::class,
+        GlassEntity::class,
     ],
-    version = 2,
+    version = 3,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
     ],
 )
 abstract class H2GoDatabase : RoomDatabase() {
     abstract fun userPreferencesDao(): UserPreferencesDao
+
+    abstract fun dailyRecordDao(): DailyRecordDao
 }

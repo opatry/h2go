@@ -76,12 +76,12 @@ fun UserPreferences.withVolumeUnit(unit: VolumeUnit): UserPreferences {
     return copy(
         volumeUnit = unit,
         dailyTarget = snap(
-            value = convertVolume(dailyTarget, to = unit),
+            value = volumeUnit.convert(dailyTarget, to = unit),
             step = unit.dailyTargetStep,
             range = unit.dailyTargetRange,
         ),
         glassVolume = snap(
-            value = convertVolume(glassVolume, to = unit),
+            value = volumeUnit.convert(glassVolume, to = unit),
             step = unit.glassVolumeStep,
             range = unit.glassVolumeRange,
         ),
@@ -90,9 +90,11 @@ fun UserPreferences.withVolumeUnit(unit: VolumeUnit): UserPreferences {
 
 private const val MILLILITERS_PER_OUNCE = 29.5735
 
-private fun convertVolume(value: Int, to: VolumeUnit): Double = when (to) {
-    VolumeUnit.Milliliter -> value * MILLILITERS_PER_OUNCE
-    VolumeUnit.Oz -> value / MILLILITERS_PER_OUNCE
+/** Exact value of a [volume] in this unit once expressed in the unit [to]. Round it only to show it. */
+fun VolumeUnit.convert(volume: Int, to: VolumeUnit): Double = when {
+    this == to -> volume.toDouble()
+    to == VolumeUnit.Milliliter -> volume * MILLILITERS_PER_OUNCE
+    else -> volume / MILLILITERS_PER_OUNCE
 }
 
 private fun snap(value: Int, step: Int, range: IntRange): Int = snap(value.toDouble(), step, range)

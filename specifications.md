@@ -56,10 +56,15 @@ Full reference: `design/brand.html`.
 
 | Entity            | Description                                                                                                         | Attributes                                                                                                                                                                              |
 |-------------------|---------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Daily Record**  | Represents the user's water consumption for a single day.                                                           | `date` (Primary Key), `consumedVolume` (Double), `targetVolume` (Double), `unit` (String representation of an enum, e.g., "ml", "oz")                                                   |
+| **Daily Record**  | A day on which the user logged water, with the target that applied that day.                                        | `date` (Primary Key), `target` (Int), `unit` (String representation of an enum, e.g., "ml", "oz")                                                                                       |
+| **Glass**         | One glass logged on a day.                                                                                          | `id` (PK, unique across devices), `date` (Daily Record), `volume` (Int), `unit` (as above), `loggedAt` (time), `isRemoved` (Boolean), `updatedAt` (time)                                |
 | **User Settings** | Stores the user's personalized configuration. This will be a singleton entity in the database (i.e., only one row). | `id` (PK), `currentDailyTarget` (Double), `glassVolume` (Double), `volumeUnit` (String representation of an enum), `notificationsEnabled` (Boolean), `notificationFrequencyHours` (Int) |
 
-**Note on Target Volume:** To meet the requirement of preserving historical targets, the `targetVolume` and `unit` at the time of consumption are stored directly within the `DailyRecord`. When a new `DailyRecord` is created for the day, it copies the current values from `UserSettings`.
+**Note on Target:** To meet the requirement of preserving historical targets, the `target` and `unit` are stored within the Daily Record. When a new Daily Record is created for the day, it copies the current values from User Settings.
+
+**Note on Consumed Volume:** The volume consumed on a day is computed from its glasses. Each glass keeps the volume and unit it was logged with, so changing the glass size or the unit never alters it. Volumes are converted to the current unit when they are shown.
+
+**Note on Removed Glasses:** A removed glass is kept and flagged, so sync does not bring it back.
 
 ## 4. Functional Specifications (User Stories)
 

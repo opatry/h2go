@@ -23,6 +23,7 @@
 package net.opatry.h2go.preference.domain
 
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
@@ -105,6 +106,26 @@ class VolumeUnitTest {
         assertThat(result.dailyTarget).isEqualTo(2000)
         assertThat(result.glassVolume).isEqualTo(250)
         assertThat(result.notificationsFrequency).isEqualTo(3.hours)
+    }
+
+    @ParameterizedTest(name = "given {0} {1}, when converting to {2}, then should be {3}")
+    @CsvSource(
+        "8,Oz,Milliliter,236.588",
+        "250,Milliliter,Oz,8.45351",
+        "250,Milliliter,Milliliter,250",
+        "8,Oz,Oz,8",
+    )
+    fun `given a volume, when converting it, then should not round it`(
+        volume: Int,
+        from: VolumeUnit,
+        to: VolumeUnit,
+        expected: Double,
+    ) {
+        // When
+        val result = from.convert(volume, to)
+
+        // Then
+        assertThat(result).isCloseTo(expected, within(0.0001))
     }
 
     @Test

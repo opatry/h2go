@@ -36,6 +36,7 @@ import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
 import net.opatry.h2go.onboarding.ui.WelcomeScreenTestTag.CONTINUE_BUTTON
 import net.opatry.h2go.preference.di.preferencesModule
 import net.opatry.h2go.settings.di.settingsModule
+import net.opatry.h2go.tracking.di.trackingModule
 import net.opatry.test.util.android.KoinTestRule
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Rule
@@ -50,6 +51,7 @@ class MainActivityTest {
             databaseTestModule,
             preferencesModule,
             onboardingModule,
+            trackingModule,
             settingsModule,
             appModule,
         )
