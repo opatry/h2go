@@ -20,6 +20,8 @@ style:
     imports:
       - value: 'androidx.compose.material3.Scaffold'
         reason: 'Use H2GoScaffold: it keeps the content away from the navigation bar.'
+      - value: 'androidx.compose.material3.ModalBottomSheet'
+        reason: 'Use H2GoBottomSheet: it slides out before it leaves the composition.'
       - value: 'androidx.compose.material3.CircularProgressIndicator'
         reason: 'Use H2GoLoadingIndicator, see "Loading indicators" in CODING_GUIDELINES.'
       - value: 'androidx.compose.material3.LinearProgressIndicator'
@@ -67,6 +69,9 @@ formatting:
     active: false
 
 comments:
+  # without it, detekt does not load the license template and AbsentOrWrongFileLicense never reports
+  # the template is a regular expression, so that a header of any year is valid
+  active: true
   UndocumentedPublicClass:
     active: false
   UndocumentedPublicFunction:
@@ -76,7 +81,7 @@ comments:
   AbsentOrWrongFileLicense:
     active: true
     licenseTemplateFile: 'config/detekt/license.template'
-    licenseTemplateIsRegex: false
+    licenseTemplateIsRegex: true
 
 complexity:
   LongMethod:

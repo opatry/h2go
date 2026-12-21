@@ -1,6 +1,6 @@
 # Coding guidelines
 
-Rules for this codebase, for humans and agents alike. Durable project facts and commands live in `AGENTS.md`.
+Rules for this codebase, for humans and agents alike. Durable project facts and commands live in `CLAUDE.md`.
 
 ## Formatting
 
@@ -55,6 +55,10 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Snackbar, not Toast, for in-app feedback.
 - Screens use `H2GoScaffold`, never the Material `Scaffold`: it keeps the end of the content away from the navigation bar. Detekt enforces it.
 - Rows of a list are `ListItem`s in the segmented style, grouped with `H2GoListGroup`. Do otherwise only when the design asks for it.
+- A row that turns something on or off is an `H2GoSwitchItem`: the whole row is the switch, so screen readers read its label.
+- A bottom sheet is an `H2GoBottomSheet`, never the Material `ModalBottomSheet`. Detekt enforces it. After a choice, end it with the `close` it provides, so that it slides out.
+- `H2GoStateContent` cross-fades between the variants of a `UiState`.
+- Every screen stays usable in landscape on a phone and with the largest font: what does not fit scrolls, and nothing sits under the camera cutout or a side navigation bar.
 - A screen on a dark background in both themes uses `H2GoImmersive`. Text and icons inherit their color from it: do not set it at each call site.
 - Visible changes are animated, with durations from `H2GoMotion`. The `compose-motion` skill says how.
 
@@ -78,7 +82,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 
 - Never fake a value for `FillingDroplet`: without a real progress, use another one.
 - One indicator at a time on a screen. Keep the label of a button visible beside its indicator.
-- Wait about 200 ms before showing an indicator when the work is usually faster, so it does not flash.
+- Wait `H2GoMotion.INDICATOR_DELAY` before showing an indicator when the work is usually faster, so it does not flash. `H2GoLoadingArea` does it for a whole screen.
 - See them all in the design system tab of the developer menu (debug builds). A new indicator or variant is added there, to this table and to `design/brand.html`.
 
 ## Dependency injection — Koin

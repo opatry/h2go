@@ -10,8 +10,9 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:h2go-app` — the application: UI, navigation, DI, persistence, widget.
 - `:onboarding` — onboarding feature module.
 - `:tracking` — daily records and glasses: persistence, use cases and the Today screen. Settings go through its `ApplyPreferencesUseCase`, which keeps the target of today in step.
-- `:preferences` — preferences feature module.
-- `:design-system` — `H2GoTheme`: brand colors, fonts, typography, motion, and the shared components (`H2GoScaffold`, `H2GoListGroup`, `H2GoImmersive`…). Loading states use its `H2GoLoadingIndicator`, never a Material progress indicator (which one to use: "Loading indicators" in CODING_GUIDELINES). Brand reference: `design/brand.html`.
+- `:preferences` — stored preferences: domain and persistence, no screen.
+- `:settings` — Settings and Credits screens.
+- `:design-system` — `H2GoTheme`: brand colors, fonts, typography, motion, and the shared components (`H2GoScaffold`, `H2GoListGroup`, `H2GoBottomSheet`, `H2GoImmersive`…). Loading states use its `H2GoLoadingIndicator`, never a Material progress indicator (which one to use: "Loading indicators" in CODING_GUIDELINES). Brand reference: `design/brand.html`.
 - `:lucide-icons` — generated `ImageVector` extension properties for Lucide icons.
 - `:detekt-rules` — custom detekt rules.
 - `:test-util`, `:android-test-util` — shared test utilities.

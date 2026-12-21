@@ -9,20 +9,18 @@ When writing unit tests, remember that the project is fully written in Kotlin an
 
 - [JUnit5](mdc:https:/github.com/junit-team/junit5) (aka Jupiter) runner & `@Test` annotation
 - [AssertJ](mdc:https:/github.com/assertj/assertj) assertion library (not JUnit's assertions)
-- [Mockito](mdc:https:/github.com/mockito/mockito) with [Mockito Kotlin](mdc:https:/github.com/mockito/mockito-kotlin)
+- Hand-written fakes, no mocking library
 - [Kotlin coroutines tests](mdc:https:/kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test)
 - [Compose UI tests](mdc:https:/developer.android.com/develop/ui/compose/testing)
 
-Don't assume that because it's Kotlin, I want [MockK](mdc:https:/github.com/mockk/mockk/releases) or [Turbine](mdc:https:/github.com/cashapp/turbine) - I don't!
+Don't add Mockito, [MockK](mdc:https:/github.com/mockk/mockk/releases) or [Turbine](mdc:https:/github.com/cashapp/turbine).
 
 There is a JUnit5 dependency already defined in `libs.versions.toml`.
 You can also use the AssertJ Core library dependency when needed.
-There is also a Mockito bundle to use in `build.gradle.kts` if not already added.
 
 ```kotlin
 testImplementation(libs.junit)
 testImplementation(libs.assertj.core)
-testImplementation(libs.bundles.mockito)
 ```
 
 For UI Tests, use the UI Test manifest dependency in `debugImplementation` alongside the UI Test dependency.
@@ -73,29 +71,10 @@ The view model test class should opt-in for `ExperimentalTestApi` and `Experimen
 class MyViewModelTest { ... }
 ```
 
-## Mocking
+## Fakes
 
-When it comes to mocking, prefer `@InjectMocks` when possible and avoid `@BeforeEach` when not needed.
-
-For the class under test, use member properties for mocks and the class under test.
-When needing mock objects within tests, use `mock<Type>()`.
-
-Use Mockito Kotlin `given` instead of regular Mockito `when`.
-
-```kotlin
-val mockedObject = mock<Type>()
-```
-
-If reusing the variable is not needed, inline it and let type inference do its job.
-
-```kotlin
-given(
-    mockedObject.call(
-        param = mock(),
-        param2 = mock(),
-    )
-)
-```
+Fakes implement the domain repository interfaces and keep their data in memory, such as `FakeUserPreferencesRepository`.
+Run real use cases and ViewModels on top of them, and assert on behavior (state, events, stored data), not on calls.
 
 ## Tests relying on database
 
