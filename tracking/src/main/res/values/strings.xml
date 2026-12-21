@@ -48,4 +48,5 @@
     <string name="tracking_previous_day">Previous day</string>
     <string name="tracking_next_day">Next day</string>
     <string name="tracking_open_day">Edit this day</string>
+    <string name="tracking_show_week">Show this week</string>
 </resources>
