@@ -22,10 +22,14 @@
 
 package net.opatry.h2go.tracking.domain
 
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** Time zone of the user, asked for each time because it changes when they travel. */
 fun interface TimeZoneProvider {
@@ -34,3 +38,7 @@ fun interface TimeZoneProvider {
 
 internal fun Clock.currentDate(timeZoneProvider: TimeZoneProvider): LocalDate =
     now().toLocalDateTime(timeZoneProvider.current()).date
+
+/** When the day after [now] starts for the user, which is not always 24 hours after this one did. */
+fun nextDayStart(now: Instant, timeZone: TimeZone): Instant =
+    now.toLocalDateTime(timeZone).date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(timeZone)

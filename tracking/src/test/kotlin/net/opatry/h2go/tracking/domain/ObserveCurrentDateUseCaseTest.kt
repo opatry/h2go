@@ -93,4 +93,16 @@ class ObserveCurrentDateUseCaseTest {
         assertThat(duringLastHour).containsExactly(LocalDate(2026, 10, 25))
         assertThat(dates).containsExactly(LocalDate(2026, 10, 25), LocalDate(2026, 10, 26))
     }
+
+    @Test
+    fun `given the 25 hour day of a clock change, when asking for the next day, then should be 25 hours later`() {
+        // Given
+        val startOfDay = Instant.parse("2026-10-24T22:00:00Z")
+
+        // When
+        val nextDay = nextDayStart(startOfDay, TimeZone.of("Europe/Paris"))
+
+        // Then
+        assertThat(nextDay).isEqualTo(startOfDay + 25.hours)
+    }
 }

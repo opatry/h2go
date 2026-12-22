@@ -28,4 +28,13 @@
     <color name="primary">#FF40C4FF</color>
 
     <color name="surface_color">#FF071A2B</color>
+
+    <!-- Home screen widget. The launcher resolves them, so they follow the theme of the phone. -->
+    <color name="widget_background">#FF0A2A4F</color>
+    <color name="widget_water">#FF0D4F9E</color>
+    <color name="widget_content">#FFE1F6FF</color>
+    <color name="widget_content_disabled">#66E1F6FF</color>
+    <color name="widget_button">#FF40C4FF</color>
+    <color name="widget_on_button">#FF00324A</color>
+    <color name="widget_button_tonal">#2EE1F6FF</color>
 </resources>

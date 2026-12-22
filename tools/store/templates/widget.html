@@ -1,0 +1,23 @@
+<!-- The home screen is drawn here, so nothing of a real device shows. The widget is the real one, see capture.sh. -->
+<style>
+/* Sizes inside the phone are in dp: the zoom makes the widget the subject, and the phone leaves the frame. */
+.phone{position:absolute;left:80px;top:440px;transform:scale(3.5);transform-origin:0 0;width:412px;height:900px;box-sizing:border-box;padding:7px;border-radius:52px;background:#071A2B}
+.screen{position:relative;height:100%;border-radius:45px;overflow:hidden;font-family:Title,sans-serif;color:#FFF;
+   background:linear-gradient(180deg,#134E8F 0,#4A86BF 20%,#F3B9A2 38%,#F9D9B8 46%)}
+.screen svg{position:absolute;left:0;top:0}
+.clock{position:absolute;left:32px;top:17px;font-size:14px}
+.widget{position:absolute;left:24px;top:66px;width:218px;height:206px;border-radius:28px;box-shadow:0 8px 24px rgba(7,26,43,.28)}
+.app{position:absolute;width:60px;height:60px;border-radius:20px;background:rgba(255,255,255,.34)}
+</style>
+<div class="phone"><div class="screen">
+<svg width="398" height="886" viewBox="0 0 398 886">
+<circle cx="236" cy="296" r="38" fill="#FFF1DC"/>
+<path fill="#C98A94" d="M0 330Q60 270 120 316T250 300T398 290V886H0z"/>
+<path fill="#7D6A92" d="M0 372Q80 318 160 362T300 344T398 350V886H0z"/>
+<path fill="#3B4F80" d="M0 410Q90 372 190 406T398 392V886H0z"/>
+</svg>
+<div class="clock">9:41</div>
+<img class="widget" src="__RAW__/widget-3x2-light.png" alt="">
+<div class="app" style="left:28px;top:312px"></div><div class="app" style="left:103px;top:312px"></div>
+<div class="app" style="left:178px;top:312px"></div><div class="app" style="left:253px;top:312px"></div>
+</div></div>

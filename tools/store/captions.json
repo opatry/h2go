@@ -1,10 +1,16 @@
 {
   "en-US": {
-    "welcome": "Drink enough water without thinking about it",
-    "preferences": "Your units, your reminders"
+    "today": "A simple daily hydration tracker",
+    "widget": "Your hydration, right on your home screen",
+    "history": "See your progress, week after week",
+    "reminder": "A reminder, only when you forget",
+    "widget-sizes": "A widget, small or large, day and night"
   },
   "fr-FR": {
-    "welcome": "Buvez assez d’eau, sans y penser",
-    "preferences": "Vos unités, vos rappels"
+    "today": "Un suivi d’hydratation simple, au quotidien",
+    "widget": "Votre hydratation dès l’écran d’accueil",
+    "history": "Voyez vos progrès, semaine après semaine",
+    "reminder": "Un rappel, seulement si vous oubliez",
+    "widget-sizes": "Un widget petit ou grand, de jour comme de nuit"
   }
 }

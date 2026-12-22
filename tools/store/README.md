@@ -3,12 +3,12 @@
 Generates the Google Play graphics and screenshots, plus the website and IDE icons, from HTML and SVG masters.
 
 ```sh
-ANDROID_SERIAL=emulator-5554 tools/store/capture.sh   # capture the app screens in English and French
+ANDROID_SERIAL=emulator-5554 tools/store/capture.sh   # render the app screens and the widget in English and French
 node tools/store/generate.mjs                         # render every asset
 _ci/check_playstore_requirements.sh                   # check text lengths
 ```
 
-The capture is only needed when the app screens change. Without it, everything but the screenshots is generated.
+The capture is only needed when the app screens or the widget change. Without it, everything but the screenshots is generated.
 Review `tools/store/build/overview.html` before publishing: it shows both listings as they would be uploaded.
 
 | To change | Edit |
@@ -16,19 +16,24 @@ Review `tools/store/build/overview.html` before publishing: it shows both listin
 | Icon | `design/icon/icon.svg` (the launcher vectors in `h2go-app/src/main/res/drawable` are separate) |
 | Feature graphic | `design/icon/feature-graphic.html` |
 | Screenshot captions and order | `captions.json` |
-| Screenshot layout | `templates/phone.html` |
-| Screens to capture | the loop at the end of `capture.sh`, then `captions.json` |
+| Layout of one screenshot | `templates/<screen>.html` |
+| Background and caption of all screenshots | `templates/page.html` |
+| Sizes, themes and counts of the widgets | `StoreWidgetCaptureTest` in `h2go-app/src/androidTest` |
+| Content of the app screens, and the parts saved on their own | `StoreScreenCaptureTest` in `tracking/src/androidTest` |
 | Store texts | `fastlane/metadata/store/<locale>/*.txt` |
 
+`capture.sh` accepts parts to run only some of the work: `screens`, `widgets`.
 `generate.mjs` accepts steps to run only part of the work: `icons`, `graphic`, `screenshots`, `overview`.
 
 ## Good to know
 
-- `capture.sh` installs the debug build and **clears its data** on the device, so the serial is always explicit. Use an Android 13+ emulator with a 1080 x 2400 screen and wifi on.
-- `APK=<path>` captures an existing build instead of building one.
-- Play refuses phone screenshots longer than 2:1, so captures are placed on a 1080 x 1920 canvas.
+- Nothing is captured from the screen of the device: instrumented tests render the real screens and the real widget with chosen content, in each language. Any device or emulator works, whatever its size, language and launcher, and only the smoothing of edges may vary slightly from one to another. `capture.sh` installs the debug app for the widget, and keeps its data.
+- Run `capture.sh` after a change to Today, History or the widget, then look at the result.
+- What Android draws is drawn in the templates: phone, status bar, home screen, lock screen and notification. The notification takes its texts from the app: `@string/<name>` in a template is a string of `h2go-app`.
+- To add a screenshot: a caption in `captions.json`, a `templates/<screen>.html` and, for a new part of the app, a test tag saved by the capture test.
+- Play refuses phone screenshots longer than 2:1, so every screenshot is 1080 x 1920.
 - Play shows HTML tags literally in descriptions: keep them in plain text.
 - Screenshots and descriptions must only show what the app does today.
 - `build/` is gitignored.
 
-Requirements: Node, Google Chrome (override with `CHROME=`), ImageMagick, and `adb` and Python 3 for captures.
+Requirements: Node, Google Chrome (override with `CHROME=`), ImageMagick, and `adb` for captures.

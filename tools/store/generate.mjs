@@ -8,7 +8,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -100,11 +100,28 @@ function graphic() {
   save(shoot(join(root, "design/icon/feature-graphic.html"), 1024, 500), join(defaultImages, "featureGraphic.png"), { opaque: true });
 }
 
+/** Each screen has a template for what is under its caption, placed in the page they all share. */
 function screenshots() {
-  const template = readFileSync(join(here, "templates/phone.html"), "utf8");
+  const page = readFileSync(join(here, "templates/page.html"), "utf8");
   for (const [locale, texts] of Object.entries(captions)) {
-    const shots = Object.entries(texts).map(([screen, caption]) => ({ screen, caption, raw: join(build, "raw", locale, `${screen}.png`) }));
-    const missing = shots.filter(({ raw }) => !existsSync(raw)).map(({ screen }) => screen);
+    const raw = join(build, "raw", locale);
+    const strings = appStrings(locale);
+    const shots = Object.entries(texts).map(([screen, caption], index) => {
+      const content = readFileSync(join(here, `templates/${screen}.html`), "utf8");
+      const values = { LANG: locale.slice(0, 2), ROOT: root, INDEX: index, CAPTION: escape(caption), RAW: raw };
+      const html = page
+        .replace("__CONTENT__", () => content)
+        .replace(/__([A-Z]+)__/g, (_, key) => String(values[key]))
+        .replace(/@string\/(\w+)/g, (_, name) => {
+          if (!strings[name]) throw new Error(`no string "${name}" in the app for ${locale}`);
+          return strings[name];
+        });
+      return { screen, html };
+    });
+    const missing = shots
+      .flatMap(({ html }) => [...html.matchAll(/<img[^>]* src="([^"]+)"/g)].map(([, image]) => image))
+      .filter((image) => !existsSync(image))
+      .map((image) => basename(image, ".png"));
     if (missing.length > 0) {
       console.warn(`skipped ${locale} screenshots, no capture of: ${missing.join(", ")} (run tools/store/capture.sh)`);
       continue;
@@ -112,13 +129,20 @@ function screenshots() {
     const target = join(listing, locale, "images/phoneScreenshots");
     mkdirSync(target, { recursive: true });
     for (const old of readdirSync(target)) if (old.endsWith(".png")) rmSync(join(target, old));
-    shots.forEach(({ screen, caption, raw }, index) => {
+    shots.forEach(({ screen, html }, index) => {
       const page = join(build, `phone-${locale}-${screen}.html`);
-      const values = { LANG: locale.slice(0, 2), ROOT: root, INDEX: index, CAPTION: escape(caption), SCREEN: raw };
-      writeFileSync(page, template.replace(/__([A-Z]+)__/g, (_, key) => String(values[key])));
+      writeFileSync(page, html);
       save(shoot(page, 1080, 1920), join(target, `${index + 1}_${screen}.png`), { opaque: true });
     });
   }
+}
+
+/** The texts of the app module, as HTML: a screenshot that quotes the app then follows its changes. */
+function appStrings(locale) {
+  const values = locale === "en-US" ? "values" : `values-${locale.slice(0, 2)}`;
+  const xml = readFileSync(join(root, `h2go-app/src/main/res/${values}/strings.xml`), "utf8");
+  const unescape = (text) => text.replace(/\\u([0-9A-Fa-f]{4})/g, (_, code) => String.fromCharCode(parseInt(code, 16)));
+  return Object.fromEntries([...xml.matchAll(/<string name="(\w+)">([^<]*)<\/string>/g)].map(([, name, text]) => [name, unescape(text)]));
 }
 
 /** One page showing the listing of every language as it would be uploaded, to review before publishing. */

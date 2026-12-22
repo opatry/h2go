@@ -23,162 +23,48 @@
 package net.opatry.h2go.app.widget
 
 import android.content.Context
-import android.content.Intent
-import android.content.res.Configuration
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.datastore.preferences.core.Preferences
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.glance.GlanceId
-import androidx.glance.GlanceModifier
-import androidx.glance.Image
-import androidx.glance.ImageProvider
-import androidx.glance.LocalContext
-import androidx.glance.action.clickable
+import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.actionRunCallback
-import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
-import androidx.glance.background
-import androidx.glance.color.ColorProvider
-import androidx.glance.currentState
-import androidx.glance.layout.Alignment
-import androidx.glance.layout.Column
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
-import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.padding
-import androidx.glance.layout.size
-import androidx.glance.layout.width
-import androidx.glance.state.GlanceStateDefinition
-import androidx.glance.state.PreferencesGlanceStateDefinition
-import androidx.glance.text.FontWeight
-import androidx.glance.text.Text
-import androidx.glance.text.TextStyle
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import net.opatry.h2go.R
-import net.opatry.h2go.app.MainActivity
 import net.opatry.h2go.tracking.domain.DayProgress
 import net.opatry.h2go.tracking.domain.ObserveTodayProgressUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-private val SmallSize = DpSize(180.dp, 110.dp)
-private val LargeSize = DpSize(250.dp, 110.dp)
-private val GlassSize = 72.dp
-private val ButtonSize = 48.dp // touch target, the icon itself stays 24 dp
-
-/** Today's progress on the home screen, a glass filling up with the glasses logged. */
+/** Today's progress on the home screen, water rising through the whole widget up to the target. */
 class H2GoWidget : GlanceAppWidget(), KoinComponent {
     private val observeTodayProgress: ObserveTodayProgressUseCase by inject()
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SmallSize, LargeSize))
-
-    // Holds the glass count shown while a tap is being saved, see WidgetActions.
-    override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val progress = observeTodayProgress().first()
+        val todayProgress = observeTodayProgress()
+        val initialProgress = todayProgress.first()
         provideContent {
-            val pendingGlasses = currentState<Preferences>()[PendingGlasses]
-            WidgetContent(progress, pendingGlasses)
-        }
-    }
-}
-
-/** Glasses and total of the day, from the stored progress of the day. */
-internal fun DayProgress.toWidgetProgress(): WidgetProgress =
-    WidgetProgress(glasses = glasses.size, total = glasses.size + emptyGlassCount)
-
-@Composable
-private fun WidgetContent(progress: DayProgress?, pendingGlasses: Int?) {
-    val context = LocalContext.current
-    Row(
-        modifier = GlanceModifier
-            .fillMaxSize()
-            .background(WidgetColors.Background)
-            .padding(12.dp)
-            .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (progress == null) {
-            Text(
-                text = context.getString(R.string.widget_setup),
-                style = TextStyle(color = WidgetColors.Text, fontWeight = FontWeight.Bold),
-            )
-        } else {
-            GlassAndCount(progress.toWidgetProgress(), pendingGlasses)
-        }
-    }
-}
-
-@Composable
-private fun GlassAndCount(real: WidgetProgress, pendingGlasses: Int?) {
-    val context = LocalContext.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        val shown = real.copy(glasses = pendingGlasses ?: real.glasses)
-        val isNight = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-            Configuration.UI_MODE_NIGHT_YES
-        Image(
-            provider = ImageProvider(waterGlassBitmap(shown.fraction, isNight)),
-            contentDescription = context.getString(R.string.widget_glass_description, shown.glasses, shown.total),
-            modifier = GlanceModifier.size(GlassSize),
-        )
-        Spacer(modifier = GlanceModifier.width(12.dp))
-        Column(modifier = GlanceModifier.defaultWeight()) {
-            Text(
-                text = context.getString(R.string.widget_glasses_count, shown.glasses, shown.total),
-                style = TextStyle(color = WidgetColors.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold),
-            )
-            Text(
-                text = context.getString(R.string.widget_glasses_today),
-                style = TextStyle(color = WidgetColors.Text, fontSize = 13.sp),
-            )
-            Spacer(modifier = GlanceModifier.size(8.dp))
-            Row {
-                WidgetButton(
-                    drawable = R.drawable.lucide_circle_minus,
-                    description = context.getString(R.string.widget_remove_glass),
-                    enabled = shown.canRemove,
-                    action = actionRunCallback<RemoveGlassAction>(),
-                )
-                Spacer(modifier = GlanceModifier.width(8.dp))
-                WidgetButton(
-                    drawable = R.drawable.lucide_circle_plus,
-                    description = context.getString(R.string.widget_add_glass),
-                    enabled = true,
-                    action = actionRunCallback<AddGlassAction>(),
-                )
+            LiveProgress(todayProgress, initialProgress) { progress ->
+                WidgetContent(progress?.toWidgetProgress(), widgetLayoutFor(LocalSize.current))
             }
         }
     }
 }
 
+/**
+ * Follows the progress of today for as long as the Glance session lives. `update()` does not run `provideGlance`
+ * again while a session is alive, so a value read before `provideContent` would stay on screen, out of date.
+ */
 @Composable
-private fun WidgetButton(
-    drawable: Int,
-    description: String,
-    enabled: Boolean,
-    action: androidx.glance.action.Action,
+internal fun LiveProgress(
+    todayProgress: Flow<DayProgress?>,
+    initialProgress: DayProgress?,
+    content: @Composable (DayProgress?) -> Unit,
 ) {
-    Image(
-        provider = ImageProvider(drawable),
-        contentDescription = description,
-        colorFilter = androidx.glance.ColorFilter.tint(if (enabled) WidgetColors.Text else WidgetColors.Track),
-        modifier = GlanceModifier
-            .size(ButtonSize)
-            .padding(12.dp)
-            .then(if (enabled) GlanceModifier.clickable(action) else GlanceModifier),
-    )
-}
-
-/** Brand colors, light and dark, as in the design system. */
-@Suppress("MagicNumber")
-private object WidgetColors {
-    val Background = ColorProvider(day = Color(0xFFE1F6FF), night = Color(0xFF0D3A72))
-    val Text = ColorProvider(day = Color(0xFF0A2A4F), night = Color(0xFFE1F6FF))
-    val Track = ColorProvider(day = Color(0xFFBFE9FF), night = Color(0xFF0A2A4F))
+    val progress by todayProgress.collectAsState(initialProgress)
+    content(progress)
 }

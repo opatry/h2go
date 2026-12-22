@@ -22,15 +22,50 @@
 
 package net.opatry.h2go.app.widget
 
-/** Glasses logged today out of the [total] that reach the target. */
+import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.tracking.domain.DayProgress
+import java.text.NumberFormat
+import java.util.Locale
+
+private const val MILLILITERS_PER_LITER = 1000
+
+/** Glasses logged today out of the [total] that reach the target, and the volume left to get there. */
 internal data class WidgetProgress(
     val glasses: Int,
     val total: Int,
+    val fraction: Float,
+    val remainingVolume: Int,
+    val unit: VolumeUnit,
 ) {
-    val fraction: Float = if (total > 0) (glasses.toFloat() / total).coerceIn(0f, 1f) else 0f
     val canRemove: Boolean get() = glasses > 0
+    val isTargetReached: Boolean get() = remainingVolume == 0
 }
 
-internal fun WidgetProgress.afterAdding(): WidgetProgress = copy(glasses = glasses + 1)
+internal fun DayProgress.toWidgetProgress(): WidgetProgress = WidgetProgress(
+    glasses = glasses.size,
+    total = glasses.size + emptyGlassCount,
+    fraction = if (target > 0) (consumedVolume.toFloat() / target).coerceIn(0f, 1f) else 0f,
+    remainingVolume = (target - consumedVolume).coerceAtLeast(0),
+    unit = unit,
+)
 
-internal fun WidgetProgress.afterRemoving(): WidgetProgress = copy(glasses = (glasses - 1).coerceAtLeast(0))
+internal enum class DisplayUnit { Milliliter, Liter, Ounce }
+
+/** A volume ready to show, in liters from one liter up. */
+internal data class DisplayVolume(
+    val number: String,
+    val unit: DisplayUnit,
+)
+
+internal fun displayVolume(volume: Int, unit: VolumeUnit, locale: Locale): DisplayVolume {
+    val format = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 2 }
+    return when (unit) {
+        VolumeUnit.Oz -> DisplayVolume(format.format(volume), DisplayUnit.Ounce)
+
+        VolumeUnit.Milliliter -> if (volume < MILLILITERS_PER_LITER) {
+            DisplayVolume(format.format(volume), DisplayUnit.Milliliter)
+        } else {
+            DisplayVolume(format.format(volume.toDouble() / MILLILITERS_PER_LITER), DisplayUnit.Liter)
+        }
+    }
+}
