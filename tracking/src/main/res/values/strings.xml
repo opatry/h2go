@@ -62,4 +62,7 @@
     <string name="tracking_next_day">Next day</string>
     <string name="tracking_open_day">Edit this day</string>
     <string name="tracking_show_week">Show this week</string>
+    <string name="tracking_advice_rising">You’re well ahead. No rush, let your thirst guide you.</string>
+    <string name="tracking_advice_peak">That’s plenty for today. Only drink if you’re thirsty.</string>
+    <string name="tracking_advice_snackbar">No need to rush, take a break</string>
 </resources>

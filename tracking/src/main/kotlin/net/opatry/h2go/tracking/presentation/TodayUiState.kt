@@ -43,6 +43,8 @@ sealed interface TodayUiState {
         val isFarInPast: Boolean = false,
         /** Encouragement under the progress, null for a past day or when there is nothing to say. */
         val motivation: TodayMotivation? = null,
+        /** Above the drinking limit: a snackbar is shown when this turns on, at most once a day. */
+        val isAboveLimit: Boolean = false,
     ) : TodayUiState {
         /** Progress towards the target, from 0 to 1. Stays at 1 past the target. */
         val waterLevel: Float get() = (consumedVolume.toFloat() / target).coerceAtMost(1f)
@@ -52,6 +54,8 @@ sealed interface TodayUiState {
 /** One-shot messages for the screen, shown once. */
 sealed interface TodayEvent {
     data object EditedFarInPast : TodayEvent
+
+    data object LimitCrossed : TodayEvent
 }
 
 data class GlassItem(

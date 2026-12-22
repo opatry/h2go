@@ -36,8 +36,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
+import net.opatry.h2go.tracking.domain.Glass
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
+import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
@@ -84,6 +86,12 @@ class TodayViewModelTest {
         return TodayViewModel(
             observeCurrentDateUseCase = ObserveCurrentDateUseCase(clock) { TimeZone.UTC },
             observeDayUseCase = ObserveDayUseCase(records, preferences),
+            observeDrinkingAdviceUseCase = ObserveDrinkingAdviceUseCase(
+                clock,
+                { TimeZone.UTC },
+                ObserveDayUseCase(records, preferences),
+                preferences
+            ),
             addGlassUseCase = AddGlassUseCase(records, preferences, clock),
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
             logger = logger,
@@ -91,6 +99,33 @@ class TodayViewModelTest {
     }
 
     private val TodayViewModel.ready get() = uiState.value as TodayUiState.Ready
+
+    @Test
+    fun `given a total above the rising limit, when loading today, then the advice shows once`() = runViewModelTest {
+        // Given
+        preferences.updateUserPreferences(aUserPreferences())
+        repeat(6) { index ->
+            records.addGlass(
+                LocalDate(2026, 12, 21),
+                target = 2000,
+                unit = VolumeUnit.Milliliter,
+                glass = Glass("glass-$index", 250, VolumeUnit.Milliliter, Instant.parse("2026-12-21T09:00:00Z")),
+            )
+        }
+        val viewModel = createViewModel()
+        val events = mutableListOf<TodayEvent>()
+        val collecting = launch { viewModel.events.collect { events += it } }
+
+        // When
+        viewModel.loadToday()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.motivation).isEqualTo(TodayMotivation.AdviceRising)
+        assertThat(viewModel.ready.isAboveLimit).isTrue()
+        assertThat(events).containsExactly(TodayEvent.LimitCrossed)
+        collecting.cancel()
+    }
 
     @Test
     fun `given a past day, when loading it, then no encouragement should show`() = runViewModelTest {
