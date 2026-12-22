@@ -12,7 +12,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:tracking` — daily records and glasses: persistence, use cases and the Today screen. Settings go through its `ApplyPreferencesUseCase`, which keeps the target of today in step.
 - `:preferences` — stored preferences: domain and persistence, no screen.
 - `:settings` — Settings and Credits screens.
-- `:design-system` — `H2GoTheme`: brand colors, fonts, typography, motion, and the shared components (`H2GoScaffold`, `H2GoListGroup`, `H2GoBottomSheet`, `H2GoImmersive`…). Loading states use its `H2GoLoadingIndicator`, never a Material progress indicator (which one to use: "Loading indicators" in CODING_GUIDELINES). Brand reference: `design/brand.html`.
+- `:design-system` — `H2GoTheme`: brand colors, fonts, typography, motion, and the shared components (`H2GoScaffold`, `H2GoListGroup`, `H2GoBottomSheet`, `H2GoImmersive`…). Brand reference: `design/brand.html`.
 - `:lucide-icons` — generated `ImageVector` extension properties for Lucide icons.
 - `:diagnostics` — `AppLogger`: user events, screens and caught errors. Release sends them to Crashlytics, debug to Logcat.
 - `:detekt-rules` — custom detekt rules.
@@ -46,12 +46,9 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Dependency versions live in `gradle/libs.versions.toml`.
 - Koin 4 is the DI container.
 - There is no remote API: business logic lives in the app's own domain layer (use cases), not in a backend.
+- A new module with tests is added to `koverProjects` in the root `build.gradle.kts`, or its coverage is not checked.
 - After changing a rule in `:detekt-rules`, run `./gradlew --stop` first: a running daemon keeps the old rules and reports nothing.
 - Build and coverage checks run in CI (`.github/workflows/`); keep them green.
-
-## Testing
-
-- No mocking library: tests use hand-written fakes (e.g. `FakeUserPreferencesRepository` in `onboarding/src/test`) and exercise real use cases and ViewModels behind them. Assert on behavior (state, emitted events, stored data), not on calls.
 
 ## Working with the agent (worktree flow)
 
