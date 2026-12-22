@@ -1,0 +1,26 @@
+<!-- The notification is drawn by Android, so it is drawn here too, with the texts of the app. -->
+<style>
+h1{top:1440px}
+.phone{position:absolute;left:-150px;top:-330px;width:1180px;height:1700px;box-sizing:border-box;padding:24px;border-radius:150px;
+   background:#071A2B;box-shadow:0 40px 120px rgba(4,16,32,.5)}
+.screen{position:relative;height:100%;border-radius:126px;overflow:hidden;
+   background:linear-gradient(180deg,#134E8F 22%,#4A86BF 55%,#F3B9A2 85%,#F9D9B8)}
+.screen svg{position:absolute;left:0;bottom:0}
+.clock{position:absolute;left:226px;top:480px;font:800 230px/1 Title,sans-serif;letter-spacing:-8px;color:#FFF}
+.clock:lang(fr) .en,.clock:lang(en) .fr{display:none}
+.notification{position:absolute;left:80px;top:760px;width:970px;box-sizing:border-box;padding:48px 52px 44px 200px;border-radius:72px;
+   background:#F8FCFF;color:#0A2A4F;font:800 46px/1.2 Title,sans-serif;box-shadow:0 40px 110px rgba(4,16,32,.45)}
+.notification img{position:absolute;left:48px;top:52px;width:116px;border-radius:50%}
+.notification p{margin:0;font:48px/1.35 Text,sans-serif;color:#40525F}
+.notification .action{margin-top:44px;line-height:1;color:#0D47A1}
+</style>
+<div class="phone"><div class="screen">
+<svg width="1132" height="620" viewBox="0 0 398 218">
+<path fill="#C98A94" d="M0 90Q60 30 120 76T250 60T398 50V218H0z"/>
+<path fill="#7D6A92" d="M0 132Q80 78 160 122T300 104T398 110V218H0z"/>
+<path fill="#3B4F80" d="M0 176Q90 138 190 172T398 158V218H0z"/>
+</svg>
+<div class="clock"><span class="fr">15:10</span><span class="en">3:10</span></div>
+</div></div>
+<div class="notification"><img src="__ROOT__/fastlane/metadata/store/en-US/images/icon.png" alt="">@string/reminder_title
+<p>@string/reminder_text</p><div class="action">@string/reminder_add_glass</div></div>

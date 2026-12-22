@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.tracking.ui
 
+import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -53,6 +54,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -77,6 +79,8 @@ import net.opatry.h2go.tracking.presentation.HistoryRangeOption
 import net.opatry.h2go.tracking.presentation.HistoryUiState
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
 import net.opatry.h2go.tracking.presentation.previewHistoryState
+import net.opatry.h2go.tracking.ui.HistoryScreenTestTag.CHART
+import net.opatry.h2go.tracking.ui.HistoryScreenTestTag.PERIODS
 import net.opatry.h2go.tracking.ui.component.DailyStats
 import net.opatry.h2go.tracking.ui.component.HistoryChart
 import net.opatry.h2go.tracking.ui.component.HistoryChartLegend
@@ -89,6 +93,12 @@ import net.opatry.h2go.tracking.ui.component.weekNumber
 import net.opatry.lucideicons.ChartColumnLight
 import net.opatry.lucideicons.LucideIcons
 import org.koin.androidx.compose.koinViewModel
+
+@VisibleForTesting
+object HistoryScreenTestTag {
+    const val PERIODS = "HISTORY_PERIODS"
+    const val CHART = "HISTORY_CHART"
+}
 
 private val ContentPadding = 16.dp
 private val ChartCardPadding = 12.dp
@@ -201,7 +211,7 @@ private fun HistoryContent(
                 selected = state.range,
                 onSelected = callbacks.onSelectRange,
                 labelOf = { range -> stringResource(range.labelRes()) },
-                modifier = Modifier.fillMaxWidth().padding(bottom = SectionSpacing),
+                modifier = Modifier.fillMaxWidth().padding(bottom = SectionSpacing).testTag(PERIODS),
             )
             PeriodNavigation(
                 text = when (state.range) {
@@ -226,7 +236,7 @@ private fun HistoryContent(
                 state = state,
                 callbacks = callbacks,
                 formatters = formatters,
-                modifier = Modifier.weight(1f).heightIn(min = ChartCardMinHeight).fillMaxWidth(),
+                modifier = Modifier.weight(1f).heightIn(min = ChartCardMinHeight).fillMaxWidth().testTag(CHART),
             )
             DataVisibility(visible = state.hasData) {
                 SelectedDay(

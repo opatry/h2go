@@ -100,15 +100,23 @@ function graphic() {
   save(shoot(join(root, "design/icon/feature-graphic.html"), 1024, 500), join(defaultImages, "featureGraphic.png"), { opaque: true });
 }
 
-/** A screen with a template of its own uses it, the others are shown in a phone. */
+/** Each screen has a template for what is under its caption, placed in the page they all share. */
 function screenshots() {
+  const page = readFileSync(join(here, "templates/page.html"), "utf8");
   for (const [locale, texts] of Object.entries(captions)) {
     const raw = join(build, "raw", locale);
+    const strings = appStrings(locale);
     const shots = Object.entries(texts).map(([screen, caption], index) => {
-      const own = join(here, `templates/${screen}.html`);
-      const template = readFileSync(existsSync(own) ? own : join(here, "templates/phone.html"), "utf8");
-      const values = { LANG: locale.slice(0, 2), ROOT: root, INDEX: index, CAPTION: escape(caption), RAW: raw, SCREEN: screen };
-      return { screen, html: template.replace(/__([A-Z]+)__/g, (_, key) => String(values[key])) };
+      const content = readFileSync(join(here, `templates/${screen}.html`), "utf8");
+      const values = { LANG: locale.slice(0, 2), ROOT: root, INDEX: index, CAPTION: escape(caption), RAW: raw };
+      const html = page
+        .replace("__CONTENT__", () => content)
+        .replace(/__([A-Z]+)__/g, (_, key) => String(values[key]))
+        .replace(/@string\/(\w+)/g, (_, name) => {
+          if (!strings[name]) throw new Error(`no string "${name}" in the app for ${locale}`);
+          return strings[name];
+        });
+      return { screen, html };
     });
     const missing = shots
       .flatMap(({ html }) => [...html.matchAll(/<img[^>]* src="([^"]+)"/g)].map(([, image]) => image))
@@ -127,6 +135,14 @@ function screenshots() {
       save(shoot(page, 1080, 1920), join(target, `${index + 1}_${screen}.png`), { opaque: true });
     });
   }
+}
+
+/** The texts of the app module, as HTML: a screenshot that quotes the app then follows its changes. */
+function appStrings(locale) {
+  const values = locale === "en-US" ? "values" : `values-${locale.slice(0, 2)}`;
+  const xml = readFileSync(join(root, `h2go-app/src/main/res/${values}/strings.xml`), "utf8");
+  const unescape = (text) => text.replace(/\\u([0-9A-Fa-f]{4})/g, (_, code) => String.fromCharCode(parseInt(code, 16)));
+  return Object.fromEntries([...xml.matchAll(/<string name="(\w+)">([^<]*)<\/string>/g)].map(([, name, text]) => [name, unescape(text)]));
 }
 
 /** One page showing the listing of every language as it would be uploaded, to review before publishing. */

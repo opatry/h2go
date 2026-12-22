@@ -4,14 +4,13 @@
 <title>H₂Go! store screenshot (1080 x 1920)</title>
 <style>
 @font-face{font-family:Title;font-weight:800;src:url(__ROOT__/design-system/src/main/res/font/m_plus_rounded_1c_extra_bold.ttf)}
+@font-face{font-family:Text;src:url(__ROOT__/design-system/src/main/res/font/nunito_sans_regular.ttf)}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
 body{position:relative;background:linear-gradient(135deg,#0D47A1,#0A2A4F)}
 /* One wide sea behind the whole set: each screenshot shows the next 1080 px of it. */
 .sea{position:absolute;left:calc(-1080px * __INDEX__);top:0}
-h1{position:absolute;left:80px;right:80px;top:0;height:400px;margin:0;display:flex;align-items:center;
+h1{position:absolute;left:80px;right:70px;top:0;height:400px;margin:0;display:flex;align-items:center;
    font:800 84px/1.12 Title,sans-serif;letter-spacing:-2px;color:#E1F6FF;text-wrap:balance}
-.phone{position:absolute;left:220px;top:420px;width:640px;box-sizing:border-box;padding:14px;border-radius:58px;background:#071A2B}
-.phone img{display:block;width:100%;border-radius:44px}
 </style>
 <svg class="sea" width="8640" height="1920" viewBox="0 0 8640 1920">
 <defs>
@@ -21,5 +20,5 @@ h1{position:absolute;left:80px;right:80px;top:0;height:400px;margin:0;display:fl
 <path fill="url(#back)" d="M0 0h8640v1920H0z"/><path fill="url(#front)" d="M0 0h8640v1920H0z"/>
 </svg>
 <h1>__CAPTION__</h1>
-<div class="phone"><img src="__RAW__/__SCREEN__.png" alt=""></div>
+__CONTENT__
 </html>
