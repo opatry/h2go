@@ -26,6 +26,7 @@ import android.app.Application
 import net.opatry.h2go.app.data.di.databaseModule
 import net.opatry.h2go.app.dev.devToolsModules
 import net.opatry.h2go.app.di.appModule
+import net.opatry.h2go.app.reminders.ReminderSync
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.preference.di.preferencesModule
@@ -41,10 +42,12 @@ import org.koin.dsl.koinConfiguration
 @OptIn(KoinExperimentalAPI::class)
 class H2GoApplication : Application(), KoinStartup, KoinComponent {
     private val widgetSync: WidgetSync by inject()
+    private val reminderSync: ReminderSync by inject()
 
     override fun onCreate() {
         super.onCreate()
         widgetSync.start()
+        reminderSync.start()
     }
 
     override fun onKoinStartup() = koinConfiguration {

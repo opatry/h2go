@@ -31,4 +31,7 @@
     <string name="widget_glasses_count">%1$d / %2$d</string>
     <string name="widget_glasses_today">verres aujourd’hui</string>
     <string name="widget_glass_description">%1$d verres sur %2$d aujourd’hui</string>
+    <string name="reminder_channel_name">Rappels H₂Go!</string>
+    <string name="reminder_title">H₂Go!</string>
+    <string name="reminder_text">C’est l’heure d’un verre d’eau.</string>
 </resources>

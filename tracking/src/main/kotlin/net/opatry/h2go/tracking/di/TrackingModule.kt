@@ -33,6 +33,7 @@ import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveHistoryUseCase
+import net.opatry.h2go.tracking.domain.ObserveReminderStateUseCase
 import net.opatry.h2go.tracking.domain.ObserveTodayProgressUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
@@ -65,6 +66,7 @@ val trackingModule = module {
     }
     singleOf(::ObserveHistoryUseCase)
     singleOf(::ObserveTodayProgressUseCase)
+    singleOf(::ObserveReminderStateUseCase)
 
     viewModelOf(::TodayViewModel)
     viewModelOf(::HistoryViewModel)
