@@ -33,4 +33,7 @@ object OnboardingRoutes {
 
     @Serializable
     data object Preferences : NavKey
+
+    @Serializable
+    data object Reminders : NavKey
 }
