@@ -30,12 +30,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.h2go.app.dev.data.DevDataSets
+import net.opatry.h2go.app.reminders.ReminderNotifier
 import net.opatry.h2go.preference.data.UserPreferencesDao
 
 /** Changes that need a restart of the app: the data set and the onboarding state. */
 class DevMenuViewModel(
     private val dataSets: DevDataSets,
     private val userPreferencesDao: UserPreferencesDao,
+    private val reminderNotifier: ReminderNotifier,
 ) : ViewModel() {
 
     private val _isFakeDataOn = MutableStateFlow(dataSets.isFakeDataEnabled())
@@ -49,6 +51,11 @@ class DevMenuViewModel(
             if (enabled) dataSets.enableFakeData() else dataSets.disableFakeData()
             _isFakeDataOn.update { enabled }
         }
+    }
+
+    /** Posts the reminder notification now, as the scheduled reminder would. Silent when notifications are not allowed. */
+    fun simulateReminder() {
+        reminderNotifier.show()
     }
 
     fun resetOnboarding(onRestart: () -> Unit) {

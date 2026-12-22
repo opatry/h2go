@@ -49,6 +49,7 @@ internal fun ToolingTab(
     isBusy: Boolean,
     onSetFakeData: (Boolean) -> Unit,
     onResetOnboarding: () -> Unit,
+    onSimulateReminder: () -> Unit,
     bottomPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
@@ -88,6 +89,22 @@ internal fun ToolingTab(
                     colors = h2goListItemColors(),
                 ) {
                     Text("Onboarding")
+                }
+            }
+            row { shapes ->
+                ListItem(
+                    supportingContent = {
+                        Text("Posts the reminder notification now. Needs notifications allowed for H2Go.")
+                    },
+                    trailingContent = {
+                        OutlinedButton(onClick = onSimulateReminder) {
+                            Text("Send")
+                        }
+                    },
+                    shapes = shapes,
+                    colors = h2goListItemColors(),
+                ) {
+                    Text("Reminder notification")
                 }
             }
         }
