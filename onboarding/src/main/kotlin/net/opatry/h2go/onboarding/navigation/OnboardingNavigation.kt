@@ -24,14 +24,16 @@ package net.opatry.h2go.onboarding.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
 import net.opatry.h2go.onboarding.ui.PreferencesScreen
+import net.opatry.h2go.onboarding.ui.RemindersScreen
 import net.opatry.h2go.onboarding.ui.WelcomeScreen
 
-/**
- * Entries of the onboarding flow. Navigation decisions are left to the host through callbacks.
- */
+/** The view model is shared by the preferences and the reminders steps, so the caller owns it. */
 fun EntryProviderScope<NavKey>.onboardingEntries(
+    preferencesViewModel: PreferencesViewModel,
     onContinueClicked: () -> Unit,
+    onPreferencesContinueClicked: () -> Unit,
     onNavigateToMain: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
 ) {
@@ -41,11 +43,17 @@ fun EntryProviderScope<NavKey>.onboardingEntries(
             onNavigateToMain = onNavigateToMain,
         )
     }
-
     entry<OnboardingRoutes.Preferences> {
         PreferencesScreen(
+            onContinueClicked = onPreferencesContinueClicked,
+            viewModel = preferencesViewModel,
+        )
+    }
+    entry<OnboardingRoutes.Reminders> {
+        RemindersScreen(
             onNavigateToMain = onNavigateToMain,
             onRequestNotificationPermission = onRequestNotificationPermission,
+            viewModel = preferencesViewModel,
         )
     }
 }
