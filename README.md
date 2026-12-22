@@ -14,6 +14,14 @@
 
 Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, and supportive. Just one tap to log your water, right from the app or your home screen.
 
+<div align="center">
+<img src="fastlane/metadata/store/en-US/images/phoneScreenshots/1_today.png" width="19%" alt="Today: glasses logged, progress and the add button">
+<img src="fastlane/metadata/store/en-US/images/phoneScreenshots/2_widget.png" width="19%" alt="Widget on the home screen">
+<img src="fastlane/metadata/store/en-US/images/phoneScreenshots/3_history.png" width="19%" alt="History: month and week charts">
+<img src="fastlane/metadata/store/en-US/images/phoneScreenshots/4_reminder.png" width="19%" alt="Reminder notification">
+<img src="fastlane/metadata/store/en-US/images/phoneScreenshots/5_widget-sizes.png" width="19%" alt="Widget in several sizes, light and dark">
+</div>
+
 [![H₂Go! on Play Store](assets/GetItOnGooglePlay_Badge_Web_color_English.png)](https://play.google.com/store/apps/details?id=net.opatry.h2go)
 
 ## ✨ Key Features
