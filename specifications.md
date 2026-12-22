@@ -168,7 +168,7 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
         *   Onboarding encourages signing in with Google by explaining the benefits (data kept safe, same data on all devices). Signing in is the main action.
         *   The step says what is stored and links to the privacy policy.
         *   A visible secondary action skips the step, without a warning or a second prompt.
-        *   If synced data exists, it is restored, sync is turned on, and I go straight to the main screen without the configuration screen.
+        *   If synced data exists, it is restored, sync is turned on, and I go straight to the main screen without the configuration screen. It shows a recap of the restored settings once, with a link to settings.
         *   If there is none, sync is turned on and I continue to the configuration screen.
         *   If sign-in is cancelled or fails, I can retry or continue without sync.
 *   **FS-6.3: Manage Sync in Settings:** As a user, I want to turn sync on or off at any time.
@@ -181,7 +181,7 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
     *   **Acceptance Criteria:**
         *   The action is in Settings, separate from the sync switch, and asks for confirmation.
         *   Data on the phone is kept and sync is turned off, on my other devices too.
-        *   A web page lets me ask for the deletion without the app.
+        *   A web page lets me sign in and delete the same data at once, without the app.
 
 ## 5. Non-Functional Requirements
 
