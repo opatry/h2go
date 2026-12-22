@@ -93,6 +93,20 @@ class TodayViewModelTest {
     private val TodayViewModel.ready get() = uiState.value as TodayUiState.Ready
 
     @Test
+    fun `given a past day, when loading it, then no encouragement should show`() = runViewModelTest {
+        // Given
+        preferences.updateUserPreferences(aUserPreferences(64, 8, VolumeUnit.Oz))
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.loadDay(LocalDate(2026, 12, 20))
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.motivation).isNull()
+    }
+
+    @Test
     fun `given onboarding choices in ounces, when loading today, then should show them`() = runViewModelTest {
         // Given
         preferences.updateUserPreferences(aUserPreferences(64, 8, VolumeUnit.Oz))
@@ -112,6 +126,7 @@ class TodayViewModelTest {
                 glasses = emptyList(),
                 emptyGlassCount = 8,
                 glassVolume = 8,
+                motivation = TodayMotivation.BehindSecond,
             )
         )
     }

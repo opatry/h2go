@@ -94,6 +94,7 @@ import net.opatry.h2go.tracking.ui.TodayScreenTestTag.EMPTY_GLASS
 import net.opatry.h2go.tracking.ui.TodayScreenTestTag.FULL_GLASS
 import net.opatry.h2go.tracking.ui.component.GlassGridState
 import net.opatry.h2go.tracking.ui.component.GlassIcon
+import net.opatry.h2go.tracking.ui.component.MotivationLine
 import net.opatry.h2go.tracking.ui.component.WaterBackground
 import net.opatry.h2go.tracking.ui.component.withDraining
 import net.opatry.lucideicons.ChartColumn
@@ -337,6 +338,7 @@ private fun DayHeader(state: TodayUiState.Ready, showDate: Boolean) {
                 modifier = Modifier.alignByBaseline(),
             )
         }
+        MotivationLine(motivation = state.motivation)
     }
 }
 

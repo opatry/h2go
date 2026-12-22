@@ -47,6 +47,7 @@ import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.isFarInThePast
+import net.opatry.h2go.tracking.domain.motivationFor
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel(
@@ -127,7 +128,19 @@ class TodayViewModel(
         showsNavigation = isFixed,
         canGoNext = date < today,
         isFarInPast = isFarInThePast(date, today),
+        motivation = todayMotivation(consumedVolume, target, date, isFixed),
     )
+}
+
+private fun todayMotivation(
+    consumedVolume: Int,
+    target: Int,
+    date: LocalDate,
+    isFixed: Boolean,
+): TodayMotivation? {
+    // Encouragement is for today only: a past day is only edited.
+    if (isFixed) return null
+    return motivationFor(consumedVolume, target, date.dayOfYear)?.toTodayMotivation()
 }
 
 private fun LocalDate.minusOneDay(): LocalDate = minus(1, DateTimeUnit.DAY)
