@@ -80,10 +80,12 @@ internal fun ShowDayEvents(
     snackbarHostState: SnackbarHostState,
 ) {
     val editedFarInPast = stringResource(R.string.tracking_edited_far_in_past)
+    val limitCrossed = stringResource(R.string.tracking_advice_snackbar)
     LaunchedEffect(events) {
         events.collect { event ->
             when (event) {
                 TodayEvent.EditedFarInPast -> snackbarHostState.showSnackbar(editedFarInPast)
+                TodayEvent.LimitCrossed -> snackbarHostState.showSnackbar(limitCrossed)
             }
         }
     }

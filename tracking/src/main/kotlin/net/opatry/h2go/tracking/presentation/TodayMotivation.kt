@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.tracking.presentation
 
+import net.opatry.h2go.tracking.domain.DrinkingAdvice
 import net.opatry.h2go.tracking.domain.MotivationMessage
 
 /** Encouragement shown on Today, as the screen needs it. */
@@ -35,6 +36,8 @@ enum class TodayMotivation {
     GoalReachedFirst,
     GoalReachedSecond,
     GoalReachedThird,
+    AdviceRising,
+    AdvicePeak,
 }
 
 internal fun MotivationMessage.toTodayMotivation(): TodayMotivation = when (this) {
@@ -47,4 +50,9 @@ internal fun MotivationMessage.toTodayMotivation(): TodayMotivation = when (this
     MotivationMessage.GoalReachedFirst -> TodayMotivation.GoalReachedFirst
     MotivationMessage.GoalReachedSecond -> TodayMotivation.GoalReachedSecond
     MotivationMessage.GoalReachedThird -> TodayMotivation.GoalReachedThird
+}
+
+internal fun DrinkingAdvice.toTodayMotivation(): TodayMotivation = when (this) {
+    DrinkingAdvice.Rising -> TodayMotivation.AdviceRising
+    DrinkingAdvice.Peak -> TodayMotivation.AdvicePeak
 }

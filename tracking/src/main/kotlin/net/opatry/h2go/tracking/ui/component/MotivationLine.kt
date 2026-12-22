@@ -49,7 +49,9 @@ import net.opatry.lucideicons.Droplet
 import net.opatry.lucideicons.GlassWater
 import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.Milestone
+import net.opatry.lucideicons.Moon
 import net.opatry.lucideicons.PartyPopper
+import net.opatry.lucideicons.Sun
 import net.opatry.lucideicons.Sunrise
 import net.opatry.lucideicons.Trophy
 
@@ -99,6 +101,8 @@ internal fun TodayMotivation.icon(): ImageVector = when (this) {
     TodayMotivation.GoalReachedFirst -> LucideIcons.Trophy
     TodayMotivation.GoalReachedSecond -> LucideIcons.PartyPopper
     TodayMotivation.GoalReachedThird -> LucideIcons.Sunrise
+    TodayMotivation.AdviceRising -> LucideIcons.Sun
+    TodayMotivation.AdvicePeak -> LucideIcons.Moon
 }
 
 internal fun TodayMotivation.textRes(): Int = when (this) {
@@ -111,4 +115,6 @@ internal fun TodayMotivation.textRes(): Int = when (this) {
     TodayMotivation.GoalReachedFirst -> R.string.tracking_motivation_goal_1
     TodayMotivation.GoalReachedSecond -> R.string.tracking_motivation_goal_2
     TodayMotivation.GoalReachedThird -> R.string.tracking_motivation_goal_3
+    TodayMotivation.AdviceRising -> R.string.tracking_advice_rising
+    TodayMotivation.AdvicePeak -> R.string.tracking_advice_peak
 }
