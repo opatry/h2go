@@ -36,4 +36,13 @@
     <color name="launcher_glass">#FFE1F6FF</color>
     <color name="launcher_water">#FF40C4FF</color>
     <color name="launcher_water_deep">#FF0288D1</color>
+
+    <!-- Home screen widget. The launcher resolves them, so they follow the theme of the phone. -->
+    <color name="widget_background">#FFE9F7FF</color>
+    <color name="widget_water">#FF9ADCFF</color>
+    <color name="widget_content">#FF0A2A4F</color>
+    <color name="widget_content_disabled">#660A2A4F</color>
+    <color name="widget_button">#FF0D47A1</color>
+    <color name="widget_on_button">#FFFFFFFF</color>
+    <color name="widget_button_tonal">#210D47A1</color>
 </resources>

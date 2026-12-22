@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  Copyright (c) 2025 Olivier Patry
+
+  Permission is hereby granted, free of charge, to any person obtaining
+  a copy of this software and associated documentation files (the "Software"),
+  to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense,
+  and/or sell copies of the Software, and to permit persons to whom the Software
+  is furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+  EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+  OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+  CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="218dp"
+    android:height="206dp"
+    android:viewportWidth="218"
+    android:viewportHeight="206">
+    <group>
+        <clip-path android:pathData="M28,0H190A28,28 0 0 1 218,28V178A28,28 0 0 1 190,206H28A28,28 0 0 1 0,178V28A28,28 0 0 1 28,0Z" />
+        <path
+            android:fillColor="@color/widget_background"
+            android:pathData="M0,0H218V206H0Z" />
+        <path
+            android:fillColor="@color/widget_water"
+            android:pathData="M0,90Q27,80 54,90T109,90T163,90T218,90V206H0Z" />
+    </group>
+    <path
+        android:fillColor="@color/widget_button_tonal"
+        android:pathData="M82,158a24,24 0 1 1 48,0a24,24 0 1 1 -48,0Z" />
+    <path
+        android:fillColor="@color/widget_button"
+        android:pathData="M160,126H180A22,22 0 0 1 202,148V168A22,22 0 0 1 180,190H160A22,22 0 0 1 138,168V148A22,22 0 0 1 160,126Z" />
+    <path
+        android:pathData="M96,158H116"
+        android:strokeWidth="3"
+        android:strokeColor="@color/widget_content"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M158,158H182M170,146V170"
+        android:strokeWidth="3"
+        android:strokeColor="@color/widget_on_button"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M24,28H46L34,43A12,12 0 1 1 22,57"
+        android:strokeWidth="8"
+        android:strokeColor="@color/widget_content"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
