@@ -48,6 +48,10 @@ data class SyncState(
 )
 
 /** The local store, the Room database of the app: it keeps what changed since the last push. */
+@Suppress(
+    "TooManyFunctions",
+    "ComplexInterface"
+) // the store is the whole local side of sync: one method per port operation
 interface SyncLocalStore {
     /** The days and settings changed on this device and not pushed yet. */
     suspend fun pendingBatch(): SyncBatch
@@ -77,6 +81,11 @@ interface SyncLocalStore {
 
     /** How many records, glasses and settings wait to be pushed: a sync is due when it is above zero. */
     fun observePendingCount(): Flow<Int>
+
+    /** Whether the last sign-in restored synced data, so that Today shows a one-time recap of it. */
+    suspend fun setRestoreRecapPending(pending: Boolean)
+
+    fun observeRestoreRecapPending(): Flow<Boolean>
 }
 
 /** The sign-in of the user, with Google. The Firebase adapter lives in the app. */

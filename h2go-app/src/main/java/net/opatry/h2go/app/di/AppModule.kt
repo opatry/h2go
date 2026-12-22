@@ -42,13 +42,18 @@ import net.opatry.h2go.app.reminders.ReminderScheduler
 import net.opatry.h2go.app.reminders.ReminderSync
 import net.opatry.h2go.app.sync.SyncScheduler
 import net.opatry.h2go.app.sync.SyncTrigger
+import net.opatry.h2go.app.sync.presentation.RestoreRecapViewModel
 import net.opatry.h2go.app.sync.presentation.SyncSettingsViewModel
+import net.opatry.h2go.app.sync.presentation.SyncSignInViewModel
 import net.opatry.h2go.app.widget.WidgetDayScheduler
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.settings.domain.LibrariesRepository
+import net.opatry.h2go.sync.domain.ConnectSyncUseCase
 import net.opatry.h2go.sync.domain.DeleteSyncedDataUseCase
+import net.opatry.h2go.sync.domain.DismissRestoreRecapUseCase
+import net.opatry.h2go.sync.domain.ObserveRestoreRecapUseCase
 import net.opatry.h2go.sync.domain.ObserveSyncStatusUseCase
 import net.opatry.h2go.sync.domain.SignInToSyncUseCase
 import net.opatry.h2go.sync.domain.SignOutOfSyncUseCase
@@ -78,7 +83,12 @@ val appModule = module {
     factory { SignOutOfSyncUseCase(get()) }
     factory { DeleteSyncedDataUseCase(get(), get(), get()) }
     factory { ObserveSyncStatusUseCase(get(), get()) }
+    factory { ConnectSyncUseCase(get(), get(), get()) }
+    factory { ObserveRestoreRecapUseCase(get()) }
+    factory { DismissRestoreRecapUseCase(get()) }
     viewModelOf(::SyncSettingsViewModel)
+    viewModelOf(::SyncSignInViewModel)
+    viewModelOf(::RestoreRecapViewModel)
 
     single { WidgetSync(androidContext(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     single { WidgetDayScheduler(androidContext(), get(), get()) }

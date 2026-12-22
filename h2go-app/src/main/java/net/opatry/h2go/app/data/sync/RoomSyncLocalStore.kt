@@ -95,14 +95,23 @@ internal class RoomSyncLocalStore(
     } ?: SyncState()
 
     override suspend fun saveState(state: SyncState) {
+        val current = syncStateDao.getState() ?: SyncStateEntity()
         syncStateDao.save(
-            SyncStateEntity(
+            current.copy(
                 pullCursor = state.cursor,
                 accountId = state.accountId,
                 lastSyncedAt = state.lastSyncedAt?.toEpochMilliseconds(),
             ),
         )
     }
+
+    override suspend fun setRestoreRecapPending(pending: Boolean) {
+        val current = syncStateDao.getState() ?: SyncStateEntity()
+        syncStateDao.save(current.copy(restoreRecapPending = pending))
+    }
+
+    override fun observeRestoreRecapPending(): Flow<Boolean> =
+        syncStateDao.observeRestoreRecapPending().map { it == true }
 
     override suspend fun switchAccount(accountId: String?) {
         saveState(SyncState(accountId = accountId))

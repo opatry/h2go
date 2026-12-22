@@ -44,13 +44,16 @@ import net.opatry.h2go.app.platform.rememberCopyToClipboard
 import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
 import net.opatry.h2go.app.platform.statusBarUsesDarkIcons
+import net.opatry.h2go.app.sync.ui.RestoreRecapDialog
 import net.opatry.h2go.app.sync.ui.SyncSettingsSection
+import net.opatry.h2go.app.sync.ui.SyncSignInScreen
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
 import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
 import net.opatry.h2go.settings.navigation.SettingsRoutes
 import net.opatry.h2go.settings.navigation.settingsEntries
+import net.opatry.h2go.settings.presentation.LegalLinks
 import net.opatry.h2go.tracking.ui.HistoryScreen
 import net.opatry.h2go.tracking.ui.PastDayScreen
 import net.opatry.h2go.tracking.ui.TodayScreen
@@ -98,9 +101,9 @@ fun MainNavigation(
             onboardingEntries(
                 preferencesViewModel = preferencesViewModel,
                 onContinueClicked = {
-                    // Welcome is replaced by Preferences, so back from Preferences leaves onboarding
+                    // Welcome is replaced by the sign-in step, so back from there leaves onboarding
                     backStack.removeLastOrNull()
-                    backStack.add(OnboardingRoutes.Preferences)
+                    backStack.add(OnboardingRoutes.SyncSignIn)
                 },
                 onPreferencesContinueClicked = { backStack.add(OnboardingRoutes.Reminders) },
                 onNavigateToMain = {
@@ -110,11 +113,26 @@ fun MainNavigation(
                 onRequestNotificationPermission = requestNotificationPermission,
             )
 
+            entry<OnboardingRoutes.SyncSignIn> {
+                SyncSignInScreen(
+                    onNavigateToPreferences = {
+                        backStack.removeLastOrNull()
+                        backStack.add(OnboardingRoutes.Preferences)
+                    },
+                    onNavigateToToday = {
+                        backStack.clear()
+                        backStack.add(MainRoutes.Today)
+                    },
+                    onOpenPrivacyPolicy = { context.openInCustomTab(LegalLinks.PRIVACY_POLICY) },
+                )
+            }
+
             entry<MainRoutes.Today>(metadata = peerTransitions()) {
                 TodayScreen(
                     onOpenHistory = { backStack.add(MainRoutes.History) },
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
                 )
+                RestoreRecapDialog(onOpenSettings = { backStack.add(SettingsRoutes.Settings) })
             }
 
             // History and PastDay are steps of a path (pushed from Today, then from History): they slide in and

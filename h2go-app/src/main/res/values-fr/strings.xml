@@ -59,4 +59,20 @@
     <string name="sync_failure_sign_in">La connexion a échoué. Réessayez.</string>
     <string name="sync_failure_sync">La synchronisation a échoué. Vos modifications seront envoyées la prochaine fois.</string>
     <string name="sync_failure_delete">La suppression a échoué. Réessayez.</string>
+    <string name="onboarding_sync_title">Gardez votre historique en sécurité</string>
+    <string name="onboarding_sync_message">Connectez-vous avec Google pour sauvegarder votre historique et vos réglages, et les retrouver sur chaque appareil. Votre première connexion crée votre compte : rien d’autre à enregistrer.</string>
+    <string name="onboarding_sync_stored">Enregistré : vos totaux quotidiens, vos verres et vos préférences, rattachés à votre seul compte.</string>
+    <string name="onboarding_sync_privacy">Politique de confidentialité</string>
+    <string name="onboarding_sync_sign_in">Se connecter avec Google</string>
+    <string name="onboarding_sync_retry">Réessayer</string>
+    <string name="onboarding_sync_skip">Passer pour l’instant</string>
+    <string name="onboarding_sync_continue_without_sync">Continuer sans synchronisation</string>
+    <string name="onboarding_sync_failure_sign_in">La connexion n’a pas abouti. Vérifiez votre connexion et réessayez.</string>
+    <string name="onboarding_sync_failure_sync">Connecté, mais vos données n’ont pas pu être restaurées. Réessayez, ou continuez sans synchronisation.</string>
+    <string name="restore_recap_title">Vos données sont de retour</string>
+    <string name="restore_recap_message">Vos réglages ont été restaurés depuis votre compte.</string>
+    <string name="restore_recap_target">Objectif quotidien : %1$s</string>
+    <string name="restore_recap_glass">Taille du verre : %1$s</string>
+    <string name="restore_recap_dismiss">Compris</string>
+    <string name="restore_recap_settings">Réglages</string>
 </resources>

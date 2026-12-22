@@ -126,6 +126,7 @@ class FakeSyncLocalStore(
     var isSettingsPending = false
     private var syncState = SyncState()
     private val lastSyncedAt = MutableStateFlow<Instant?>(null)
+    private val restoreRecapPending = MutableStateFlow(false)
 
     /** Records a local change, as the DAO write does. */
     fun changeDay(day: SyncedDay) {
@@ -174,6 +175,12 @@ class FakeSyncLocalStore(
     }
 
     override fun observeLastSyncedAt(): Flow<Instant?> = lastSyncedAt.asStateFlow()
+
+    override suspend fun setRestoreRecapPending(pending: Boolean) {
+        restoreRecapPending.value = pending
+    }
+
+    override fun observeRestoreRecapPending(): Flow<Boolean> = restoreRecapPending.asStateFlow()
 
     override fun observePendingCount(): Flow<Int> = flowOf(pendingDates.size + if (isSettingsPending) 1 else 0)
 }

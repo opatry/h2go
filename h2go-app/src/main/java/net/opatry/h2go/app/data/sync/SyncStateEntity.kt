@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.app.data.sync
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -35,4 +36,6 @@ data class SyncStateEntity(
     val pullCursor: Long = 0,
     val accountId: String? = null,
     val lastSyncedAt: Long? = null,
+    /** Set by a restore, until Today shows its recap once. */
+    @ColumnInfo(defaultValue = "0") val restoreRecapPending: Boolean = false,
 )

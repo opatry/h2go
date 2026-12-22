@@ -287,6 +287,36 @@ class RoomSyncLocalStoreTest {
     }
 
     @Test
+    fun `given a restore recap set, when saving a new state, then the recap is still pending`() = runTest {
+        // Given
+        store.setRestoreRecapPending(true)
+
+        // When
+        store.saveState(SyncState(accountId = "user", cursor = 3))
+
+        // Then
+        assertThat(store.observeRestoreRecapPending().first()).isTrue()
+    }
+
+    @Test
+    fun `given a restore recap dismissed, when observing it, then is no longer pending`() = runTest {
+        // Given
+        store.setRestoreRecapPending(true)
+
+        // When
+        store.setRestoreRecapPending(false)
+
+        // Then
+        assertThat(store.observeRestoreRecapPending().first()).isFalse()
+    }
+
+    @Test
+    fun `given no sync yet, when observing the restore recap, then is not pending`() = runTest {
+        // When / Then
+        assertThat(store.observeRestoreRecapPending().first()).isFalse()
+    }
+
+    @Test
     fun `given a state without last sync, when reading it, then should have no last sync`() = runTest {
         // Given
         store.saveState(SyncState(accountId = "user"))

@@ -59,4 +59,20 @@
     <string name="sync_failure_sign_in">Sign-in failed. Try again.</string>
     <string name="sync_failure_sync">Sync failed. Your changes will be sent next time.</string>
     <string name="sync_failure_delete">Deletion failed. Try again.</string>
+    <string name="onboarding_sync_title">Keep your history safe</string>
+    <string name="onboarding_sync_message">Sign in with Google to back up your history and settings, and find them on every device. Your first sign-in creates your account: there is nothing else to register.</string>
+    <string name="onboarding_sync_stored">Stored: your daily totals, glasses and preferences, kept under your account only.</string>
+    <string name="onboarding_sync_privacy">Privacy policy</string>
+    <string name="onboarding_sync_sign_in">Sign in with Google</string>
+    <string name="onboarding_sync_retry">Try again</string>
+    <string name="onboarding_sync_skip">Skip for now</string>
+    <string name="onboarding_sync_continue_without_sync">Continue without sync</string>
+    <string name="onboarding_sync_failure_sign_in">Sign-in did not work. Check your connection and try again.</string>
+    <string name="onboarding_sync_failure_sync">Signed in, but your data could not be restored. Try again, or continue without sync.</string>
+    <string name="restore_recap_title">Your data is back</string>
+    <string name="restore_recap_message">Your settings were restored from your account.</string>
+    <string name="restore_recap_target">Daily target: %1$s</string>
+    <string name="restore_recap_glass">Glass size: %1$s</string>
+    <string name="restore_recap_dismiss">Got it</string>
+    <string name="restore_recap_settings">Settings</string>
 </resources>
