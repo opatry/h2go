@@ -25,6 +25,7 @@ package net.opatry.h2go.onboarding.presentation
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.preference.domain.isVeryHighDailyTarget
 
 sealed interface PreferencesUiState {
     data object Idle : PreferencesUiState
@@ -39,6 +40,7 @@ sealed interface PreferencesUiState {
             get() = preferences.dailyTarget > preferences.volumeUnit.dailyTargetRange.first
         val canIncreaseDailyTarget: Boolean
             get() = preferences.dailyTarget < preferences.volumeUnit.dailyTargetRange.last
+        val isVeryHighDailyTarget: Boolean get() = preferences.volumeUnit.isVeryHighDailyTarget(preferences.dailyTarget)
         val canDecreaseGlassVolume: Boolean
             get() = preferences.glassVolume > preferences.volumeUnit.glassVolumeRange.first
         val canIncreaseGlassVolume: Boolean
