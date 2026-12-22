@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 6,
-    "identityHash": "ba8028ff79b26f6727b60ba5f0dec069",
+    "identityHash": "beef6b4caa1d3ab3d2c1dd6e90575591",
     "entities": [
       {
         "tableName": "user_preferences",
@@ -225,7 +225,7 @@
       },
       {
         "tableName": "sync_state",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `pullCursor` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `pullCursor` INTEGER NOT NULL, `accountId` TEXT, `lastSyncedAt` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -238,6 +238,16 @@
             "columnName": "pullCursor",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastSyncedAt",
+            "columnName": "lastSyncedAt",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -250,7 +260,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ba8028ff79b26f6727b60ba5f0dec069')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'beef6b4caa1d3ab3d2c1dd6e90575591')"
     ]
   }
 }

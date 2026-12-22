@@ -22,14 +22,17 @@
 
 package net.opatry.h2go.sync.domain
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.sync.fake.FakeSyncAccounts
 import net.opatry.h2go.sync.fake.FakeSyncLocalStore
 import net.opatry.h2go.sync.fake.FakeSyncRemote
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -38,6 +41,8 @@ class SyncNowUseCaseTest {
     private val remote = FakeSyncRemote()
     private val phone = FakeSyncLocalStore()
     private val tablet = FakeSyncLocalStore()
+    private val phoneAccounts = FakeSyncAccounts().signedIn()
+    private val tabletAccounts = FakeSyncAccounts().signedIn()
     private val preferences = UserPreferences(
         dailyTarget = 2000,
         glassVolume = 250,
@@ -60,7 +65,8 @@ class SyncNowUseCaseTest {
     private fun dayWith(vararg glasses: SyncedGlass) =
         SyncedDay(date, 2000, VolumeUnit.Milliliter, timeAt(1), glasses.toList())
 
-    private suspend fun sync(store: FakeSyncLocalStore) = SyncNowUseCase(remote, store).invoke()
+    private suspend fun sync(store: FakeSyncLocalStore, accounts: FakeSyncAccounts) =
+        SyncNowUseCase(remote, store, accounts, Clock.System).invoke()
 
     @Test
     fun `given glasses logged offline on two devices, when both sync, then both have them all`() = runTest {
@@ -69,9 +75,9 @@ class SyncNowUseCaseTest {
         tablet.changeDay(dayWith(glassOf("b", loggedAt = 2)))
 
         // When
-        sync(phone)
-        sync(tablet)
-        sync(phone)
+        sync(phone, phoneAccounts)
+        sync(tablet, tabletAccounts)
+        sync(phone, phoneAccounts)
 
         // Then
         val expected = listOf("a", "b")
@@ -83,28 +89,28 @@ class SyncNowUseCaseTest {
     fun `given a glass removed on one device, when the other syncs later, then it stays removed`() = runTest {
         // Given
         phone.changeDay(dayWith(glassOf("a")))
-        sync(phone)
-        sync(tablet)
+        sync(phone, phoneAccounts)
+        sync(tablet, tabletAccounts)
         phone.changeDay(dayWith(glassOf("a", isRemoved = true)))
-        sync(phone)
+        sync(phone, phoneAccounts)
 
         // When
-        val result = sync(tablet)
+        val result = sync(tablet, tabletAccounts)
 
         // Then
-        assertThat(result).isEqualTo(SyncResult.Synced)
+        assertThat(result).isEqualTo(SyncResult.Synced(hasRemoteData = true))
         assertThat(tablet.days[date]?.glasses?.single()?.isRemoved).isTrue()
     }
 
     @Test
     fun `given a device synced before, when another pushes a late glass, then it receives it`() = runTest {
         // Given
-        sync(tablet)
+        sync(tablet, tabletAccounts)
         phone.changeDay(dayWith(glassOf("late")))
-        sync(phone)
+        sync(phone, phoneAccounts)
 
         // When
-        sync(tablet)
+        sync(tablet, tabletAccounts)
 
         // Then
         assertThat(tablet.days[date]?.glasses?.map(SyncedGlass::id)).containsExactly("late")
@@ -117,7 +123,7 @@ class SyncNowUseCaseTest {
         remote.failure = IllegalStateException("offline")
 
         // When
-        val result = sync(phone)
+        val result = sync(phone, phoneAccounts)
 
         // Then
         assertThat(result).isInstanceOf(SyncResult.Failed::class.java)
@@ -130,14 +136,14 @@ class SyncNowUseCaseTest {
         // Given
         phone.changeDay(dayWith(glassOf("a")))
         remote.failure = IllegalStateException("offline")
-        sync(phone)
+        sync(phone, phoneAccounts)
         remote.failure = null
 
         // When
-        val result = sync(phone)
+        val result = sync(phone, phoneAccounts)
 
         // Then
-        assertThat(result).isEqualTo(SyncResult.Synced)
+        assertThat(result).isEqualTo(SyncResult.Synced(hasRemoteData = true))
         assertThat(remote.days[date]?.glasses?.map(SyncedGlass::id)).containsExactly("a")
         assertThat(phone.pendingDates).isEmpty()
     }
@@ -146,10 +152,10 @@ class SyncNowUseCaseTest {
     fun `given no account signed in, when syncing, then local data is untouched`() = runTest {
         // Given
         phone.changeDay(dayWith(glassOf("a")))
-        remote.isSignedIn = false
+        phoneAccounts.signOut()
 
         // When
-        val result = sync(phone)
+        val result = sync(phone, phoneAccounts)
 
         // Then
         assertThat(result).isInstanceOf(SyncResult.Failed::class.java)
@@ -162,11 +168,9 @@ class SyncNowUseCaseTest {
         // Given
         phone.changeDay(dayWith(glassOf("a")))
         remote.remoteFormatVersion = 2
-        tablet.changeDay(dayWith(glassOf("b")))
-        sync(tablet)
 
         // When
-        val result = sync(phone)
+        val result = sync(phone, phoneAccounts)
 
         // Then
         assertThat(result).isInstanceOf(SyncResult.Failed::class.java)
@@ -178,12 +182,12 @@ class SyncNowUseCaseTest {
     fun `given settings changed first on the phone, when the tablet syncs, then the later ones win`() = runTest {
         // Given
         phone.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 1500), timeAt(1)))
-        sync(phone)
+        sync(phone, phoneAccounts)
         tablet.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 3000), timeAt(9)))
 
         // When
-        sync(tablet)
-        sync(phone)
+        sync(tablet, tabletAccounts)
+        sync(phone, phoneAccounts)
 
         // Then
         assertThat(phone.settings?.preferences?.dailyTarget).isEqualTo(3000)
@@ -194,14 +198,23 @@ class SyncNowUseCaseTest {
     fun `given an older offline settings change, when it syncs after a newer one, then it is kept out`() = runTest {
         // Given
         tablet.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 3000), timeAt(9)))
-        sync(tablet)
+        sync(tablet, tabletAccounts)
         phone.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 1500), timeAt(2)))
 
         // When
-        sync(phone)
+        sync(phone, phoneAccounts)
 
         // Then
         assertThat(remote.settings?.preferences?.dailyTarget).isEqualTo(3000)
         assertThat(phone.settings?.preferences?.dailyTarget).isEqualTo(3000)
+    }
+
+    @Test
+    fun `given a sync, when it succeeds, then the last sync time is recorded`() = runTest {
+        // When
+        sync(phone, phoneAccounts)
+
+        // Then
+        assertThat(phone.observeLastSyncedAt().first()).isNotNull()
     }
 }

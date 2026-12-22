@@ -24,6 +24,7 @@ package net.opatry.h2go.app.data.sync
 
 import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.app.data.H2GoDatabase
@@ -31,6 +32,7 @@ import net.opatry.h2go.preference.data.UserPreferencesMapper
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.sync.domain.SyncBatch
+import net.opatry.h2go.sync.domain.SyncState
 import net.opatry.h2go.sync.domain.SyncedDay
 import net.opatry.h2go.sync.domain.SyncedGlass
 import net.opatry.h2go.sync.domain.SyncedSettings
@@ -226,16 +228,16 @@ class RoomSyncLocalStoreTest {
     @Test
     fun `given no sync yet, when reading the cursor, then should be zero`() = runTest {
         // When / Then
-        assertThat(store.cursor()).isZero()
+        assertThat(store.state().cursor).isZero()
     }
 
     @Test
     fun `given a cursor saved, when reading it, then should keep it`() = runTest {
         // When
-        store.saveCursor(42)
+        store.saveState(store.state().copy(cursor = 42))
 
         // Then
-        assertThat(store.cursor()).isEqualTo(42)
+        assertThat(store.state().cursor).isEqualTo(42)
     }
 
     @Test
@@ -258,5 +260,57 @@ class RoomSyncLocalStoreTest {
 
         // Then
         assertThat(current.days.single().glasses).containsExactly(glass("a", updatedAt = 4_000, isRemoved = true))
+    }
+
+    @Test
+    fun `given no sync yet, when observing the last sync, then should be null`() = runTest {
+        // When / Then
+        assertThat(store.observeLastSyncedAt().first()).isNull()
+    }
+
+    @Test
+    fun `given a sync saved, when observing the last sync, then should emit its time`() = runTest {
+        // Given
+        store.saveState(SyncState(accountId = "user", lastSyncedAt = timeAt(5_000)))
+
+        // When / Then
+        assertThat(store.observeLastSyncedAt().first()).isEqualTo(timeAt(5_000))
+    }
+
+    @Test
+    fun `given a state saved, when reading it, then should keep the account, cursor and last sync`() = runTest {
+        // Given
+        store.saveState(SyncState(accountId = "user", cursor = 7, lastSyncedAt = timeAt(9_000)))
+
+        // When / Then
+        assertThat(store.state()).isEqualTo(SyncState(accountId = "user", cursor = 7, lastSyncedAt = timeAt(9_000)))
+    }
+
+    @Test
+    fun `given a state without last sync, when reading it, then should have no last sync`() = runTest {
+        // Given
+        store.saveState(SyncState(accountId = "user"))
+
+        // When / Then
+        assertThat(store.state().lastSyncedAt).isNull()
+    }
+
+    @Test
+    fun `given settings stored and asked, when reading the current batch, then should include them`() = runTest {
+        // Given
+        db.userPreferencesDao().upsert(UserPreferencesMapper().toEntity(preferences, updatedAt = 1_000))
+
+        // When / Then
+        assertThat(store.currentBatch(emptySet(), withSettings = true).settings).isNotNull()
+    }
+
+    @Test
+    fun `given no settings changed, when reading the pending batch, then should have no settings`() = runTest {
+        // Given
+        val entity = UserPreferencesMapper().toEntity(preferences, updatedAt = 1_000, pendingSync = false)
+        db.userPreferencesDao().upsert(entity)
+
+        // When / Then
+        assertThat(store.pendingBatch().settings).isNull()
     }
 }

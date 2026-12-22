@@ -69,3 +69,9 @@ data class PullResult(
     val batch: SyncBatch,
     val cursor: Long,
 )
+
+/** The account the data is synced with. Its [id] is the user id on the remote. */
+data class SyncAccount(
+    val id: String,
+    val email: String?,
+)

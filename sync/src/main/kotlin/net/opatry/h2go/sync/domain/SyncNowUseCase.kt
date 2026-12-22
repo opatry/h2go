@@ -22,9 +22,13 @@
 
 package net.opatry.h2go.sync.domain
 
+import kotlin.time.Clock
+
 /** The outcome of one sync. Nothing is lost on a failure: the changes stay pending and are sent next time. */
 sealed interface SyncResult {
-    data object Synced : SyncResult
+    /** [hasRemoteData] tells whether the account held any day or settings when read. */
+    data class Synced(val hasRemoteData: Boolean) : SyncResult
+
     data class Failed(val exception: SyncException) : SyncResult
 }
 
@@ -37,15 +41,20 @@ sealed interface SyncResult {
 class SyncNowUseCase(
     private val remote: SyncRemote,
     private val localStore: SyncLocalStore,
+    private val accounts: SyncAccounts,
+    private val clock: Clock,
 ) {
     suspend operator fun invoke(): SyncResult = try {
+        val account = accounts.currentAccount() ?: throw SyncException.NotSignedIn()
+        if (localStore.state().accountId != account.id) localStore.switchAccount(account.id)
+
         val pending = localStore.pendingBatch()
         if (!pending.isEmpty) {
             remote.push(pending)
             localStore.markPushed(pending)
         }
 
-        val pulled = remote.pull(localStore.cursor())
+        val pulled = remote.pull(localStore.state().cursor)
         val remoteBatch = pulled.batch
         val current = localStore.currentBatch(
             dates = remoteBatch.days.mapTo(mutableSetOf(), SyncedDay::date),
@@ -58,8 +67,8 @@ class SyncNowUseCase(
             settings = remoteBatch.settings?.let { SyncMerge.settings(local = current.settings, remote = it) },
         )
         localStore.save(merged)
-        localStore.saveCursor(pulled.cursor)
-        SyncResult.Synced
+        localStore.saveState(localStore.state().copy(cursor = pulled.cursor, lastSyncedAt = clock.now()))
+        SyncResult.Synced(hasRemoteData = !remoteBatch.isEmpty)
     } catch (exception: SyncException) {
         SyncResult.Failed(exception)
     }

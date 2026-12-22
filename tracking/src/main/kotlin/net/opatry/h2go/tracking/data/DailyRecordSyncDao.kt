@@ -30,6 +30,7 @@ import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.GlassEntity
 
 /** The queries of sync: what changed on this device, and the writes of what the remote changed. */
+@Suppress("ComplexInterface") // the sync queries of the two tables, one DAO for the whole sync side
 @Dao
 interface DailyRecordSyncDao {
     /** Days with a change not pushed yet: their own target, or one of their glasses. */
@@ -44,6 +45,13 @@ interface DailyRecordSyncDao {
 
     @Query("SELECT * FROM glass WHERE date IN (:dates)")
     suspend fun getGlassesOf(dates: List<String>): List<GlassEntity>
+
+    /** Makes every day and glass pending, so the next push sends all of them. */
+    @Query("UPDATE daily_record SET pendingSync = 1")
+    suspend fun markAllDaysPending()
+
+    @Query("UPDATE glass SET pendingSync = 1")
+    suspend fun markAllGlassesPending()
 
     /** Marks the target of [date] as pushed, unless it changed since the batch was read. */
     @Query("UPDATE daily_record SET pendingSync = 0 WHERE date = :date AND updatedAt = :updatedAt")

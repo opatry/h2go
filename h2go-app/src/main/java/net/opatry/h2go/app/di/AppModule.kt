@@ -25,23 +25,35 @@ package net.opatry.h2go.app.di
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import net.opatry.h2go.R
 import net.opatry.h2go.app.data.credits.AboutLibrariesParser
 import net.opatry.h2go.app.data.credits.ResourceLibrariesRepository
+import net.opatry.h2go.app.data.sync.FirebaseSyncAccounts
+import net.opatry.h2go.app.data.sync.FirestoreSyncRemote
 import net.opatry.h2go.app.data.sync.RoomSyncLocalStore
 import net.opatry.h2go.app.data.sync.SyncMapping
 import net.opatry.h2go.app.diagnostics.buildAppLogger
 import net.opatry.h2go.app.platform.AndroidHomeScreenWidget
 import net.opatry.h2go.app.platform.AndroidNotificationPermission
+import net.opatry.h2go.app.platform.GoogleIdTokenProvider
 import net.opatry.h2go.app.presentation.AppViewModel
 import net.opatry.h2go.app.reminders.ReminderNotifier
 import net.opatry.h2go.app.reminders.ReminderScheduler
 import net.opatry.h2go.app.reminders.ReminderSync
+import net.opatry.h2go.app.sync.SyncScheduler
 import net.opatry.h2go.app.widget.WidgetDayScheduler
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.settings.domain.LibrariesRepository
+import net.opatry.h2go.sync.domain.DeleteSyncedDataUseCase
+import net.opatry.h2go.sync.domain.ObserveSyncStatusUseCase
+import net.opatry.h2go.sync.domain.SignInToSyncUseCase
+import net.opatry.h2go.sync.domain.SignOutOfSyncUseCase
+import net.opatry.h2go.sync.domain.SyncAccounts
 import net.opatry.h2go.sync.domain.SyncLocalStore
+import net.opatry.h2go.sync.domain.SyncNowUseCase
+import net.opatry.h2go.sync.domain.SyncRemote
 import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
@@ -54,6 +66,15 @@ val appModule = module {
     single<LibrariesRepository> { ResourceLibrariesRepository(androidContext(), AboutLibrariesParser()) }
     single { SyncMapping(get()) }
     single<SyncLocalStore> { RoomSyncLocalStore(get(), get(), get(), get()) }
+    single<SyncAccounts> { FirebaseSyncAccounts(get()) }
+    single<SyncRemote> { FirestoreSyncRemote(get(), get()) }
+    single { GoogleIdTokenProvider(androidContext().getString(R.string.default_web_client_id)) }
+    single { SyncScheduler(androidContext()) }
+    factory { SyncNowUseCase(get(), get(), get(), get()) }
+    factory { SignInToSyncUseCase(get(), get()) }
+    factory { SignOutOfSyncUseCase(get()) }
+    factory { DeleteSyncedDataUseCase(get(), get(), get()) }
+    factory { ObserveSyncStatusUseCase(get(), get()) }
 
     single { WidgetSync(androidContext(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     single { WidgetDayScheduler(androidContext(), get(), get()) }

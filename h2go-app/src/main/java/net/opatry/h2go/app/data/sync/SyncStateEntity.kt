@@ -25,9 +25,14 @@ package net.opatry.h2go.app.data.sync
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/** The state of sync on this device: the cursor of the last pull from the remote, 0 before the first one. */
+/**
+ * The state of sync on this device: the cursor of the last pull from the remote, 0 before the first one, the account
+ * the cursor belongs to, and when the last sync succeeded, in milliseconds since the epoch.
+ */
 @Entity(tableName = "sync_state")
 data class SyncStateEntity(
     @PrimaryKey val id: Long = 1,
     val pullCursor: Long = 0,
+    val accountId: String? = null,
+    val lastSyncedAt: Long? = null,
 )

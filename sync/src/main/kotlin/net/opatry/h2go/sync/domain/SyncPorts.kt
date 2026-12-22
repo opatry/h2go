@@ -22,16 +22,30 @@
 
 package net.opatry.h2go.sync.domain
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
-/** The remote store, behind an interface: the Firestore adapter lives in the app. */
+/** The remote store, behind an interface: the Firestore adapter lives in the app. Its data belongs to one account. */
 interface SyncRemote {
     /** Sends [batch]. The remote merges it with what it holds: a change is never overwritten by an older one. */
     suspend fun push(batch: SyncBatch)
 
     /** Returns what changed on the remote after [cursor]. The cursor only moves forward. */
     suspend fun pull(cursor: Long): PullResult
+
+    /** Deletes every day and the settings of the signed-in account on the remote. */
+    suspend fun deleteAll()
 }
+
+/** What sync keeps on this device besides the days and settings. */
+data class SyncState(
+    /** The account the cursor belongs to, or null when no account was synced yet. */
+    val accountId: String? = null,
+    /** The server cursor of the last pull, 0 before the first one. */
+    val cursor: Long = 0,
+    val lastSyncedAt: Instant? = null,
+)
 
 /** The local store, the Room database of the app: it keeps what changed since the last push. */
 interface SyncLocalStore {
@@ -49,9 +63,32 @@ interface SyncLocalStore {
     /** Writes the merged state received from the remote. Nothing written here is pending. */
     suspend fun save(batch: SyncBatch)
 
-    suspend fun cursor(): Long
+    suspend fun state(): SyncState
 
-    suspend fun saveCursor(cursor: Long)
+    suspend fun saveState(state: SyncState)
+
+    /**
+     * Syncs from now on with [accountId], or with none (null) once its data is deleted. The cursor is reset and every
+     * local row becomes pending, so that all of this device's data is sent to the account.
+     */
+    suspend fun switchAccount(accountId: String?)
+
+    fun observeLastSyncedAt(): Flow<Instant?>
+}
+
+/** The sign-in of the user, with Google. The Firebase adapter lives in the app. */
+interface SyncAccounts {
+    fun observeAccount(): Flow<SyncAccount?>
+
+    fun currentAccount(): SyncAccount?
+
+    /** Signs in with a Google ID token. Throws [SyncException.Unavailable] when the account cannot be used. */
+    suspend fun signIn(googleIdToken: String)
+
+    suspend fun signOut()
+
+    /** Deletes the account. Throws [SyncException.Unavailable] when it cannot be done, such as a sign-in too old. */
+    suspend fun deleteAccount()
 }
 
 /** A sync that could not complete. The local data is left as it was, and the pending changes are sent next time. */
@@ -65,5 +102,5 @@ sealed class SyncException(message: String, cause: Throwable? = null) : Exceptio
         SyncException("The synced data was written by a newer version of the format: $remoteVersion")
 
     /** The remote could not be reached, or refused the request: offline, quota reached, permission lost... */
-    class Unavailable(cause: Throwable) : SyncException("The remote could not be used", cause)
+    class Unavailable(cause: Throwable? = null) : SyncException("The remote could not be used", cause)
 }

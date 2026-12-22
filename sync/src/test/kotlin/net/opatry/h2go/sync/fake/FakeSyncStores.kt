@@ -22,22 +22,28 @@
 
 package net.opatry.h2go.sync.fake
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.sync.domain.PullResult
+import net.opatry.h2go.sync.domain.SyncAccount
+import net.opatry.h2go.sync.domain.SyncAccounts
 import net.opatry.h2go.sync.domain.SyncBatch
 import net.opatry.h2go.sync.domain.SyncException
 import net.opatry.h2go.sync.domain.SyncLocalStore
 import net.opatry.h2go.sync.domain.SyncMerge
 import net.opatry.h2go.sync.domain.SyncRemote
+import net.opatry.h2go.sync.domain.SyncState
 import net.opatry.h2go.sync.domain.SyncedDay
 import net.opatry.h2go.sync.domain.SyncedSettings
+import kotlin.time.Instant
 
 /**
  * A remote that keeps days and settings in memory. Each write is merged with the stored version, as a transaction
  * would do on Firestore, and bumps a server cursor.
  */
 class FakeSyncRemote : SyncRemote {
-    var isSignedIn = true
     var failure: Exception? = null
     var remoteFormatVersion: Int? = null
     val days = mutableMapOf<LocalDate, SyncedDay>()
@@ -65,14 +71,47 @@ class FakeSyncRemote : SyncRemote {
         return PullResult(SyncBatch(changedDays, changedSettings), serverClock)
     }
 
+    override suspend fun deleteAll() {
+        checkAccess()
+        days.clear()
+        settings = null
+    }
+
     private fun checkAccess() {
         val error = when {
-            !isSignedIn -> SyncException.NotSignedIn()
             failure != null -> SyncException.Unavailable(checkNotNull(failure))
             remoteFormatVersion != null -> SyncException.FormatTooRecent(checkNotNull(remoteFormatVersion))
             else -> null
         }
         error?.let { throw it }
+    }
+}
+
+/** The accounts of one device. Signing in with any token signs in as [userId]. */
+class FakeSyncAccounts(
+    private val userId: String = "user",
+) : SyncAccounts {
+    var signInFailure: Exception? = null
+    var signInGivesNoAccount = false
+    private val account = MutableStateFlow<SyncAccount?>(null)
+
+    fun signedIn(): FakeSyncAccounts = apply { account.value = SyncAccount(userId, "user@example.com") }
+
+    override fun observeAccount(): Flow<SyncAccount?> = account.asStateFlow()
+
+    override fun currentAccount(): SyncAccount? = account.value
+
+    override suspend fun signIn(googleIdToken: String) {
+        signInFailure?.let { throw SyncException.Unavailable(it) }
+        if (!signInGivesNoAccount) account.value = SyncAccount(userId, "user@example.com")
+    }
+
+    override suspend fun signOut() {
+        account.value = null
+    }
+
+    override suspend fun deleteAccount() {
+        account.value = null
     }
 }
 
@@ -84,7 +123,8 @@ class FakeSyncLocalStore(
     /** Dates or settings changed since their last push, as the Room store keeps them. */
     val pendingDates = mutableSetOf<LocalDate>()
     var isSettingsPending = false
-    private var cursor = 0L
+    private var syncState = SyncState()
+    private val lastSyncedAt = MutableStateFlow<Instant?>(null)
 
     /** Records a local change, as the DAO write does. */
     fun changeDay(day: SyncedDay) {
@@ -119,9 +159,18 @@ class FakeSyncLocalStore(
         batch.settings?.let { settings = it }
     }
 
-    override suspend fun cursor() = cursor
+    override suspend fun state() = syncState
 
-    override suspend fun saveCursor(cursor: Long) {
-        this.cursor = cursor
+    override suspend fun saveState(state: SyncState) {
+        syncState = state
+        lastSyncedAt.value = state.lastSyncedAt
     }
+
+    override suspend fun switchAccount(accountId: String?) {
+        syncState = SyncState(accountId = accountId)
+        pendingDates += days.keys
+        isSettingsPending = settings != null
+    }
+
+    override fun observeLastSyncedAt(): Flow<Instant?> = lastSyncedAt.asStateFlow()
 }

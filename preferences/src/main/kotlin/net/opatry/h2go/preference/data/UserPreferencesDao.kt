@@ -41,6 +41,9 @@ interface UserPreferencesDao {
     @Query("SELECT * FROM user_preferences WHERE id = 1 LIMIT 1")
     suspend fun getUserPreferencesOnce(): UserPreferencesEntity?
 
+    @Query("UPDATE user_preferences SET pendingSync = 1")
+    suspend fun markAllPending()
+
     /** Marks the preferences as pushed, unless they changed since the batch was read. */
     @Query("UPDATE user_preferences SET pendingSync = 0 WHERE id = 1 AND updatedAt = :updatedAt")
     suspend fun markPushed(updatedAt: Long)

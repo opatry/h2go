@@ -12,7 +12,20 @@
           "package_name": "net.opatry.h2go"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "461701577582-80uokt78k4q2f3ue6puqh1d2k3s6045j.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "net.opatry.h2go",
+            "certificate_hash": "b48bcb066454389319644f749dea74195fa621c3"
+          }
+        },
+        {
+          "client_id": "461701577582-oepp1j5unfbkn8t4qcnnduh302vsu4ra.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBfrHt4xGWhfq6yWdQrnja_0HOrhdmTREE"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "461701577582-oepp1j5unfbkn8t4qcnnduh302vsu4ra.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

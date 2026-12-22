@@ -22,15 +22,20 @@
 
 package net.opatry.h2go.app.data.sync
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.preference.data.UserPreferencesDao
 import net.opatry.h2go.sync.domain.SyncBatch
 import net.opatry.h2go.sync.domain.SyncLocalStore
+import net.opatry.h2go.sync.domain.SyncState
 import net.opatry.h2go.tracking.data.DailyRecordSyncDao
 import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.GlassEntity
+import kotlin.time.Instant
 
 /** The sync view of the Room database: the pending marks say what changed on this device since the last push. */
+@Suppress("TooManyFunctions") // one method per port operation: the store is the whole Room side of sync
 internal class RoomSyncLocalStore(
     private val dailyRecordDao: DailyRecordSyncDao,
     private val userPreferencesDao: UserPreferencesDao,
@@ -81,11 +86,33 @@ internal class RoomSyncLocalStore(
         batch.settings?.let { userPreferencesDao.upsert(mapping.toSettingsEntity(it, pendingSync = false)) }
     }
 
-    override suspend fun cursor(): Long = syncStateDao.getPullCursor() ?: 0
+    override suspend fun state(): SyncState = syncStateDao.getState()?.let { entity ->
+        SyncState(
+            accountId = entity.accountId,
+            cursor = entity.pullCursor,
+            lastSyncedAt = entity.lastSyncedAt?.let(Instant::fromEpochMilliseconds),
+        )
+    } ?: SyncState()
 
-    override suspend fun saveCursor(cursor: Long) {
-        syncStateDao.save(SyncStateEntity(pullCursor = cursor))
+    override suspend fun saveState(state: SyncState) {
+        syncStateDao.save(
+            SyncStateEntity(
+                pullCursor = state.cursor,
+                accountId = state.accountId,
+                lastSyncedAt = state.lastSyncedAt?.toEpochMilliseconds(),
+            ),
+        )
     }
+
+    override suspend fun switchAccount(accountId: String?) {
+        saveState(SyncState(accountId = accountId))
+        dailyRecordDao.markAllDaysPending()
+        dailyRecordDao.markAllGlassesPending()
+        userPreferencesDao.markAllPending()
+    }
+
+    override fun observeLastSyncedAt(): Flow<Instant?> =
+        syncStateDao.observeLastSyncedAt().map { millis -> millis?.let(Instant::fromEpochMilliseconds) }
 
     private suspend fun glassesOf(dates: List<String>): Map<String, List<GlassEntity>> =
         dailyRecordDao.getGlassesOf(dates).groupBy(GlassEntity::date)

@@ -66,6 +66,9 @@ aboutLibraries {
             "BSD-3-Clause",
             "Android Software Development Kit License",
             "ASDKL",
+            "Go License",
+            "Play Integrity API Terms of Service",
+            "Play Core Software Development Kit Terms of Service",
         )
     }
 }
@@ -83,6 +86,7 @@ android {
         versionName = libs.versions.h2go.get()
 
         androidResources.localeFilters += listOf("en", "fr")
+
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -207,7 +211,13 @@ dependencies {
     implementation(libs.androidx.room.runtime)
 
     // release only: debug builds log to Logcat and never send reports
-    releaseImplementation(platform(libs.firebase.bom))
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.google.identity.googleid)
+    implementation(libs.kotlinx.coroutines.play.services)
     releaseImplementation(libs.firebase.crashlytics)
     debugImplementation(libs.androidx.room.ktx)
     implementation(libs.androidx.exifinterface)

@@ -25,11 +25,15 @@ package net.opatry.h2go.app.data.sync
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SyncStateDao {
-    @Query("SELECT pullCursor FROM sync_state WHERE id = 1")
-    suspend fun getPullCursor(): Long?
+    @Query("SELECT * FROM sync_state WHERE id = 1")
+    suspend fun getState(): SyncStateEntity?
+
+    @Query("SELECT lastSyncedAt FROM sync_state WHERE id = 1")
+    fun observeLastSyncedAt(): Flow<Long?>
 
     @Upsert
     suspend fun save(state: SyncStateEntity)

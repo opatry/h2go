@@ -23,6 +23,8 @@
 package net.opatry.h2go.app.di
 
 import android.content.Context
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import net.opatry.h2go.app.data.di.databaseModule
 import net.opatry.h2go.onboarding.di.onboardingModule
@@ -49,6 +51,14 @@ class H2GoDITest {
                 appModule,
             )
         }
-        allModules.verify(extraTypes = listOf(Context::class, CoroutineScope::class))
+        // The Firebase services come from firebaseModule, which the app adds at startup: they are checked on their own
+        allModules.verify(
+            extraTypes = listOf(
+                Context::class,
+                CoroutineScope::class,
+                FirebaseAuth::class,
+                FirebaseFirestore::class,
+            ),
+        )
     }
 }
