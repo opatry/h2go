@@ -3,7 +3,7 @@
 
     <application>
         <receiver
-            android:name=".dev.data.FakeDataReceiver"
+            android:name=".app.dev.data.FakeDataReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="net.opatry.h2go.debug.FAKE_DATA" />
