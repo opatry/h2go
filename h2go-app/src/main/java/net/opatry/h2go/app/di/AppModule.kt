@@ -27,6 +27,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import net.opatry.h2go.app.data.credits.AboutLibrariesParser
 import net.opatry.h2go.app.data.credits.ResourceLibrariesRepository
+import net.opatry.h2go.app.data.sync.RoomSyncLocalStore
+import net.opatry.h2go.app.data.sync.SyncMapping
 import net.opatry.h2go.app.diagnostics.buildAppLogger
 import net.opatry.h2go.app.platform.AndroidHomeScreenWidget
 import net.opatry.h2go.app.platform.AndroidNotificationPermission
@@ -39,6 +41,7 @@ import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.settings.domain.LibrariesRepository
+import net.opatry.h2go.sync.domain.SyncLocalStore
 import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
@@ -49,6 +52,8 @@ val appModule = module {
     single<HomeScreenWidget> { AndroidHomeScreenWidget(androidContext()) }
     single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
     single<LibrariesRepository> { ResourceLibrariesRepository(androidContext(), AboutLibrariesParser()) }
+    single { SyncMapping(get()) }
+    single<SyncLocalStore> { RoomSyncLocalStore(get(), get(), get(), get()) }
 
     single { WidgetSync(androidContext(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     single { WidgetDayScheduler(androidContext(), get(), get()) }

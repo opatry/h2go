@@ -172,6 +172,7 @@ dependencies {
     implementation(projects.onboarding)
     implementation(projects.tracking)
     implementation(projects.settings)
+    implementation(projects.sync)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime.ktx)
@@ -236,5 +237,7 @@ dependencies {
     testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.koin.test)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
+    testImplementation(libs.androidx.room.runtime.jvm)
+    testRuntimeOnly(libs.androidx.sqlite.jvm)
     testImplementation(libs.kotlinx.serialization)
 }

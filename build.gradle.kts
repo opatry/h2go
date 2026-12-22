@@ -46,6 +46,7 @@ val koverProjects = listOf(
     projects.tracking,
     projects.designSystem,
     projects.settings,
+    projects.sync,
     projects.diagnostics,
 )
 

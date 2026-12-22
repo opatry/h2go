@@ -30,4 +30,6 @@ import net.opatry.h2go.tracking.data.entity.GlassEntity
 @Database(entities = [DailyRecordEntity::class, GlassEntity::class], version = 1, exportSchema = false)
 abstract class TrackingTestDatabase : RoomDatabase() {
     abstract fun dailyRecordDao(): DailyRecordDao
+
+    abstract fun dailyRecordSyncDao(): DailyRecordSyncDao
 }

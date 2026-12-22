@@ -111,4 +111,35 @@ class H2GoDatabaseMigrationTest {
         assertThat(connection.readAll("SELECT isWidgetSuggestionDone FROM user_preferences"))
             .containsExactly(listOf("0"))
     }
+
+    @Test
+    fun `given data in version 5, when migrating to version 6, then should keep it and mark it pending`() {
+        // Given
+        val connection = newDatabaseAt(version = 5)
+        connection.execSQL("INSERT INTO daily_record (date, target, unit) VALUES ('2026-12-21', 2000, 'Milliliter')")
+        connection.execSQL(
+            "INSERT INTO glass (id, date, volume, unit, loggedAt, isRemoved, updatedAt) " +
+                "VALUES ('a', '2026-12-21', 250, 'Milliliter', 1000, 0, 1000)"
+        )
+
+        // When
+        H2GoDatabase_AutoMigration_5_6_Impl().migrate(connection)
+
+        // Then
+        assertThat(connection.readAll("SELECT date, target, updatedAt, pendingSync FROM daily_record"))
+            .containsExactly(listOf("2026-12-21", "2000", "0", "1"))
+        assertThat(connection.readAll("SELECT id, pendingSync FROM glass")).containsExactly(listOf("a", "1"))
+    }
+
+    @Test
+    fun `given version 5, when migrating to version 6, then should have the tables of a new installation`() {
+        // Given
+        val connection = newDatabaseAt(version = 5)
+
+        // When
+        H2GoDatabase_AutoMigration_5_6_Impl().migrate(connection)
+
+        // Then
+        assertThat(connection.schema()).isEqualTo(newDatabaseAt(version = 6).schema())
+    }
 }

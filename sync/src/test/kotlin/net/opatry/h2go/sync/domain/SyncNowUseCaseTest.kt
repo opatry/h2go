@@ -1,0 +1,207 @@
+/*
+ * Copyright (c) 2025 Olivier Patry
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the "Software"),
+ * to deal in the Software without restriction, including without limitation
+ * the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ * and/or sell copies of the Software, and to permit persons to whom the Software
+ * is furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+package net.opatry.h2go.sync.domain
+
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import net.opatry.h2go.preference.domain.UserPreferences
+import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.sync.fake.FakeSyncLocalStore
+import net.opatry.h2go.sync.fake.FakeSyncRemote
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
+
+class SyncNowUseCaseTest {
+    private val date = LocalDate(2026, 12, 21)
+    private val remote = FakeSyncRemote()
+    private val phone = FakeSyncLocalStore()
+    private val tablet = FakeSyncLocalStore()
+    private val preferences = UserPreferences(
+        dailyTarget = 2000,
+        glassVolume = 250,
+        volumeUnit = VolumeUnit.Milliliter,
+        areNotificationsEnabled = false,
+        notificationsFrequency = 2.hours,
+    )
+
+    private fun timeAt(millis: Long) = Instant.fromEpochMilliseconds(millis)
+
+    private fun glassOf(id: String, loggedAt: Long = 1, isRemoved: Boolean = false) = SyncedGlass(
+        id = id,
+        volume = 250,
+        unit = VolumeUnit.Milliliter,
+        loggedAt = timeAt(loggedAt),
+        isRemoved = isRemoved,
+        updatedAt = timeAt(loggedAt),
+    )
+
+    private fun dayWith(vararg glasses: SyncedGlass) =
+        SyncedDay(date, 2000, VolumeUnit.Milliliter, timeAt(1), glasses.toList())
+
+    private suspend fun sync(store: FakeSyncLocalStore) = SyncNowUseCase(remote, store).invoke()
+
+    @Test
+    fun `given glasses logged offline on two devices, when both sync, then both have them all`() = runTest {
+        // Given
+        phone.changeDay(dayWith(glassOf("a", loggedAt = 1)))
+        tablet.changeDay(dayWith(glassOf("b", loggedAt = 2)))
+
+        // When
+        sync(phone)
+        sync(tablet)
+        sync(phone)
+
+        // Then
+        val expected = listOf("a", "b")
+        assertThat(phone.days[date]?.glasses?.map(SyncedGlass::id)).containsExactlyElementsOf(expected)
+        assertThat(tablet.days[date]?.glasses?.map(SyncedGlass::id)).containsExactlyElementsOf(expected)
+    }
+
+    @Test
+    fun `given a glass removed on one device, when the other syncs later, then it stays removed`() = runTest {
+        // Given
+        phone.changeDay(dayWith(glassOf("a")))
+        sync(phone)
+        sync(tablet)
+        phone.changeDay(dayWith(glassOf("a", isRemoved = true)))
+        sync(phone)
+
+        // When
+        val result = sync(tablet)
+
+        // Then
+        assertThat(result).isEqualTo(SyncResult.Synced)
+        assertThat(tablet.days[date]?.glasses?.single()?.isRemoved).isTrue()
+    }
+
+    @Test
+    fun `given a device synced before, when another pushes a late glass, then it receives it`() = runTest {
+        // Given
+        sync(tablet)
+        phone.changeDay(dayWith(glassOf("late")))
+        sync(phone)
+
+        // When
+        sync(tablet)
+
+        // Then
+        assertThat(tablet.days[date]?.glasses?.map(SyncedGlass::id)).containsExactly("late")
+    }
+
+    @Test
+    fun `given a push that fails, then the glass stays pending and the local data is kept`() = runTest {
+        // Given
+        phone.changeDay(dayWith(glassOf("a")))
+        remote.failure = IllegalStateException("offline")
+
+        // When
+        val result = sync(phone)
+
+        // Then
+        assertThat(result).isInstanceOf(SyncResult.Failed::class.java)
+        assertThat(phone.days[date]?.glasses?.map(SyncedGlass::id)).containsExactly("a")
+        assertThat(phone.pendingDates).containsExactly(date)
+    }
+
+    @Test
+    fun `given a failed sync, when the network is back, then the pending glass is pushed`() = runTest {
+        // Given
+        phone.changeDay(dayWith(glassOf("a")))
+        remote.failure = IllegalStateException("offline")
+        sync(phone)
+        remote.failure = null
+
+        // When
+        val result = sync(phone)
+
+        // Then
+        assertThat(result).isEqualTo(SyncResult.Synced)
+        assertThat(remote.days[date]?.glasses?.map(SyncedGlass::id)).containsExactly("a")
+        assertThat(phone.pendingDates).isEmpty()
+    }
+
+    @Test
+    fun `given no account signed in, when syncing, then local data is untouched`() = runTest {
+        // Given
+        phone.changeDay(dayWith(glassOf("a")))
+        remote.isSignedIn = false
+
+        // When
+        val result = sync(phone)
+
+        // Then
+        assertThat(result).isInstanceOf(SyncResult.Failed::class.java)
+        assertThat((result as SyncResult.Failed).exception).isInstanceOf(SyncException.NotSignedIn::class.java)
+        assertThat(phone.pendingDates).containsExactly(date)
+    }
+
+    @Test
+    fun `given data of a newer format, when syncing, then it is refused and local data is kept`() = runTest {
+        // Given
+        phone.changeDay(dayWith(glassOf("a")))
+        remote.remoteFormatVersion = 2
+        tablet.changeDay(dayWith(glassOf("b")))
+        sync(tablet)
+
+        // When
+        val result = sync(phone)
+
+        // Then
+        assertThat(result).isInstanceOf(SyncResult.Failed::class.java)
+        assertThat((result as SyncResult.Failed).exception).isInstanceOf(SyncException.FormatTooRecent::class.java)
+        assertThat(phone.days[date]?.glasses?.map(SyncedGlass::id)).containsExactly("a")
+    }
+
+    @Test
+    fun `given settings changed first on the phone, when the tablet syncs, then the later ones win`() = runTest {
+        // Given
+        phone.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 1500), timeAt(1)))
+        sync(phone)
+        tablet.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 3000), timeAt(9)))
+
+        // When
+        sync(tablet)
+        sync(phone)
+
+        // Then
+        assertThat(phone.settings?.preferences?.dailyTarget).isEqualTo(3000)
+        assertThat(tablet.settings?.preferences?.dailyTarget).isEqualTo(3000)
+    }
+
+    @Test
+    fun `given an older offline settings change, when it syncs after a newer one, then it is kept out`() = runTest {
+        // Given
+        tablet.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 3000), timeAt(9)))
+        sync(tablet)
+        phone.changeSettings(SyncedSettings(preferences.copy(dailyTarget = 1500), timeAt(2)))
+
+        // When
+        sync(phone)
+
+        // Then
+        assertThat(remote.settings?.preferences?.dailyTarget).isEqualTo(3000)
+        assertThat(phone.settings?.preferences?.dailyTarget).isEqualTo(3000)
+    }
+}

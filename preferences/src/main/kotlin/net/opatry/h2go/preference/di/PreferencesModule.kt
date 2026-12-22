@@ -27,14 +27,16 @@ import net.opatry.h2go.preference.data.UserPreferencesRepositoryImpl
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.bind
 import org.koin.dsl.module
+import kotlin.time.Clock
 
 val preferencesModule = module {
 
     singleOf(::UserPreferencesMapper)
 
-    singleOf(::UserPreferencesRepositoryImpl) bind UserPreferencesRepository::class
+    single<UserPreferencesRepository> {
+        UserPreferencesRepositoryImpl(dao = get(), mapper = get(), clock = Clock.System)
+    }
 
     singleOf(::ObserveUserPreferencesUseCase)
 }

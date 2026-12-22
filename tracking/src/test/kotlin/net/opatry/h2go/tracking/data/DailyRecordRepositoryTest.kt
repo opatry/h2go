@@ -37,6 +37,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 class DailyRecordRepositoryTest {
@@ -58,7 +59,7 @@ class DailyRecordRepositoryTest {
         db = Room.inMemoryDatabaseBuilder<TrackingTestDatabase>()
             .setDriver(BundledSQLiteDriver())
             .build()
-        repository = DailyRecordRepositoryImpl(db.dailyRecordDao(), DailyRecordMapper())
+        repository = DailyRecordRepositoryImpl(db.dailyRecordDao(), DailyRecordMapper(), Clock.System)
     }
 
     @AfterEach

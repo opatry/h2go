@@ -38,6 +38,13 @@ interface UserPreferencesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(userPreferences: UserPreferencesEntity): Long
 
+    @Query("SELECT * FROM user_preferences WHERE id = 1 LIMIT 1")
+    suspend fun getUserPreferencesOnce(): UserPreferencesEntity?
+
+    /** Marks the preferences as pushed, unless they changed since the batch was read. */
+    @Query("UPDATE user_preferences SET pendingSync = 0 WHERE id = 1 AND updatedAt = :updatedAt")
+    suspend fun markPushed(updatedAt: Long)
+
     @Query("DELETE FROM user_preferences")
     suspend fun clear()
 

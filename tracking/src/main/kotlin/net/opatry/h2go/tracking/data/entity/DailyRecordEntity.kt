@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.tracking.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -31,4 +32,10 @@ data class DailyRecordEntity(
     @PrimaryKey val date: String,
     val target: Int,
     val unit: String,
+    /** When the target was last changed, in milliseconds since the epoch. Sync keeps the latest one. */
+    @ColumnInfo(defaultValue = "0")
+    val updatedAt: Long = 0,
+    /** True until the change has been pushed by sync. */
+    @ColumnInfo(defaultValue = "1")
+    val pendingSync: Boolean = true,
 )

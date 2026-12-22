@@ -35,6 +35,7 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -53,6 +54,7 @@ class UserPreferencesRepositoryTest {
         repository = UserPreferencesRepositoryImpl(
             dao = dao,
             mapper = mapper,
+            clock = Clock.System,
         )
     }
 

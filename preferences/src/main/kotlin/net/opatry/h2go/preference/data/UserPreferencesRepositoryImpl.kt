@@ -27,10 +27,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.mapLatest
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
+import kotlin.time.Clock
 
 class UserPreferencesRepositoryImpl(
     private val dao: UserPreferencesDao,
     private val mapper: UserPreferencesMapper,
+    private val clock: Clock,
 ) : UserPreferencesRepository {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,10 +43,10 @@ class UserPreferencesRepositoryImpl(
     }
 
     override suspend fun updateUserPreferences(preferences: UserPreferences) {
-        dao.upsert(mapper.toEntity(preferences))
+        dao.upsert(mapper.toEntity(preferences, updatedAt = clock.now().toEpochMilliseconds()))
     }
 
     override suspend fun resetUserPreferences(defaultValue: UserPreferences) {
-        dao.reset(mapper.toEntity(defaultValue))
+        dao.reset(mapper.toEntity(defaultValue, updatedAt = clock.now().toEpochMilliseconds()))
     }
 }

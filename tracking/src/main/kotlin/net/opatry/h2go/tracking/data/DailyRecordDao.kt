@@ -40,7 +40,8 @@ private const val RECORD_WITH_GLASSES = """
             glass.unit AS glass_unit,
             glass.loggedAt AS glass_loggedAt,
             glass.isRemoved AS glass_isRemoved,
-            glass.updatedAt AS glass_updatedAt
+            glass.updatedAt AS glass_updatedAt,
+            glass.pendingSync AS glass_pendingSync
         FROM daily_record AS record
         LEFT JOIN glass ON glass.date = record.date AND glass.isRemoved = 0
 """
@@ -74,9 +75,15 @@ interface DailyRecordDao {
     }
 
     /** Returns the number of glasses changed: 0 when the glass is unknown or already in that state. */
-    @Query("UPDATE glass SET isRemoved = :isRemoved, updatedAt = :updatedAt WHERE id = :id AND isRemoved != :isRemoved")
+    @Query(
+        "UPDATE glass SET isRemoved = :isRemoved, updatedAt = :updatedAt, pendingSync = 1 " +
+            "WHERE id = :id AND isRemoved != :isRemoved"
+    )
     suspend fun setGlassRemoved(id: String, isRemoved: Boolean, updatedAt: Long): Int
 
-    @Query("UPDATE daily_record SET target = :target, unit = :unit WHERE date = :date")
-    suspend fun updateTarget(date: String, target: Int, unit: String)
+    @Query(
+        "UPDATE daily_record SET target = :target, unit = :unit, updatedAt = :updatedAt, pendingSync = 1 " +
+            "WHERE date = :date"
+    )
+    suspend fun updateTarget(date: String, target: Int, unit: String, updatedAt: Long)
 }

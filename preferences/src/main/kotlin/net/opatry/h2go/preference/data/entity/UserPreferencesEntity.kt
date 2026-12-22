@@ -42,4 +42,10 @@ data class UserPreferencesEntity(
     val themeMode: String = "System",
     @ColumnInfo(defaultValue = "0")
     val isWidgetSuggestionDone: Boolean = false,
+    /** When the preferences were last changed, in milliseconds since the epoch. Sync keeps the latest one. */
+    @ColumnInfo(defaultValue = "0")
+    val updatedAt: Long = 0,
+    /** True until the change has been pushed by sync. */
+    @ColumnInfo(defaultValue = "1")
+    val pendingSync: Boolean = true,
 )
