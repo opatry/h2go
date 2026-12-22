@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.designsystem.component
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,12 +31,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
+import androidx.compose.material3.RangeSliderState
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.R
 import kotlin.math.roundToInt
@@ -66,16 +74,51 @@ fun ReminderWindowSlider(
     onWindowChanged: (startHour: Int, endHour: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val state = remember {
+        RangeSliderState(
+            startHour.toFloat(),
+            endHour.toFloat(),
+            MAX_WINDOW_HOUR - MIN_WINDOW_HOUR - 1,
+            MIN_WINDOW_HOUR.toFloat()..MAX_WINDOW_HOUR.toFloat(),
+        )
+    }
+    // Follows the stored window when it changes from outside the slider
+    LaunchedEffect(startHour, endHour) {
+        state.startValue = startHour.toFloat()
+        state.endValue = endHour.toFloat()
+    }
+    val startInteraction = remember { MutableInteractionSource() }
+    val endInteraction = remember { MutableInteractionSource() }
+    val startLabel = stringResource(R.string.design_system_reminder_start)
+    val endLabel = stringResource(R.string.design_system_reminder_end)
     Column(modifier = modifier) {
         RangeSlider(
-            value = startHour.toFloat()..endHour.toFloat(),
-            onValueChange = { range ->
+            state = state,
+            onValueChange = { range: ClosedFloatingPointRange<Float> ->
                 val start = range.start.roundToInt().coerceIn(MIN_WINDOW_HOUR, MAX_WINDOW_HOUR - 1)
                 val end = range.endInclusive.roundToInt().coerceIn(start + 1, MAX_WINDOW_HOUR)
                 onWindowChanged(start, end)
             },
-            valueRange = MIN_WINDOW_HOUR.toFloat()..MAX_WINDOW_HOUR.toFloat(),
-            steps = MAX_WINDOW_HOUR - MIN_WINDOW_HOUR - 1,
+            startThumbInteractionSource = startInteraction,
+            endThumbInteractionSource = endInteraction,
+            startThumb = { _ ->
+                SliderDefaults.Thumb(
+                    interactionSource = startInteraction,
+                    modifier = Modifier.semantics {
+                        contentDescription = startLabel
+                        stateDescription = reminderHourText(state.startValue.roundToInt())
+                    },
+                )
+            },
+            endThumb = { _ ->
+                SliderDefaults.Thumb(
+                    interactionSource = endInteraction,
+                    modifier = Modifier.semantics {
+                        contentDescription = endLabel
+                        stateDescription = reminderHourText(state.endValue.roundToInt())
+                    },
+                )
+            },
         )
         Text(
             text = reminderWindowText(startHour, endHour),

@@ -38,6 +38,8 @@
     <string name="design_system_advice_title">Listen to your thirst</string>
     <string name="design_system_advice_text">Water is good for you, but too much in a short time isn’t. Spread it over the day and drink when you’re thirsty. This is general advice and doesn’t replace your doctor’s.</string>
     <string name="design_system_very_high_goal">That’s a lot of water for most people. Let your thirst guide you.</string>
+    <string name="design_system_reminder_start">Start of reminders</string>
+    <string name="design_system_reminder_end">End of reminders</string>
     <string name="design_system_advice_learn_more">Learn more</string>
     <string name="design_system_advice_reference_title">MSD Manual</string>
     <string name="design_system_advice_reference_url">https://www.msdmanuals.com/home/quick-facts-hormonal-and-metabolic-disorders/water-balance/overhydration</string>
