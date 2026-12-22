@@ -111,6 +111,8 @@ internal class RoomSyncLocalStore(
         userPreferencesDao.markAllPending()
     }
 
+    override fun observePendingCount(): Flow<Int> = syncStateDao.observePendingCount()
+
     override fun observeLastSyncedAt(): Flow<Instant?> =
         syncStateDao.observeLastSyncedAt().map { millis -> millis?.let(Instant::fromEpochMilliseconds) }
 

@@ -11,6 +11,10 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
     }
 
+    testFixtures {
+        enable = true
+    }
+
     kotlin {
         jvmToolchain(17)
     }
@@ -23,6 +27,7 @@ dependencies {
     api(projects.preferences)
     implementation(libs.kotlinx.coroutines.core)
 
+    testFixturesImplementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)
     testImplementation(libs.assertj.core)

@@ -25,6 +25,7 @@ package net.opatry.h2go.sync.fake
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.sync.domain.PullResult
 import net.opatry.h2go.sync.domain.SyncAccount
@@ -173,4 +174,6 @@ class FakeSyncLocalStore(
     }
 
     override fun observeLastSyncedAt(): Flow<Instant?> = lastSyncedAt.asStateFlow()
+
+    override fun observePendingCount(): Flow<Int> = flowOf(pendingDates.size + if (isSettingsPending) 1 else 0)
 }

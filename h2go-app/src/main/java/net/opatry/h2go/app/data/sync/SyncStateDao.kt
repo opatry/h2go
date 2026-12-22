@@ -35,6 +35,13 @@ interface SyncStateDao {
     @Query("SELECT lastSyncedAt FROM sync_state WHERE id = 1")
     fun observeLastSyncedAt(): Flow<Long?>
 
+    @Query(
+        "SELECT (SELECT COUNT(*) FROM daily_record WHERE pendingSync = 1) " +
+            "+ (SELECT COUNT(*) FROM glass WHERE pendingSync = 1) " +
+            "+ (SELECT COUNT(*) FROM user_preferences WHERE pendingSync = 1)",
+    )
+    fun observePendingCount(): Flow<Int>
+
     @Upsert
     suspend fun save(state: SyncStateEntity)
 }

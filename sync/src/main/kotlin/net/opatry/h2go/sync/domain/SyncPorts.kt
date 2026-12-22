@@ -74,6 +74,9 @@ interface SyncLocalStore {
     suspend fun switchAccount(accountId: String?)
 
     fun observeLastSyncedAt(): Flow<Instant?>
+
+    /** How many records, glasses and settings wait to be pushed: a sync is due when it is above zero. */
+    fun observePendingCount(): Flow<Int>
 }
 
 /** The sign-in of the user, with Google. The Firebase adapter lives in the app. */

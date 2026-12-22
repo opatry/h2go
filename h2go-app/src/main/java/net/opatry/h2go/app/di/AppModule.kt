@@ -41,6 +41,8 @@ import net.opatry.h2go.app.reminders.ReminderNotifier
 import net.opatry.h2go.app.reminders.ReminderScheduler
 import net.opatry.h2go.app.reminders.ReminderSync
 import net.opatry.h2go.app.sync.SyncScheduler
+import net.opatry.h2go.app.sync.SyncTrigger
+import net.opatry.h2go.app.sync.presentation.SyncSettingsViewModel
 import net.opatry.h2go.app.widget.WidgetDayScheduler
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.diagnostics.AppLogger
@@ -70,11 +72,13 @@ val appModule = module {
     single<SyncRemote> { FirestoreSyncRemote(get(), get()) }
     single { GoogleIdTokenProvider(androidContext().getString(R.string.default_web_client_id)) }
     single { SyncScheduler(androidContext()) }
+    single { SyncTrigger(get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     factory { SyncNowUseCase(get(), get(), get(), get()) }
     factory { SignInToSyncUseCase(get(), get()) }
     factory { SignOutOfSyncUseCase(get()) }
     factory { DeleteSyncedDataUseCase(get(), get(), get()) }
     factory { ObserveSyncStatusUseCase(get(), get()) }
+    viewModelOf(::SyncSettingsViewModel)
 
     single { WidgetSync(androidContext(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
     single { WidgetDayScheduler(androidContext(), get(), get()) }

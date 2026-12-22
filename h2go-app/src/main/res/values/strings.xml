@@ -40,4 +40,23 @@
     <string name="reminder_title">H₂Go!</string>
     <string name="reminder_text">Time for a hydration break?</string>
     <string name="reminder_add_glass">Add a glass</string>
+    <string name="sync_title">Cloud sync</string>
+    <string name="sync_signed_out">Not signed in</string>
+    <string name="sync_signed_in_as">Signed in as %1$s</string>
+    <string name="sync_never">Never synced</string>
+    <string name="sync_last_synced">Last synced %1$s</string>
+    <string name="sync_sign_in">Sign in with Google</string>
+    <string name="sync_sign_out">Sign out</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_delete">Delete synced data</string>
+    <string name="sync_delete_title">Delete synced data?</string>
+    <string name="sync_delete_message">The data in the cloud and your account are deleted. The data on this device stays, and sync is turned off.</string>
+    <string name="sync_delete_confirm">Delete</string>
+    <string name="sync_switch_title">Switch account?</string>
+    <string name="sync_switch_message">This device last synced with another account. Its data will be sent to this one.</string>
+    <string name="sync_switch_confirm">Switch</string>
+    <string name="sync_cancel">Cancel</string>
+    <string name="sync_failure_sign_in">Sign-in failed. Try again.</string>
+    <string name="sync_failure_sync">Sync failed. Your changes will be sent next time.</string>
+    <string name="sync_failure_delete">Deletion failed. Try again.</string>
 </resources>

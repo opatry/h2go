@@ -44,6 +44,7 @@ import net.opatry.h2go.app.platform.rememberCopyToClipboard
 import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
 import net.opatry.h2go.app.platform.statusBarUsesDarkIcons
+import net.opatry.h2go.app.sync.ui.SyncSettingsSection
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
@@ -143,6 +144,7 @@ fun MainNavigation(
                 onOpenNotificationSettings = openNotificationSettings,
                 onCopyText = copyToClipboard,
                 developerSection = devToolsSettingsSection(backStack),
+                syncSection = { SyncSettingsSection() },
             )
         },
     )

@@ -40,4 +40,23 @@
     <string name="reminder_title">H₂Go!</string>
     <string name="reminder_text">Une pause hydratation\u00A0?</string>
     <string name="reminder_add_glass">Ajouter un verre</string>
+    <string name="sync_title">Synchronisation cloud</string>
+    <string name="sync_signed_out">Non connecté</string>
+    <string name="sync_signed_in_as">Connecté en tant que %1$s</string>
+    <string name="sync_never">Jamais synchronisé</string>
+    <string name="sync_last_synced">Dernière synchronisation : %1$s</string>
+    <string name="sync_sign_in">Se connecter avec Google</string>
+    <string name="sync_sign_out">Se déconnecter</string>
+    <string name="sync_now">Synchroniser maintenant</string>
+    <string name="sync_delete">Supprimer les données synchronisées</string>
+    <string name="sync_delete_title">Supprimer les données synchronisées ?</string>
+    <string name="sync_delete_message">Les données dans le cloud et votre compte sont supprimés. Les données de cet appareil restent, et la synchronisation est désactivée.</string>
+    <string name="sync_delete_confirm">Supprimer</string>
+    <string name="sync_switch_title">Changer de compte ?</string>
+    <string name="sync_switch_message">Cet appareil s’est synchronisé pour la dernière fois avec un autre compte. Ses données seront envoyées à celui-ci.</string>
+    <string name="sync_switch_confirm">Changer</string>
+    <string name="sync_cancel">Annuler</string>
+    <string name="sync_failure_sign_in">La connexion a échoué. Réessayez.</string>
+    <string name="sync_failure_sync">La synchronisation a échoué. Vos modifications seront envoyées la prochaine fois.</string>
+    <string name="sync_failure_delete">La suppression a échoué. Réessayez.</string>
 </resources>

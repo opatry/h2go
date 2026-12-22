@@ -240,6 +240,7 @@ dependencies {
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(projects.testUtil)
+    testImplementation(testFixtures(projects.sync))
     testImplementation(libs.junit)
     // AboutLibrariesCore parses with Android's org.json, a stub in JVM tests: this real one lets the parser run on the JVM
     testImplementation(libs.org.json)
