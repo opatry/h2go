@@ -123,4 +123,34 @@ class PreferencesUiStateTest {
         // Then
         assertThat(domainUnits).containsExactly(VolumeUnit.Milliliter, VolumeUnit.Oz)
     }
+
+    @Test
+    fun `given a daily goal just above 3 L, when reading ready state, then should flag a very high goal`() {
+        // Given
+        val state = PreferencesUiState.Ready(
+            preferences = aUserPreferences(dailyTarget = 3001, volumeUnit = VolumeUnit.Milliliter),
+            isSaving = false,
+        )
+
+        // When
+        val isVeryHigh = state.isVeryHighDailyTarget
+
+        // Then
+        assertThat(isVeryHigh).isTrue()
+    }
+
+    @Test
+    fun `given a daily goal of 102 oz, when reading ready state, then should flag a very high goal`() {
+        // Given
+        val state = PreferencesUiState.Ready(
+            preferences = aUserPreferences(dailyTarget = 102, volumeUnit = VolumeUnit.Oz),
+            isSaving = false,
+        )
+
+        // When
+        val isVeryHigh = state.isVeryHighDailyTarget
+
+        // Then
+        assertThat(isVeryHigh).isTrue()
+    }
 }

@@ -115,4 +115,69 @@ class ObserveReminderStateUseCaseTest {
         assertThat(state?.goalReached).isTrue()
         assertThat(state?.lastGlassAt).isEqualTo(Instant.parse("2026-12-21T09:45:00Z"))
     }
+
+    @Test
+    fun `given no preferences saved, when observing, then there is no reminder state`() = runTest {
+        // Given
+        val useCase = useCase(FakeUserPreferencesRepository(initialPreferences = null), FakeDailyRecordRepository())
+
+        // When
+        val state = useCase().first()
+
+        // Then
+        assertThat(state).isNull()
+    }
+
+    @Test
+    fun `given glasses logged today below the target, when observing, then the latest glass is kept`() = runTest {
+        // Given
+        val preferences = FakeUserPreferencesRepository(
+            aUserPreferences(dailyTarget = 2000, glassVolume = 250).copy(areNotificationsEnabled = true)
+        )
+        val records = FakeDailyRecordRepository()
+        records.addGlass(
+            today,
+            2000,
+            VolumeUnit.Milliliter,
+            Glass("a", 250, VolumeUnit.Milliliter, Instant.parse("2026-12-21T08:00:00Z"))
+        )
+        records.addGlass(
+            today,
+            2000,
+            VolumeUnit.Milliliter,
+            Glass("b", 250, VolumeUnit.Milliliter, Instant.parse("2026-12-21T09:30:00Z"))
+        )
+        val useCase = useCase(preferences, records)
+
+        // When
+        val state = useCase().first()
+
+        // Then
+        assertThat(state?.goalReached).isFalse()
+        assertThat(state?.lastGlassAt).isEqualTo(Instant.parse("2026-12-21T09:30:00Z"))
+    }
+
+    @Test
+    fun `given the only glass of today removed, when observing, then there is no last glass`() = runTest {
+        // Given
+        val preferences = FakeUserPreferencesRepository(
+            aUserPreferences(dailyTarget = 2000, glassVolume = 250).copy(areNotificationsEnabled = true)
+        )
+        val records = FakeDailyRecordRepository()
+        records.addGlass(
+            today,
+            2000,
+            VolumeUnit.Milliliter,
+            Glass("a", 250, VolumeUnit.Milliliter, Instant.parse("2026-12-21T08:00:00Z")),
+        )
+        records.removeGlass("a", Instant.parse("2026-12-21T08:05:00Z"))
+        val useCase = useCase(preferences, records)
+
+        // When
+        val state = useCase().first()
+
+        // Then
+        assertThat(state?.lastGlassAt).isNull()
+        assertThat(state?.goalReached).isFalse()
+    }
 }

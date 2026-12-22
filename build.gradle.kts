@@ -95,6 +95,8 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.app.widget.*",
     // Compose UI and Android wrappers (Custom Tabs, notification permission, clipboard) need an Android runtime
     "net.opatry.h2go.app.platform.*",
+    // reminder wrappers (WorkManager worker and scheduler, notification, broadcast receiver, flow observer): the decisions are in the tested ReminderPlan and ObserveReminderStateUseCase
+    "net.opatry.h2go.app.reminders.*",
     // reads the generated R.raw resource, needs an Android runtime; the parser it wraps is tested on the JVM
     "net.opatry.h2go.app.data.credits.ResourceLibrariesRepository*",
     // wire DTOs: their generated serializers and default-argument code, the parser logic is tested through its public parse()
