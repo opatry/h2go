@@ -24,32 +24,23 @@ package net.opatry.h2go.tracking.ui.component
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import net.opatry.h2go.designsystem.H2GoMotion
-import net.opatry.h2go.designsystem.component.HydrationAdviceInfoButton
+import net.opatry.h2go.designsystem.component.HydrationMessage
 import net.opatry.h2go.tracking.R
 import net.opatry.h2go.tracking.presentation.TodayMotivation
 import net.opatry.lucideicons.Bubbles
@@ -81,37 +72,24 @@ fun MotivationLine(motivation: TodayMotivation?) {
             shown = false
         }
     }
-    // The row keeps its height when hidden, so the content below does not jump
+    // The line keeps its height when hidden, so the content below does not jump
     Crossfade(
         targetState = motivation.takeIf { shown },
         animationSpec = tween(H2GoMotion.SHORT),
         label = "motivation",
     ) { message ->
-        Row(
+        Box(
             modifier = Modifier
-                .padding(top = 12.dp)
+                .padding(start = 16.dp, top = 12.dp, end = 16.dp)
+                .fillMaxWidth()
                 .defaultMinSize(minHeight = MotivationLineHeight),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.Top,
         ) {
             if (message != null) {
-                Icon(
-                    imageVector = message.icon(),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
+                HydrationMessage(
                     text = stringResource(message.textRes()),
-                    modifier = Modifier.testTag(MOTIVATION_TEXT_TAG),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
+                    icon = message.icon(),
+                    showsInfoButton = message.isAdvice,
                 )
-                if (message.isAdvice) {
-                    HydrationAdviceInfoButton()
-                }
             }
         }
     }

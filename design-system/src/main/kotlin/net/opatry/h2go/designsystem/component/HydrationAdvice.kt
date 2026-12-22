@@ -22,7 +22,12 @@
 
 package net.opatry.h2go.designsystem.component
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -33,13 +38,46 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.R
 import net.opatry.lucideicons.ExternalLink
 import net.opatry.lucideicons.Info
 import net.opatry.lucideicons.LucideIcons
+
+/**
+ * A hydration message: its icon and text start on the left, and the info button, when asked, ends on the right.
+ * The text takes the free width, so the button is never pushed off the screen.
+ */
+@Composable
+fun HydrationMessage(
+    text: String,
+    icon: ImageVector,
+    showsInfoButton: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (showsInfoButton) {
+            HydrationAdviceInfoButton()
+        }
+    }
+}
 
 /** Info icon next to a piece of hydration advice: opens [HydrationAdviceSheet]. */
 @Composable

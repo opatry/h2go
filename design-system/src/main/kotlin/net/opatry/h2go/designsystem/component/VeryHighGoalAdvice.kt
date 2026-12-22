@@ -28,24 +28,25 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.R
+import net.opatry.lucideicons.Bubbles
+import net.opatry.lucideicons.LucideIcons
 
 /**
- * Calm line under a daily goal above 3 L. It appears and disappears with the goal. [showsInfoButton] puts the
- * info icon next to it (onboarding); otherwise a "Learn more" link goes under it (Settings, already in a sheet).
+ * Calm message under a daily goal above 3 L. It appears and disappears with the goal. [showsInfoButton] puts the
+ * info button at its end (onboarding); otherwise a "Learn more" link sits under it, on the right (Settings sheet).
  */
 @Composable
 fun VeryHighGoalAdvice(
@@ -59,20 +60,16 @@ fun VeryHighGoalAdvice(
         enter = fadeIn(tween(H2GoMotion.SHORT)) + expandVertically(tween(H2GoMotion.SHORT)),
         exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkVertically(tween(H2GoMotion.SHORT)),
     ) {
-        Column(modifier = Modifier.padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.design_system_very_high_goal),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                if (showsInfoButton) {
-                    HydrationAdviceInfoButton()
-                }
-            }
+        Column(modifier = Modifier.padding(top = 24.dp)) {
+            HydrationMessage(
+                text = stringResource(R.string.design_system_very_high_goal),
+                icon = LucideIcons.Bubbles,
+                showsInfoButton = showsInfoButton,
+            )
             if (!showsInfoButton) {
-                HydrationAdviceLearnMore()
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    HydrationAdviceLearnMore()
+                }
             }
         }
     }
