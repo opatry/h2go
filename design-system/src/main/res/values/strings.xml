@@ -34,4 +34,9 @@
     <string name="design_system_reminder_window">%1$s–%2$s</string>
     <string name="design_system_reminder_stop_at_goal">Reminders stop once today’s goal is reached.</string>
     <string name="design_system_volume_value">%1$d %2$s</string>
+    <string name="design_system_advice_info_description">About this advice</string>
+    <string name="design_system_advice_title">Listen to your thirst</string>
+    <string name="design_system_advice_text">Water is good for you, but too much in a short time isn’t. Spread it over the day and drink when you’re thirsty. This is general advice and doesn’t replace your doctor’s.</string>
+    <string name="design_system_advice_reference_title">MSD Manual</string>
+    <string name="design_system_advice_reference_url">https://www.msdmanuals.com/home/quick-facts-hormonal-and-metabolic-disorders/water-balance/overhydration</string>
 </resources>
