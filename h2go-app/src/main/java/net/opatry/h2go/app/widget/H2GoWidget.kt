@@ -69,7 +69,7 @@ import org.koin.core.component.inject
 private val SmallSize = DpSize(180.dp, 110.dp)
 private val LargeSize = DpSize(250.dp, 110.dp)
 private val GlassSize = 72.dp
-private val ButtonSize = 40.dp
+private val ButtonSize = 48.dp // touch target, the icon itself stays 24 dp
 
 /** Today's progress on the home screen, a glass filling up with the glasses logged. */
 class H2GoWidget : GlanceAppWidget(), KoinComponent {
@@ -170,7 +170,7 @@ private fun WidgetButton(
         colorFilter = androidx.glance.ColorFilter.tint(if (enabled) WidgetColors.Text else WidgetColors.Track),
         modifier = GlanceModifier
             .size(ButtonSize)
-            .padding(8.dp)
+            .padding(12.dp)
             .then(if (enabled) GlanceModifier.clickable(action) else GlanceModifier),
     )
 }
