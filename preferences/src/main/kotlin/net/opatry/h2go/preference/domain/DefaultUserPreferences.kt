@@ -33,5 +33,6 @@ fun defaultUserPreferences(countryCode: String): UserPreferences {
         volumeUnit = unit,
         areNotificationsEnabled = false,
         notificationsFrequency = 2.hours,
+        reminderWindow = ReminderWindow.Default,
     )
 }

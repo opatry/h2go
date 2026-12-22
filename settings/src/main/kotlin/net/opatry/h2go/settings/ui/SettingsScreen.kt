@@ -81,10 +81,11 @@ import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.H2GoStateContent
 import net.opatry.h2go.designsystem.component.H2GoSwitchItem
 import net.opatry.h2go.designsystem.component.H2GoTopBar
-import net.opatry.h2go.designsystem.component.ReminderFrequencyItem
+import net.opatry.h2go.designsystem.component.ReminderScheduleSection
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.designsystem.component.h2goListItemColors
+import net.opatry.h2go.designsystem.component.reminderScheduleText
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.settings.R
 import net.opatry.h2go.settings.presentation.SettingsUiState
@@ -92,6 +93,7 @@ import net.opatry.h2go.settings.presentation.SettingsViewModel
 import net.opatry.h2go.settings.presentation.ThemeChoice
 import net.opatry.h2go.settings.presentation.previewSettingsState
 import net.opatry.h2go.settings.ui.SettingsScreenTestTag.REMINDERS_SWITCH
+import net.opatry.lucideicons.Bell
 import net.opatry.lucideicons.BellOff
 import net.opatry.lucideicons.BellRing
 import net.opatry.lucideicons.ChevronRight
@@ -149,6 +151,7 @@ fun SettingsScreen(
             if (enabled) onRequestNotificationPermission()
         },
         onReminderFrequencyChanged = viewModel::updateReminderFrequency,
+        onReminderWindowChanged = viewModel::updateReminderWindow,
         onThemeSelected = viewModel::updateThemeMode,
         onOpenCredits = onOpenCredits,
         onOpenPrivacyPolicy = onOpenPrivacyPolicy,
@@ -169,6 +172,7 @@ internal fun SettingsScreen(
     onVolumeUnitSelected: (VolumeUnitChoice) -> Unit,
     onRemindersChanged: (Boolean) -> Unit,
     onReminderFrequencyChanged: (Int) -> Unit,
+    onReminderWindowChanged: (startHour: Int, endHour: Int) -> Unit,
     onThemeSelected: (ThemeChoice) -> Unit,
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
@@ -208,7 +212,6 @@ internal fun SettingsScreen(
                         scope.launch { snackbarHostState.showSnackbar(copiedMessage) }
                     },
                     onRemindersChanged = onRemindersChanged,
-                    onReminderFrequencyChanged = onReminderFrequencyChanged,
                     onOpenCredits = onOpenCredits,
                     onOpenPrivacyPolicy = onOpenPrivacyPolicy,
                     onOpenNotificationSettings = onOpenNotificationSettings,
@@ -226,6 +229,8 @@ internal fun SettingsScreen(
             onDailyTargetStepped = onDailyTargetStepped,
             onGlassVolumeStepped = onGlassVolumeStepped,
             onVolumeUnitSelected = onVolumeUnitSelected,
+            onReminderFrequencyChanged = onReminderFrequencyChanged,
+            onReminderWindowChanged = onReminderWindowChanged,
             onThemeSelected = onThemeSelected,
         )
     }
@@ -235,6 +240,7 @@ private enum class SettingsSheet {
     DailyTarget,
     GlassVolume,
     VolumeUnit,
+    Reminders,
     Theme,
 }
 
@@ -248,7 +254,6 @@ private fun SettingsContent(
     onShowSheet: (SettingsSheet) -> Unit,
     onCopyVersion: () -> Unit,
     onRemindersChanged: (Boolean) -> Unit,
-    onReminderFrequencyChanged: (Int) -> Unit,
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
@@ -303,9 +308,11 @@ private fun SettingsContent(
                 )
             }
             row(visible = preferences.areNotificationsEnabled) { shapes ->
-                ReminderFrequencyItem(
+                ReminderScheduleRow(
                     hours = preferences.notificationsFrequency.inWholeHours.toInt(),
-                    onHoursChanged = onReminderFrequencyChanged,
+                    startHour = preferences.reminderWindow.startHour,
+                    endHour = preferences.reminderWindow.endHour,
+                    onChange = { onShowSheet(SettingsSheet.Reminders) },
                     shapes = shapes,
                 )
             }
@@ -381,6 +388,8 @@ private fun SettingsSheetHost(
     onDailyTargetStepped: (direction: Int) -> Unit,
     onGlassVolumeStepped: (direction: Int) -> Unit,
     onVolumeUnitSelected: (VolumeUnitChoice) -> Unit,
+    onReminderFrequencyChanged: (Int) -> Unit,
+    onReminderWindowChanged: (startHour: Int, endHour: Int) -> Unit,
     onThemeSelected: (ThemeChoice) -> Unit,
 ) {
     val preferences = ready.preferences
@@ -409,6 +418,15 @@ private fun SettingsSheetHost(
         SettingsSheet.VolumeUnit -> VolumeUnitSheet(
             selected = ready.volumeUnit,
             onSelected = onVolumeUnitSelected,
+            onDismiss = onDismiss,
+        )
+
+        SettingsSheet.Reminders -> ReminderScheduleSheet(
+            hours = preferences.notificationsFrequency.inWholeHours.toInt(),
+            startHour = preferences.reminderWindow.startHour,
+            endHour = preferences.reminderWindow.endHour,
+            onHoursChanged = onReminderFrequencyChanged,
+            onWindowChanged = onReminderWindowChanged,
             onDismiss = onDismiss,
         )
 
@@ -494,6 +512,50 @@ private fun ReminderItem(
         },
     ) {
         Text(text = stringResource(R.string.settings_reminders_title))
+    }
+}
+
+@Composable
+private fun ReminderScheduleRow(
+    hours: Int,
+    startHour: Int,
+    endHour: Int,
+    onChange: () -> Unit,
+    shapes: ListItemShapes,
+) {
+    ListItem(
+        leadingContent = { Icon(imageVector = LucideIcons.Bell, contentDescription = null) },
+        supportingContent = { Text(text = reminderScheduleText(hours, startHour, endHour)) },
+        trailingContent = {
+            TextButton(onClick = onChange) {
+                Text(text = stringResource(R.string.settings_reminders_change))
+            }
+        },
+        shapes = shapes,
+        colors = h2goListItemColors(),
+    ) {
+        Text(text = stringResource(R.string.settings_reminders_schedule))
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun ReminderScheduleSheet(
+    hours: Int,
+    startHour: Int,
+    endHour: Int,
+    onHoursChanged: (Int) -> Unit,
+    onWindowChanged: (startHour: Int, endHour: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    H2GoBottomSheet(title = stringResource(R.string.settings_reminders_schedule), onDismiss = onDismiss) {
+        ReminderScheduleSection(
+            hours = hours,
+            onHoursChanged = onHoursChanged,
+            startHour = startHour,
+            endHour = endHour,
+            onWindowChanged = onWindowChanged,
+        )
     }
 }
 
@@ -619,6 +681,7 @@ private fun SettingsScreenPreview(
             onVolumeUnitSelected = {},
             onRemindersChanged = {},
             onReminderFrequencyChanged = {},
+            onReminderWindowChanged = { _, _ -> },
             onThemeSelected = {},
             onOpenCredits = {},
             onOpenPrivacyPolicy = {},

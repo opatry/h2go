@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.onboarding.domain
 
+import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import net.opatry.h2go.preference.domain.VolumeUnit
@@ -30,12 +31,14 @@ import kotlin.time.Duration
 class SaveInitialUserPreferencesUseCase(
     private val userPreferencesRepository: UserPreferencesRepository,
 ) {
+    @Suppress("LongParameterList")
     suspend operator fun invoke(
         volumeUnit: VolumeUnit,
         dailyTarget: Int,
         glassVolume: Int,
         areNotificationsEnabled: Boolean,
         notificationsFrequency: Duration,
+        reminderWindow: ReminderWindow = ReminderWindow.Default,
     ) {
         val preferences = UserPreferences(
             dailyTarget = dailyTarget,
@@ -43,6 +46,7 @@ class SaveInitialUserPreferencesUseCase(
             volumeUnit = volumeUnit,
             areNotificationsEnabled = areNotificationsEnabled,
             notificationsFrequency = notificationsFrequency,
+            reminderWindow = reminderWindow,
         )
         userPreferencesRepository.updateUserPreferences(preferences)
     }

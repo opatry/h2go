@@ -30,6 +30,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
+import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.ThemeMode
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.settings.fake.FakeDailyRecordRepository
@@ -204,6 +205,22 @@ class SettingsViewModelTest {
         assertThat(repository.current()).isEqualTo(
             aUserPreferences(areNotificationsEnabled = true, notificationsFrequency = 4.hours)
         )
+    }
+
+    @Test
+    fun `given loaded settings, when changing the reminder window, then should store it`() = runTest {
+        // Given
+        val repository = FakeUserPreferencesRepository(aUserPreferences(areNotificationsEnabled = true))
+        val viewModel = createViewModel(repository)
+        viewModel.loadSettings()
+        advanceUntilIdle()
+
+        // When
+        viewModel.updateReminderWindow(startHour = 9, endHour = 20)
+        advanceUntilIdle()
+
+        // Then
+        assertThat(repository.current()?.reminderWindow).isEqualTo(ReminderWindow(startHour = 9, endHour = 20))
     }
 
     @Test

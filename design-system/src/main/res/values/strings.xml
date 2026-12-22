@@ -31,5 +31,7 @@
     </plurals>
     <string name="design_system_volume_ml_short">ml</string>
     <string name="design_system_volume_oz_short">oz</string>
+    <string name="design_system_reminder_window">%1$s–%2$s</string>
+    <string name="design_system_reminder_stop_at_goal">Reminders stop once today’s goal is reached.</string>
     <string name="design_system_volume_value">%1$d %2$s</string>
 </resources>

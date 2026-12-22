@@ -23,6 +23,7 @@
 package net.opatry.h2go.preference.data
 
 import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
+import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.ThemeMode
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
@@ -36,6 +37,7 @@ class UserPreferencesMapper {
         volumeUnit = VolumeUnit.valueOf(entity.volumeUnit),
         areNotificationsEnabled = entity.areNotificationsEnabled,
         notificationsFrequency = entity.notificationFrequencyInHours.hours,
+        reminderWindow = ReminderWindow(entity.reminderStartHour, entity.reminderEndHour),
         themeMode = ThemeMode.valueOf(entity.themeMode),
     )
 
@@ -45,6 +47,8 @@ class UserPreferencesMapper {
         volumeUnit = preferences.volumeUnit.name,
         areNotificationsEnabled = preferences.areNotificationsEnabled,
         notificationFrequencyInHours = preferences.notificationsFrequency.inWholeHours.toInt(),
+        reminderStartHour = preferences.reminderWindow.startHour,
+        reminderEndHour = preferences.reminderWindow.endHour,
         themeMode = preferences.themeMode.name,
     )
 }

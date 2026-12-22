@@ -34,6 +34,10 @@ data class UserPreferencesEntity(
     val volumeUnit: String,
     val areNotificationsEnabled: Boolean,
     val notificationFrequencyInHours: Int,
+    @ColumnInfo(defaultValue = "8")
+    val reminderStartHour: Int = 8,
+    @ColumnInfo(defaultValue = "22")
+    val reminderEndHour: Int = 22,
     @ColumnInfo(defaultValue = "'System'")
     val themeMode: String = "System",
 )

@@ -30,5 +30,6 @@ data class UserPreferences(
     val volumeUnit: VolumeUnit,
     val areNotificationsEnabled: Boolean,
     val notificationsFrequency: Duration,
+    val reminderWindow: ReminderWindow = ReminderWindow.Default,
     val themeMode: ThemeMode = ThemeMode.System,
 )
