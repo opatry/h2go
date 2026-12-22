@@ -36,7 +36,7 @@ import org.junit.Test
 class MotivationLineTest {
 
     @Test
-    fun `given an encouragement, when five seconds pass, then it fades out`() = runComposeUiTest {
+    fun givenAnEncouragement_whenFiveSecondsPass_thenItShouldFadeOut() = runComposeUiTest {
         // Given
         mainClock.autoAdvance = false
         setContent {
@@ -54,7 +54,7 @@ class MotivationLineTest {
     }
 
     @Test
-    fun `given advice, when five seconds pass, then it stays`() = runComposeUiTest {
+    fun givenAdvice_whenFiveSecondsPass_thenItShouldStay() = runComposeUiTest {
         // Given
         mainClock.autoAdvance = false
         setContent {

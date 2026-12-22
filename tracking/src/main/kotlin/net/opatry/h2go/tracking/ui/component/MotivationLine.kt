@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -56,7 +57,7 @@ import net.opatry.lucideicons.Trophy
 
 private val MotivationLineHeight = 24.dp
 
-/** Test tag of the message text, present only while the message is shown. */
+/** Test tag of the message, present only while the message is shown. */
 internal const val MOTIVATION_TEXT_TAG = "motivationText"
 
 private const val ENCOURAGEMENT_HOLD_MILLIS = 5_000L
@@ -89,6 +90,7 @@ fun MotivationLine(motivation: TodayMotivation?) {
                     text = stringResource(message.textRes()),
                     icon = message.icon(),
                     showsInfoButton = message.isAdvice,
+                    modifier = Modifier.testTag(MOTIVATION_TEXT_TAG),
                 )
             }
         }
