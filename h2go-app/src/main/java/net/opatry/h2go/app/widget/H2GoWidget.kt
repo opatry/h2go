@@ -26,11 +26,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.Image
@@ -44,7 +45,6 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
-import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -53,11 +53,10 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.state.GlanceStateDefinition
-import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import net.opatry.h2go.R
 import net.opatry.h2go.app.MainActivity
@@ -77,16 +76,29 @@ class H2GoWidget : GlanceAppWidget(), KoinComponent {
 
     override val sizeMode: SizeMode = SizeMode.Responsive(setOf(SmallSize, LargeSize))
 
-    // Holds the glass count shown while a tap is being saved, see WidgetActions.
-    override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
-
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val progress = observeTodayProgress().first()
+        val todayProgress = observeTodayProgress()
+        val initialProgress = todayProgress.first()
         provideContent {
-            val pendingGlasses = currentState<Preferences>()[PendingGlasses]
-            WidgetContent(progress, pendingGlasses)
+            LiveProgress(todayProgress, initialProgress) { progress ->
+                WidgetContent(progress)
+            }
         }
     }
+}
+
+/**
+ * Follows the progress of today for as long as the Glance session lives. `update()` does not run `provideGlance`
+ * again while a session is alive, so a value read before `provideContent` would stay on screen, out of date.
+ */
+@Composable
+internal fun LiveProgress(
+    todayProgress: Flow<DayProgress?>,
+    initialProgress: DayProgress?,
+    content: @Composable (DayProgress?) -> Unit,
+) {
+    val progress by todayProgress.collectAsState(initialProgress)
+    content(progress)
 }
 
 /** Glasses and total of the day, from the stored progress of the day. */
@@ -94,7 +106,7 @@ internal fun DayProgress.toWidgetProgress(): WidgetProgress =
     WidgetProgress(glasses = glasses.size, total = glasses.size + emptyGlassCount)
 
 @Composable
-private fun WidgetContent(progress: DayProgress?, pendingGlasses: Int?) {
+private fun WidgetContent(progress: DayProgress?) {
     val context = LocalContext.current
     Row(
         modifier = GlanceModifier
@@ -110,16 +122,15 @@ private fun WidgetContent(progress: DayProgress?, pendingGlasses: Int?) {
                 style = TextStyle(color = WidgetColors.Text, fontWeight = FontWeight.Bold),
             )
         } else {
-            GlassAndCount(progress.toWidgetProgress(), pendingGlasses)
+            GlassAndCount(progress.toWidgetProgress())
         }
     }
 }
 
 @Composable
-private fun GlassAndCount(real: WidgetProgress, pendingGlasses: Int?) {
+private fun GlassAndCount(shown: WidgetProgress) {
     val context = LocalContext.current
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val shown = real.copy(glasses = pendingGlasses ?: real.glasses)
         val isNight = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
             Configuration.UI_MODE_NIGHT_YES
         Image(

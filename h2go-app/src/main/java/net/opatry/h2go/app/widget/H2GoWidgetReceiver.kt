@@ -22,10 +22,47 @@
 
 package net.opatry.h2go.app.widget
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /** Entry point of the home screen widget, declared in the manifest. */
-class H2GoWidgetReceiver : GlanceAppWidgetReceiver() {
+class H2GoWidgetReceiver : GlanceAppWidgetReceiver(), KoinComponent {
+    private val dayScheduler: WidgetDayScheduler by inject()
+
     override val glanceAppWidget: GlanceAppWidget = H2GoWidget()
+
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            ACTION_DAY_CHANGED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                val manager = AppWidgetManager.getInstance(context)
+                val ids = manager.getAppWidgetIds(ComponentName(context, H2GoWidgetReceiver::class.java))
+                if (ids.isNotEmpty()) onUpdate(context, manager, ids)
+            }
+
+            else -> {
+                super.onReceive(context, intent)
+            }
+        }
+    }
+
+    // Also called when a widget is added, after a reboot and after an app update, which all lose or lack the alarm.
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        dayScheduler.scheduleNextDay()
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        dayScheduler.cancel()
+    }
+
+    companion object {
+        const val ACTION_DAY_CHANGED = "net.opatry.h2go.app.widget.DAY_CHANGED"
+    }
 }

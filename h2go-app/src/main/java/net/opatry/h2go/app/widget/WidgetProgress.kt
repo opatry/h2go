@@ -30,7 +30,3 @@ internal data class WidgetProgress(
     val fraction: Float = if (total > 0) (glasses.toFloat() / total).coerceIn(0f, 1f) else 0f
     val canRemove: Boolean get() = glasses > 0
 }
-
-internal fun WidgetProgress.afterAdding(): WidgetProgress = copy(glasses = glasses + 1)
-
-internal fun WidgetProgress.afterRemoving(): WidgetProgress = copy(glasses = (glasses - 1).coerceAtLeast(0))

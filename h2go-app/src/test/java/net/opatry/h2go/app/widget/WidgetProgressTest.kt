@@ -52,27 +52,20 @@ class WidgetProgressTest {
     }
 
     @Test
-    fun `given no glass logged, when removing, then should stay at zero and not be removable`() {
-        // Given
+    fun `given no glass logged, when showing progress, then should not be removable`() {
+        // When
         val progress = WidgetProgress(glasses = 0, total = 8)
 
-        // When
-        val after = progress.afterRemoving()
-
         // Then
-        assertThat(after.glasses).isEqualTo(0)
         assertThat(progress.canRemove).isFalse()
     }
 
     @Test
-    fun `given 3 glasses, when adding one, then should show 4 glasses straight away`() {
-        // Given
+    fun `given 3 glasses logged, when showing progress, then should be removable`() {
+        // When
         val progress = WidgetProgress(glasses = 3, total = 8)
 
-        // When
-        val after = progress.afterAdding()
-
         // Then
-        assertThat(after.glasses).isEqualTo(4)
+        assertThat(progress.canRemove).isTrue()
     }
 }

@@ -137,6 +137,11 @@ android {
         }
     }
 
+    testOptions {
+        // the Glance test environment builds an Android Bundle, whose stub throws by default in JVM tests
+        unitTests.isReturnDefaultValues = true
+    }
+
     room {
         schemaDirectory("$projectDir/schemas")
     }
@@ -215,6 +220,7 @@ dependencies {
     testImplementation(projects.testUtil)
     testImplementation(libs.junit)
     testImplementation(libs.assertj.core)
+    testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.koin.test)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.kotlinx.serialization)

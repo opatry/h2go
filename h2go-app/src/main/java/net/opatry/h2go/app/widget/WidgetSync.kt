@@ -25,12 +25,12 @@ package net.opatry.h2go.app.widget
 import android.content.Context
 import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import net.opatry.h2go.tracking.domain.ObserveTodayProgressUseCase
 
 /**
- * Redraws the widget each time today's progress changes, whether the change comes from the app or from the widget.
+ * Redraws the widget each time today's progress changes, whether the change comes from the app or from the widget,
+ * and once when the process starts, since the day may have changed while it was dead.
  * Runs for as long as the app process lives.
  */
 class WidgetSync(
@@ -40,7 +40,7 @@ class WidgetSync(
 ) {
     fun start() {
         scope.launch {
-            observeTodayProgress().drop(1).collect {
+            observeTodayProgress().collect {
                 H2GoWidget().updateAll(context)
             }
         }

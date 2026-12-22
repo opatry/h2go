@@ -26,10 +26,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flow
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 /**
@@ -43,10 +41,10 @@ class ObserveCurrentDateUseCase(
 ) {
     operator fun invoke(): Flow<LocalDate> = flow {
         while (true) {
-            val today = clock.currentDate(timeZoneProvider)
-            emit(today)
-            val tomorrow = today.plus(1, DateTimeUnit.DAY).atStartOfDayIn(timeZoneProvider.current())
-            delay(tomorrow - clock.now())
+            val now = clock.now()
+            val timeZone = timeZoneProvider.current()
+            emit(now.toLocalDateTime(timeZone).date)
+            delay(nextDayStart(now, timeZone) - clock.now())
         }
     }.distinctUntilChanged()
 }
