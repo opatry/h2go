@@ -82,6 +82,7 @@ import net.opatry.h2go.designsystem.component.H2GoStateContent
 import net.opatry.h2go.designsystem.component.H2GoSwitchItem
 import net.opatry.h2go.designsystem.component.H2GoTopBar
 import net.opatry.h2go.designsystem.component.ReminderScheduleSection
+import net.opatry.h2go.designsystem.component.VeryHighGoalAdvice
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.designsystem.component.h2goListItemColors
@@ -395,12 +396,13 @@ private fun SettingsSheetHost(
     val preferences = ready.preferences
     when (sheet) {
         null -> Unit
-        SettingsSheet.DailyTarget -> StepperSheet(
+        SettingsSheet.DailyTarget -> DailyTargetSheet(
             title = stringResource(R.string.settings_daily_target),
             note = stringResource(R.string.settings_daily_target_note),
             valueText = volumeText(preferences.dailyTarget, ready.isOunce),
             canDecrease = ready.canDecreaseDailyTarget,
             canIncrease = ready.canIncreaseDailyTarget,
+            isVeryHigh = ready.isVeryHighDailyTarget,
             onStepped = onDailyTargetStepped,
             onDismiss = onDismiss,
         )
@@ -606,6 +608,32 @@ private fun StepperSheet(
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(text = note, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Suppress("LongParameterList")
+@Composable
+private fun DailyTargetSheet(
+    title: String,
+    note: String,
+    valueText: String,
+    canDecrease: Boolean,
+    canIncrease: Boolean,
+    isVeryHigh: Boolean,
+    onStepped: (direction: Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    H2GoBottomSheet(title = title, onDismiss = onDismiss) {
+        VolumeStepper(
+            valueText = valueText,
+            canDecrease = canDecrease,
+            canIncrease = canIncrease,
+            onDecrease = { onStepped(-1) },
+            onIncrease = { onStepped(1) },
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(text = note, style = MaterialTheme.typography.bodyMedium)
+        VeryHighGoalAdvice(visible = isVeryHigh, showsInfoButton = false)
     }
 }
 

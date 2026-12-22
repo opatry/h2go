@@ -70,6 +70,7 @@ import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.H2GoSwitchItem
 import net.opatry.h2go.designsystem.component.ReminderScheduleItem
+import net.opatry.h2go.designsystem.component.VeryHighGoalAdvice
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.designsystem.component.volumeText
@@ -238,6 +239,10 @@ private fun PreferencesForm(
                 canIncrease = state.canIncreaseDailyTarget,
                 onDecrease = { onDailyTargetStepped(-1) },
                 onIncrease = { onDailyTargetStepped(1) },
+            )
+            VeryHighGoalAdvice(
+                visible = state.isVeryHighDailyTarget,
+                showsInfoButton = true,
             )
 
             Spacer(modifier = Modifier.height(32.dp))
