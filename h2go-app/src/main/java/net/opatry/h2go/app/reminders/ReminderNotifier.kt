@@ -29,8 +29,6 @@ import android.content.Intent
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.toBitmap
 import net.opatry.h2go.R
 import net.opatry.h2go.app.MainActivity
 import net.opatry.h2go.preference.domain.NotificationPermission
@@ -61,10 +59,8 @@ class ReminderNotifier(
             Intent(context, AddGlassFromReminderReceiver::class.java).setAction(AddGlassFromReminderReceiver.ACTION),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val brandBitmap = ContextCompat.getDrawable(context, R.mipmap.ic_launcher)?.toBitmap()
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.lucide_glass_water)
-            .setLargeIcon(brandBitmap)
             .setContentTitle(context.getString(R.string.reminder_title))
             .setContentText(context.getString(R.string.reminder_text))
             .setContentIntent(openToday)

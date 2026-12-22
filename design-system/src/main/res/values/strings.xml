@@ -41,6 +41,6 @@
     <string name="design_system_reminder_start">Start of reminders</string>
     <string name="design_system_reminder_end">End of reminders</string>
     <string name="design_system_advice_learn_more">Learn more</string>
-    <string name="design_system_advice_reference_title">MSD Manual</string>
+    <string name="design_system_advice_reference_title">MSD Manual (Merck Sharp &amp; Dohme)</string>
     <string name="design_system_advice_reference_url">https://www.msdmanuals.com/home/quick-facts-hormonal-and-metabolic-disorders/water-balance/overhydration</string>
 </resources>
