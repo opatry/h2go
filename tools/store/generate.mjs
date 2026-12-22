@@ -8,7 +8,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -100,11 +100,20 @@ function graphic() {
   save(shoot(join(root, "design/icon/feature-graphic.html"), 1024, 500), join(defaultImages, "featureGraphic.png"), { opaque: true });
 }
 
+/** A screen with a template of its own uses it, the others are shown in a phone. */
 function screenshots() {
-  const template = readFileSync(join(here, "templates/phone.html"), "utf8");
   for (const [locale, texts] of Object.entries(captions)) {
-    const shots = Object.entries(texts).map(([screen, caption]) => ({ screen, caption, raw: join(build, "raw", locale, `${screen}.png`) }));
-    const missing = shots.filter(({ raw }) => !existsSync(raw)).map(({ screen }) => screen);
+    const raw = join(build, "raw", locale);
+    const shots = Object.entries(texts).map(([screen, caption], index) => {
+      const own = join(here, `templates/${screen}.html`);
+      const template = readFileSync(existsSync(own) ? own : join(here, "templates/phone.html"), "utf8");
+      const values = { LANG: locale.slice(0, 2), ROOT: root, INDEX: index, CAPTION: escape(caption), RAW: raw, SCREEN: screen };
+      return { screen, html: template.replace(/__([A-Z]+)__/g, (_, key) => String(values[key])) };
+    });
+    const missing = shots
+      .flatMap(({ html }) => [...html.matchAll(/<img[^>]* src="([^"]+)"/g)].map(([, image]) => image))
+      .filter((image) => !existsSync(image))
+      .map((image) => basename(image, ".png"));
     if (missing.length > 0) {
       console.warn(`skipped ${locale} screenshots, no capture of: ${missing.join(", ")} (run tools/store/capture.sh)`);
       continue;
@@ -112,10 +121,9 @@ function screenshots() {
     const target = join(listing, locale, "images/phoneScreenshots");
     mkdirSync(target, { recursive: true });
     for (const old of readdirSync(target)) if (old.endsWith(".png")) rmSync(join(target, old));
-    shots.forEach(({ screen, caption, raw }, index) => {
+    shots.forEach(({ screen, html }, index) => {
       const page = join(build, `phone-${locale}-${screen}.html`);
-      const values = { LANG: locale.slice(0, 2), ROOT: root, INDEX: index, CAPTION: escape(caption), SCREEN: raw };
-      writeFileSync(page, template.replace(/__([A-Z]+)__/g, (_, key) => String(values[key])));
+      writeFileSync(page, html);
       save(shoot(page, 1080, 1920), join(target, `${index + 1}_${screen}.png`), { opaque: true });
     });
   }

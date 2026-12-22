@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="__LANG__">
+<meta charset="utf-8">
+<title>H₂Go! store screenshot: widget on a home screen (1080 x 1920)</title>
+<!-- The home screen is drawn here, so nothing of a real device shows. The widget is the real one, see capture.sh. -->
+<style>
+@font-face{font-family:Title;font-weight:800;src:url(__ROOT__/design-system/src/main/res/font/m_plus_rounded_1c_extra_bold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+body{position:relative;background:linear-gradient(135deg,#0D47A1,#0A2A4F)}
+.sea{position:absolute;left:calc(-1080px * __INDEX__);top:0}
+h1{position:absolute;left:80px;right:80px;top:0;height:400px;margin:0;display:flex;align-items:center;
+   font:800 84px/1.12 Title,sans-serif;letter-spacing:-2px;color:#E1F6FF;text-wrap:balance}
+/* Sizes inside the phone are in dp: the zoom makes the widget the subject, and the phone leaves the frame. */
+.phone{position:absolute;left:80px;top:440px;transform:scale(3.5);transform-origin:0 0;width:412px;height:900px;box-sizing:border-box;padding:7px;border-radius:52px;background:#071A2B}
+.screen{position:relative;height:100%;border-radius:45px;overflow:hidden;font-family:Title,sans-serif;color:#FFF;
+   background:linear-gradient(180deg,#134E8F 0,#4A86BF 20%,#F3B9A2 38%,#F9D9B8 46%)}
+.screen svg{position:absolute;left:0;top:0}
+.clock{position:absolute;left:32px;top:17px;font-size:14px}
+.widget{position:absolute;left:24px;top:66px;width:218px;height:206px;border-radius:28px;box-shadow:0 8px 24px rgba(7,26,43,.28)}
+.app{position:absolute;width:60px;height:60px;border-radius:20px;background:rgba(255,255,255,.34)}
+</style>
+<svg class="sea" width="8640" height="1920" viewBox="0 0 8640 1920">
+<defs>
+<pattern id="back" width="270" height="1920" patternUnits="userSpaceOnUse"><path fill="#0277BD" fill-opacity=".45" d="M0 1180q67.5 54 135 0t135 0V1920H0z"/></pattern>
+<pattern id="front" x="60" width="270" height="1920" patternUnits="userSpaceOnUse"><path fill="#0288D1" fill-opacity=".5" d="M0 1440q67.5 54 135 0t135 0V1920H0z"/></pattern>
+</defs>
+<path fill="url(#back)" d="M0 0h8640v1920H0z"/><path fill="url(#front)" d="M0 0h8640v1920H0z"/>
+</svg>
+<h1>__CAPTION__</h1>
+<div class="phone"><div class="screen">
+<svg width="398" height="886" viewBox="0 0 398 886">
+<circle cx="236" cy="296" r="38" fill="#FFF1DC"/>
+<path fill="#C98A94" d="M0 330Q60 270 120 316T250 300T398 290V886H0z"/>
+<path fill="#7D6A92" d="M0 372Q80 318 160 362T300 344T398 350V886H0z"/>
+<path fill="#3B4F80" d="M0 410Q90 372 190 406T398 392V886H0z"/>
+</svg>
+<div class="clock">9:41</div>
+<img class="widget" src="__RAW__/widget-3x2-light.png" alt="">
+<div class="app" style="left:28px;top:312px"></div><div class="app" style="left:103px;top:312px"></div>
+<div class="app" style="left:178px;top:312px"></div><div class="app" style="left:253px;top:312px"></div>
+</div></div>
+</html>
