@@ -34,4 +34,9 @@
     <string name="design_system_reminder_window">%1$s–%2$s</string>
     <string name="design_system_reminder_stop_at_goal">Les rappels s’arrêtent dès que l’objectif du jour est atteint.</string>
     <string name="design_system_volume_value">%1$d %2$s</string>
+    <string name="design_system_advice_info_description">À propos de ce conseil</string>
+    <string name="design_system_advice_title">Écoutez votre soif</string>
+    <string name="design_system_advice_text">L’eau vous fait du bien, mais pas en trop grande quantité d’un coup. Répartissez-la sur la journée, selon votre soif. Ce conseil général ne remplace pas l’avis de votre médecin.</string>
+    <string name="design_system_advice_reference_title">MSD Manual</string>
+    <string name="design_system_advice_reference_url">https://www.msdmanuals.com/fr/accueil/les-faits-en-bref-troubles-hormonaux-et-m%C3%A9taboliques/%C3%A9quilibre-hydrique/hyperhydratation</string>
 </resources>

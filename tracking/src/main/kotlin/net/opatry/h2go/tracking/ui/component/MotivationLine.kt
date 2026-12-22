@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.H2GoMotion
+import net.opatry.h2go.designsystem.component.HydrationAdviceInfoButton
 import net.opatry.h2go.tracking.R
 import net.opatry.h2go.tracking.presentation.TodayMotivation
 import net.opatry.lucideicons.CircleFadingCheck
@@ -85,6 +86,9 @@ fun MotivationLine(motivation: TodayMotivation?) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+                if (message.isAdvice) {
+                    HydrationAdviceInfoButton()
+                }
             }
         }
     }
@@ -118,3 +122,6 @@ internal fun TodayMotivation.textRes(): Int = when (this) {
     TodayMotivation.AdviceRising -> R.string.tracking_advice_rising
     TodayMotivation.AdvicePeak -> R.string.tracking_advice_peak
 }
+
+private val TodayMotivation.isAdvice: Boolean
+    get() = this == TodayMotivation.AdviceRising || this == TodayMotivation.AdvicePeak
