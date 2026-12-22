@@ -2,13 +2,13 @@
   "en-US": {
     "welcome": "Drink enough water without thinking about it",
     "preferences": "Your units, your reminders",
-    "widget": "One tap from your home screen",
-    "widget-sizes": "Small or large, day and night"
+    "widget": "Your hydration, right on your home screen",
+    "widget-sizes": "A widget, small or large, day and night"
   },
   "fr-FR": {
     "welcome": "Buvez assez d’eau, sans y penser",
     "preferences": "Vos unités, vos rappels",
-    "widget": "Un geste depuis l’écran d’accueil",
-    "widget-sizes": "Petit ou grand, de jour comme de nuit"
+    "widget": "Votre hydratation dès l’écran d’accueil",
+    "widget-sizes": "Un widget petit ou grand, de jour comme de nuit"
   }
 }
