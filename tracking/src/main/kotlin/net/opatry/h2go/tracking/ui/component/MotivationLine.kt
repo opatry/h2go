@@ -35,16 +35,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import net.opatry.h2go.designsystem.H2GoMotion
 import net.opatry.h2go.designsystem.component.HydrationAdviceInfoButton
 import net.opatry.h2go.tracking.R
 import net.opatry.h2go.tracking.presentation.TodayMotivation
+import net.opatry.lucideicons.Bubbles
 import net.opatry.lucideicons.CircleFadingCheck
 import net.opatry.lucideicons.Droplet
 import net.opatry.lucideicons.GlassWater
@@ -52,36 +60,51 @@ import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.Milestone
 import net.opatry.lucideicons.Moon
 import net.opatry.lucideicons.PartyPopper
-import net.opatry.lucideicons.Sun
 import net.opatry.lucideicons.Sunrise
 import net.opatry.lucideicons.Trophy
 
 private val MotivationLineHeight = 24.dp
 
+/** Test tag of the message text, present only while the message is shown. */
+internal const val MOTIVATION_TEXT_TAG = "motivationText"
+
+private const val ENCOURAGEMENT_HOLD_MILLIS = 5_000L
+
 @Composable
 fun MotivationLine(motivation: TodayMotivation?) {
+    // Keyed on the message: a new message is shown again, then an encouragement fades out on its own.
+    // Advice stays, it carries the info button.
+    var shown by remember(motivation) { mutableStateOf(true) }
+    LaunchedEffect(motivation) {
+        if (motivation != null && !motivation.isAdvice) {
+            delay(ENCOURAGEMENT_HOLD_MILLIS)
+            shown = false
+        }
+    }
+    // The row keeps its height when hidden, so the content below does not jump
     Crossfade(
-        targetState = motivation,
+        targetState = motivation.takeIf { shown },
         animationSpec = tween(H2GoMotion.SHORT),
         label = "motivation",
     ) { message ->
         Row(
             modifier = Modifier
-                .padding(top = 8.dp)
+                .padding(top = 12.dp)
                 .defaultMinSize(minHeight = MotivationLineHeight),
             horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
         ) {
             if (message != null) {
                 Icon(
                     imageVector = message.icon(),
                     contentDescription = null,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(message.textRes()),
+                    modifier = Modifier.testTag(MOTIVATION_TEXT_TAG),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -105,7 +128,7 @@ internal fun TodayMotivation.icon(): ImageVector = when (this) {
     TodayMotivation.GoalReachedFirst -> LucideIcons.Trophy
     TodayMotivation.GoalReachedSecond -> LucideIcons.PartyPopper
     TodayMotivation.GoalReachedThird -> LucideIcons.Sunrise
-    TodayMotivation.AdviceRising -> LucideIcons.Sun
+    TodayMotivation.AdviceRising -> LucideIcons.Bubbles
     TodayMotivation.AdvicePeak -> LucideIcons.Moon
 }
 

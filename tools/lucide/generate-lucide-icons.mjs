@@ -51,6 +51,8 @@ const ICONS = {
   trophy: "Trophy",
   "party-popper": "PartyPopper",
   sunrise: "Sunrise",
+  clock: "Clock",
+  bubbles: "Bubbles",
 };
 
 const num = (v) => String(Math.round(v * 1000) / 1000);

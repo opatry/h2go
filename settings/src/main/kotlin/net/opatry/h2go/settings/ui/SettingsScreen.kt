@@ -94,10 +94,10 @@ import net.opatry.h2go.settings.presentation.SettingsViewModel
 import net.opatry.h2go.settings.presentation.ThemeChoice
 import net.opatry.h2go.settings.presentation.previewSettingsState
 import net.opatry.h2go.settings.ui.SettingsScreenTestTag.REMINDERS_SWITCH
-import net.opatry.lucideicons.Bell
 import net.opatry.lucideicons.BellOff
 import net.opatry.lucideicons.BellRing
 import net.opatry.lucideicons.ChevronRight
+import net.opatry.lucideicons.Clock
 import net.opatry.lucideicons.Copy
 import net.opatry.lucideicons.Copyright
 import net.opatry.lucideicons.ExternalLink
@@ -526,7 +526,7 @@ private fun ReminderScheduleRow(
     shapes: ListItemShapes,
 ) {
     ListItem(
-        leadingContent = { Icon(imageVector = LucideIcons.Bell, contentDescription = null) },
+        leadingContent = { Icon(imageVector = LucideIcons.Clock, contentDescription = null) },
         supportingContent = { Text(text = reminderScheduleText(hours, startHour, endHour)) },
         trailingContent = {
             TextButton(onClick = onChange) {
