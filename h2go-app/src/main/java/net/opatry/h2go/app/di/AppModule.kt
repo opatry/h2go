@@ -30,6 +30,9 @@ import net.opatry.h2go.app.data.credits.ResourceLibrariesRepository
 import net.opatry.h2go.app.diagnostics.buildAppLogger
 import net.opatry.h2go.app.platform.AndroidNotificationPermission
 import net.opatry.h2go.app.presentation.AppViewModel
+import net.opatry.h2go.app.reminders.ReminderNotifier
+import net.opatry.h2go.app.reminders.ReminderScheduler
+import net.opatry.h2go.app.reminders.ReminderSync
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
@@ -44,6 +47,11 @@ val appModule = module {
     single<LibrariesRepository> { ResourceLibrariesRepository(androidContext(), AboutLibrariesParser()) }
 
     single { WidgetSync(androidContext(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
+    single { ReminderScheduler(androidContext()) }
+    single { ReminderNotifier(androidContext(), get()) }
+    single {
+        ReminderSync(get(), get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    }
 
     viewModelOf(::AppViewModel)
 }
