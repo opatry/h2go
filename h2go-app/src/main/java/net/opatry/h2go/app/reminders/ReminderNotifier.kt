@@ -53,12 +53,19 @@ class ReminderNotifier(
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val addGlass = PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_ADD_GLASS,
+            Intent(context, AddGlassFromReminderReceiver::class.java).setAction(AddGlassFromReminderReceiver.ACTION),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(context.getString(R.string.reminder_title))
             .setContentText(context.getString(R.string.reminder_text))
             .setContentIntent(openToday)
             .setAutoCancel(true)
+            .addAction(0, context.getString(R.string.reminder_add_glass), addGlass)
             .build()
         manager.notify(NOTIFICATION_ID, notification)
     }
@@ -67,5 +74,6 @@ class ReminderNotifier(
         const val CHANNEL_ID = "reminders"
         const val NOTIFICATION_ID = 1
         const val REQUEST_CODE_OPEN = 0
+        const val REQUEST_CODE_ADD_GLASS = 1
     }
 }
