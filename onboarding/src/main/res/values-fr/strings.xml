@@ -22,16 +22,21 @@
 
 <resources>
     <string name="onboarding_welcome_title">Commencez votre parcours santé</string>
-    <string name="onboarding_welcome_message">Un seul geste suffit pour enregistrer votre consommation d’eau, depuis l’application ou votre écran d’accueil.</string>
-    <string name="onboarding_welcome_continue_button">Continuer</string>
+    <string name="onboarding_welcome_message">Suivez votre consommation d’eau au quotidien et installez une habitude durable, un verre après l’autre.</string>
+    <string name="onboarding_welcome_continue_button">Commencer</string>
 
-    <string name="onboarding_preferences_title">Vos préférences</string>
+    <string name="onboarding_preferences_title">Fixez votre objectif quotidien</string>
+    <string name="onboarding_preferences_message">Choisissez votre unité, un objectif quotidien et la taille de votre verre habituel. Vous pourrez tout modifier dans les réglages.</string>
     <string name="onboarding_preferences_volume_unit_title">Unité de volume</string>
     <string name="onboarding_preferences_daily_target_title">Objectif quotidien</string>
     <string name="onboarding_preferences_glass_volume_title">Votre verre habituel</string>
     <string name="onboarding_preferences_reminders_title">Rappels pour s’hydrater</string>
     <string name="onboarding_preferences_reminders_later">Vous pourrez l’activer plus tard</string>
     <string name="onboarding_preferences_start_button">Commencer le suivi</string>
+    <string name="onboarding_preferences_continue_button">Continuer</string>
+    <string name="onboarding_reminders_title">Restez sur la bonne voie</string>
+    <string name="onboarding_reminders_message">Un petit rappel toutes les quelques heures, uniquement pendant les plages horaires choisies, pour ne jamais oublier un verre. Ajoutez-le directement depuis la notification.</string>
+    <string name="onboarding_reminders_settings_note">Vous pouvez modifier les horaires ou désactiver les rappels à tout moment dans les réglages.</string>
 
     <string name="onboarding_error_title">Erreur</string>
     <string name="onboarding_error_unknown">Erreur inconnue</string>

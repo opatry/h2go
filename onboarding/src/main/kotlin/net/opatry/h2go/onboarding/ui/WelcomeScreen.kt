@@ -124,7 +124,7 @@ internal fun WelcomeScreen(
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(horizontal = 24.dp)
-                    .padding(top = 28.dp, bottom = H2GoDimens.ScreenBottomSpacing),
+                    .padding(top = 48.dp, bottom = H2GoDimens.ScreenBottomSpacing),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -133,7 +133,7 @@ internal fun WelcomeScreen(
                     style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
                     textAlign = TextAlign.Center,
                 )
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(28.dp))
                 Text(
                     text = stringResource(R.string.onboarding_welcome_message),
                     style = MaterialTheme.typography.bodyLarge,

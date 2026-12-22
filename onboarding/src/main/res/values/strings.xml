@@ -22,16 +22,21 @@
 
 <resources>
     <string name="onboarding_welcome_title">Start your healthy journey</string>
-    <string name="onboarding_welcome_message">Just one tap to log your water, right from the app or your home screen.</string>
-    <string name="onboarding_welcome_continue_button">Continue</string>
+    <string name="onboarding_welcome_message">Track your daily water intake and build a steady habit, one glass at a time.</string>
+    <string name="onboarding_welcome_continue_button">Get started</string>
 
-    <string name="onboarding_preferences_title">Your preferences</string>
+    <string name="onboarding_preferences_title">Set your daily goal</string>
+    <string name="onboarding_preferences_message">Pick your unit, a daily target and your usual glass. You can change them anytime in Settings.</string>
     <string name="onboarding_preferences_volume_unit_title">Volume unit</string>
     <string name="onboarding_preferences_daily_target_title">Daily target</string>
     <string name="onboarding_preferences_glass_volume_title">Your usual glass</string>
     <string name="onboarding_preferences_reminders_title">Remind me to stay hydrated</string>
     <string name="onboarding_preferences_reminders_later">You can turn this on later</string>
     <string name="onboarding_preferences_start_button">Start tracking</string>
+    <string name="onboarding_preferences_continue_button">Continue</string>
+    <string name="onboarding_reminders_title">Stay on track</string>
+    <string name="onboarding_reminders_message">A gentle nudge every few hours, only within the hours you pick, so a glass never slips your mind. Add one straight from the notification.</string>
+    <string name="onboarding_reminders_settings_note">You can change the hours or turn reminders off at any time in Settings.</string>
 
     <string name="onboarding_error_title">Error</string>
     <string name="onboarding_error_unknown">Unknown error</string>

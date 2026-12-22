@@ -37,7 +37,8 @@ import net.opatry.h2go.app.di.appModule
 import net.opatry.h2go.di.databaseTestModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
-import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
+import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag
+import net.opatry.h2go.onboarding.ui.RemindersScreenTestTag.SAVE_BUTTON
 import net.opatry.h2go.onboarding.ui.WelcomeScreenTestTag.CONTINUE_BUTTON
 import net.opatry.h2go.preference.di.preferencesModule
 import net.opatry.h2go.settings.di.settingsModule
@@ -120,11 +121,14 @@ class MainNavigationTest {
     }
 
     @Test
-    fun givenPreferencesScreen_whenClickingSaveButton_shouldNavigateToMainRoute() {
+    fun givenRemindersScreen_whenClickingSaveButton_shouldNavigateToMainRoute() {
         // Given
         setMainNavigation()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
+            .performClick()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(PreferencesScreenTestTag.CONTINUE_BUTTON))
+        composeTestRule.onNodeWithTag(PreferencesScreenTestTag.CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(SAVE_BUTTON))
 
@@ -138,11 +142,32 @@ class MainNavigationTest {
     }
 
     @Test
+    fun givenPreferencesScreen_whenClickingContinueButton_shouldNavigateToRemindersRoute() {
+        // Given
+        setMainNavigation()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
+        composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
+            .performClick()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(PreferencesScreenTestTag.CONTINUE_BUTTON))
+
+        // When
+        composeTestRule.onNodeWithTag(PreferencesScreenTestTag.CONTINUE_BUTTON)
+            .performClick()
+        composeTestRule.waitForIdle()
+
+        // Then
+        assertThat(backStack.last()).isEqualTo(OnboardingRoutes.Reminders)
+    }
+
+    @Test
     fun givenAchievedOnboarding_shouldLandToMainRoute() {
         // Given
         setMainNavigation()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
+            .performClick()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(PreferencesScreenTestTag.CONTINUE_BUTTON))
+        composeTestRule.onNodeWithTag(PreferencesScreenTestTag.CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(SAVE_BUTTON))
         composeTestRule.onNodeWithTag(SAVE_BUTTON)

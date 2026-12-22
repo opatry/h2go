@@ -26,6 +26,15 @@
     <string name="tracking_of_target">of %1$s</string>
     <string name="tracking_add_glass">Add a glass, %1$s</string>
     <string name="tracking_fill_glass">Fill a glass</string>
+    <string name="tracking_motivation_behind_1">3 glasses to go. You’ve got this.</string>
+    <string name="tracking_motivation_behind_2">A glass now keeps the day on track.</string>
+    <string name="tracking_motivation_behind_3">Glass by glass, you’ll pass the mark!</string>
+    <string name="tracking_motivation_on_pace_1">Good rhythm, keep it up.</string>
+    <string name="tracking_motivation_on_pace_2">Halfway there, the rest is in reach.</string>
+    <string name="tracking_motivation_on_pace_3">Keep the pace, the day’s in its place!</string>
+    <string name="tracking_motivation_goal_1">Target hit, nicely done!</string>
+    <string name="tracking_motivation_goal_2">Hydrated for today, you’re on top!</string>
+    <string name="tracking_motivation_goal_3">Target hit, sleep tight, see you in the morning light!</string>
     <string name="tracking_remove_glass">Remove this %1$s glass</string>
     <string name="tracking_open_history">History</string>
     <string name="tracking_history">History</string>
@@ -53,4 +62,6 @@
     <string name="tracking_next_day">Next day</string>
     <string name="tracking_open_day">Edit this day</string>
     <string name="tracking_show_week">Show this week</string>
+    <string name="tracking_advice_rising">You’re well ahead. No rush, let your thirst guide you.</string>
+    <string name="tracking_advice_peak">That’s plenty for today. Only drink if you’re thirsty.</string>
 </resources>

@@ -49,6 +49,7 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - A new module with tests is added to `koverProjects` in the root `build.gradle.kts`, or its coverage is not checked.
 - After changing a rule in `:detekt-rules`, run `./gradlew --stop` first: a running daemon keeps the old rules and reports nothing.
 - Build and coverage checks run in CI (`.github/workflows/`); keep them green.
+- Before every commit, run `./gradlew test detekt koverVerifyCoverage` and make sure it passes. It is the same gate as CI. Coverage floor: 95% for instructions, lines and branches (`build.gradle.kts`). Branch coverage has very little margin, so every new branch needs its test in the same change.
 
 ## Working with the agent (worktree flow)
 

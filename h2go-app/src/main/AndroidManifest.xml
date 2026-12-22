@@ -43,6 +43,13 @@
             </intent-filter>
         </activity>
         <receiver
+            android:name=".app.reminders.AddGlassFromReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="net.opatry.h2go.app.reminders.ADD_GLASS" />
+            </intent-filter>
+        </receiver>
+        <receiver
             android:name=".app.widget.H2GoWidgetReceiver"
             android:exported="false">
             <intent-filter>

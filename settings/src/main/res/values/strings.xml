@@ -45,4 +45,6 @@
     <string name="settings_credits">Credits</string>
     <string name="settings_credits_subtitle">Open source libraries</string>
     <string name="credits_title">Credits</string>
+    <string name="settings_reminders_schedule">Schedule</string>
+    <string name="settings_reminders_change">Change</string>
 </resources>

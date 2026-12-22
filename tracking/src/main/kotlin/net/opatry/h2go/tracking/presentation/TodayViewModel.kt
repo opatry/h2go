@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -43,15 +44,19 @@ import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.DayProgress
+import net.opatry.h2go.tracking.domain.DrinkingAdvice
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
+import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.isFarInThePast
+import net.opatry.h2go.tracking.domain.motivationFor
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TodayViewModel(
     private val observeCurrentDateUseCase: ObserveCurrentDateUseCase,
     private val observeDayUseCase: ObserveDayUseCase,
+    private val observeDrinkingAdviceUseCase: ObserveDrinkingAdviceUseCase,
     private val addGlassUseCase: AddGlassUseCase,
     private val removeGlassUseCase: RemoveGlassUseCase,
     private val logger: AppLogger,
@@ -110,13 +115,15 @@ class TodayViewModel(
                 .flatMapLatest { today ->
                     // A future day cannot be shown: it falls back to today.
                     val day = minOf(fixedDate ?: today, today)
-                    observeDayUseCase(day).map { it.toUiState(today, isFixed = fixedDate != null) }
+                    combine(observeDayUseCase(day), observeDrinkingAdviceUseCase(day)) { progress, advice ->
+                        progress.toUiState(today, isFixed = fixedDate != null, advice = advice)
+                    }
                 }
-                .collect { _uiState.value = it }
+                .collect { state -> _uiState.value = state }
         }
     }
 
-    private fun DayProgress.toUiState(today: LocalDate, isFixed: Boolean) = TodayUiState.Ready(
+    private fun DayProgress.toUiState(today: LocalDate, isFixed: Boolean, advice: DrinkingAdvice?) = TodayUiState.Ready(
         date = date,
         isOunce = unit == VolumeUnit.Oz,
         consumedVolume = consumedVolume,
@@ -127,7 +134,22 @@ class TodayViewModel(
         showsNavigation = isFixed,
         canGoNext = date < today,
         isFarInPast = isFarInThePast(date, today),
+        motivation = todayMotivation(consumedVolume, target, date, isFixed, advice),
     )
+}
+
+private fun todayMotivation(
+    consumedVolume: Int,
+    target: Int,
+    date: LocalDate,
+    isFixed: Boolean,
+    advice: DrinkingAdvice?,
+): TodayMotivation? = when {
+    // Encouragement is for today only: a past day is only edited.
+    isFixed -> null
+    // Advice takes the slot of the encouragement.
+    advice != null -> advice.toTodayMotivation()
+    else -> motivationFor(consumedVolume, target, date.dayOfYear)?.toTodayMotivation()
 }
 
 private fun LocalDate.minusOneDay(): LocalDate = minus(1, DateTimeUnit.DAY)

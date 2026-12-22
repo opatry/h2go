@@ -117,5 +117,10 @@ Applies to every user-facing string: `strings.xml` resources and the store texts
 - Fakes over mocks. No mocking library: no Mockito, MockK or Turbine. Fakes are hand-written, implement the domain repository interfaces and keep their data in memory (e.g. `FakeUserPreferencesRepository`). Run real use cases and ViewModels on top of them, and assert on observable behavior (state, emitted events, stored data), not on calls.
 - Coroutines: `runTest`, never `runBlocking`. ViewModel tests: apply `MainDispatcherExtension` from `:test-util`, call `advanceUntilIdle()` in the `Then` section before asserting, and opt in with `@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)`.
 - Compose UI tests: `runComposeUiTest` in each test, in JUnit 5 with no rules, instead of `createComposeRule`. They run on the JVM in `src/test`. A composable that needs navigation, DI or a ViewModel is tested through its stateless variant.
-- Coverage floors are enforced by Kover; code that cannot run on the JVM is excluded with a comment explaining why, and the logic it wraps is moved into a testable function. Aim for a very high coverage rate. The command is in `CLAUDE.md`.
+- Coverage floors are enforced by Kover. An exclusion in `build.gradle.kts` is acceptable only when all of these hold:
+  - the code needs an Android runtime (framework components, Glance widget, Compose UI, generated code);
+  - its decisions live in a tested function outside the excluded class;
+  - the exclusion line has a comment naming the reason;
+  - the user agreed to it before it is added: say so in the change description, and do not exclude code only to pass the floor.
+- Aim for a very high coverage rate. The command is in `CLAUDE.md`.
 </content>

@@ -35,11 +35,13 @@ import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
+import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.withVolumeUnit
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import kotlin.time.Duration.Companion.hours
 
+@Suppress("TooManyFunctions")
 class SettingsViewModel(
     private val observeUserPreferencesUseCase: ObserveUserPreferencesUseCase,
     private val applyPreferencesUseCase: ApplyPreferencesUseCase,
@@ -92,6 +94,10 @@ class SettingsViewModel(
 
     fun updateReminderFrequency(hours: Int) = savePreferences {
         it.copy(notificationsFrequency = hours.hours)
+    }
+
+    fun updateReminderWindow(startHour: Int, endHour: Int) = savePreferences {
+        it.copy(reminderWindow = ReminderWindow(startHour, endHour))
     }
 
     fun updateThemeMode(choice: ThemeChoice) = savePreferences {

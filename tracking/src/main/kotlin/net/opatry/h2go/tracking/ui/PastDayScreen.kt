@@ -105,9 +105,10 @@ internal fun PastDayScreen(
         uiState = uiState,
         // The top bar already shows the date of the day.
         showDate = false,
-        topBar = {
+        topBar = { lifted ->
             H2GoTopBar(
                 title = ready?.let { dateText(it.date) }.orEmpty(),
+                lifted = lifted,
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = onShowPreviousDay) {

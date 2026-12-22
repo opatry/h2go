@@ -32,7 +32,8 @@ import androidx.core.view.WindowInsetsCompat
 import net.opatry.h2go.app.di.appModule
 import net.opatry.h2go.di.databaseTestModule
 import net.opatry.h2go.onboarding.di.onboardingModule
-import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag.SAVE_BUTTON
+import net.opatry.h2go.onboarding.ui.PreferencesScreenTestTag
+import net.opatry.h2go.onboarding.ui.RemindersScreenTestTag.SAVE_BUTTON
 import net.opatry.h2go.onboarding.ui.WelcomeScreenTestTag.CONTINUE_BUTTON
 import net.opatry.h2go.preference.di.preferencesModule
 import net.opatry.h2go.settings.di.settingsModule
@@ -61,12 +62,15 @@ class MainActivityTest {
     val composeTestRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun givenPreferencesScreen_whenDisplayed_shouldKeepSaveButtonAboveNavigationBar() {
+    fun givenRemindersScreen_whenDisplayed_shouldKeepSaveButtonAboveNavigationBar() {
         // Given
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(CONTINUE_BUTTON))
 
         // When
         composeTestRule.onNodeWithTag(CONTINUE_BUTTON)
+            .performClick()
+        composeTestRule.waitUntilExactlyOneExists(hasTestTag(PreferencesScreenTestTag.CONTINUE_BUTTON))
+        composeTestRule.onNodeWithTag(PreferencesScreenTestTag.CONTINUE_BUTTON)
             .performClick()
         composeTestRule.waitUntilExactlyOneExists(hasTestTag(SAVE_BUTTON))
         composeTestRule.waitForIdle()

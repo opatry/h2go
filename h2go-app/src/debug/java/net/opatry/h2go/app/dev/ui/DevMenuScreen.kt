@@ -70,9 +70,11 @@ fun DevMenuScreen(
         onBack = onBack,
         onSetFakeData = { enabled -> viewModel.setFakeData(enabled) { restartApp(context) } },
         onResetOnboarding = { viewModel.resetOnboarding { restartApp(context) } },
+        onSimulateReminder = viewModel::simulateReminder,
     )
 }
 
+@Suppress("LongParameterList") // one callback per developer action
 @Composable
 internal fun DevMenuContent(
     isFakeDataOn: Boolean,
@@ -80,6 +82,7 @@ internal fun DevMenuContent(
     onBack: () -> Unit,
     onSetFakeData: (Boolean) -> Unit,
     onResetOnboarding: () -> Unit,
+    onSimulateReminder: () -> Unit,
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val isAppDark = MaterialTheme.colorScheme.surface.luminance() < DARK_LUMINANCE
@@ -120,6 +123,7 @@ internal fun DevMenuContent(
                     isBusy = isBusy,
                     onSetFakeData = onSetFakeData,
                     onResetOnboarding = onResetOnboarding,
+                    onSimulateReminder = onSimulateReminder,
                     bottomPadding = bottomPadding,
                 )
                 DevTab.DesignSystem -> DesignSystemTab(isDark = isCatalogueDark, bottomPadding = bottomPadding)

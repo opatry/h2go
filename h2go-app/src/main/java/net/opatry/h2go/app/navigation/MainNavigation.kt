@@ -47,11 +47,13 @@ import net.opatry.h2go.app.platform.statusBarUsesDarkIcons
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
+import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
 import net.opatry.h2go.settings.navigation.SettingsRoutes
 import net.opatry.h2go.settings.navigation.settingsEntries
 import net.opatry.h2go.tracking.ui.HistoryScreen
 import net.opatry.h2go.tracking.ui.PastDayScreen
 import net.opatry.h2go.tracking.ui.TodayScreen
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
 private const val DARK_LUMINANCE = 0.5f
@@ -69,6 +71,7 @@ fun MainNavigation(
     val openNotificationSettings = rememberNotificationSettings()
     val copyToClipboard = rememberCopyToClipboard()
     val logger = koinInject<AppLogger>()
+    val preferencesViewModel = koinViewModel<PreferencesViewModel>()
 
     val topRoute = backStack.lastOrNull()
     LaunchedEffect(topRoute) {
@@ -92,11 +95,13 @@ fun MainNavigation(
         ),
         entryProvider = entryProvider {
             onboardingEntries(
+                preferencesViewModel = preferencesViewModel,
                 onContinueClicked = {
                     // Welcome is replaced by Preferences, so back from Preferences leaves onboarding
                     backStack.removeLastOrNull()
                     backStack.add(OnboardingRoutes.Preferences)
                 },
+                onPreferencesContinueClicked = { backStack.add(OnboardingRoutes.Reminders) },
                 onNavigateToMain = {
                     backStack.clear()
                     backStack.add(MainRoutes.Today)

@@ -26,6 +26,15 @@
     <string name="tracking_of_target">sur %1$s</string>
     <string name="tracking_add_glass">Ajouter un verre, %1$s</string>
     <string name="tracking_fill_glass">Remplir un verre</string>
+    <string name="tracking_motivation_behind_1">Encore 3 verres, vous y êtes presque !</string>
+    <string name="tracking_motivation_behind_2">Un verre maintenant, et la journée reprend son rythme.</string>
+    <string name="tracking_motivation_behind_3">Verre après verre, l’écart se resserre !</string>
+    <string name="tracking_motivation_on_pace_1">Bon rythme, continuez comme ça.</string>
+    <string name="tracking_motivation_on_pace_2">La première moitié est faite, reste la deuxième.</string>
+    <string name="tracking_motivation_on_pace_3">Sur la bonne voie, ça se voit !</string>
+    <string name="tracking_motivation_goal_1">Bien joué, le compte est bon !</string>
+    <string name="tracking_motivation_goal_2">Journée bien hydratée, au top !</string>
+    <string name="tracking_motivation_goal_3">Objectif atteint, à demain !</string>
     <string name="tracking_remove_glass">Retirer ce verre de %1$s</string>
     <string name="tracking_open_history">Historique</string>
     <string name="tracking_history">Historique</string>
@@ -53,4 +62,6 @@
     <string name="tracking_next_day">Jour suivant</string>
     <string name="tracking_open_day">Modifier ce jour</string>
     <string name="tracking_show_week">Voir cette semaine</string>
+    <string name="tracking_advice_rising">Vous avez de l’avance. Rien ne presse, fiez-vous à votre soif.</string>
+    <string name="tracking_advice_peak">C’est largement assez pour aujourd’hui. Fiez-vous à votre soif.</string>
 </resources>

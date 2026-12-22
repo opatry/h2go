@@ -46,6 +46,13 @@ const ICONS = {
   moon: "Moon",
   monitor: "Monitor",
   ruler: "Ruler",
+  "circle-fading-check": "CircleFadingCheck",
+  milestone: "Milestone",
+  trophy: "Trophy",
+  "party-popper": "PartyPopper",
+  sunrise: "Sunrise",
+  clock: "Clock",
+  bubbles: "Bubbles",
 };
 
 const num = (v) => String(Math.round(v * 1000) / 1000);
