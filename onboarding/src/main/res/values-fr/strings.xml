@@ -25,7 +25,8 @@
     <string name="onboarding_welcome_message">Un seul geste suffit pour enregistrer votre consommation d’eau, depuis l’application ou votre écran d’accueil.</string>
     <string name="onboarding_welcome_continue_button">Continuer</string>
 
-    <string name="onboarding_preferences_title">Vos préférences</string>
+    <string name="onboarding_preferences_title">Fixez votre objectif quotidien</string>
+    <string name="onboarding_preferences_message">Choisissez votre unité, un objectif quotidien et la taille de votre verre habituel. Vous pourrez tout modifier dans les réglages.</string>
     <string name="onboarding_preferences_volume_unit_title">Unité de volume</string>
     <string name="onboarding_preferences_daily_target_title">Objectif quotidien</string>
     <string name="onboarding_preferences_glass_volume_title">Votre verre habituel</string>

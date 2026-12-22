@@ -136,6 +136,12 @@ private fun PreferencesForm(
                 text = stringResource(R.string.onboarding_preferences_title),
                 style = MaterialTheme.typography.headlineMedium,
             )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.onboarding_preferences_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
