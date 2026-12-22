@@ -69,7 +69,7 @@ import net.opatry.h2go.designsystem.component.H2GoLoadingIndicator
 import net.opatry.h2go.designsystem.component.H2GoScaffold
 import net.opatry.h2go.designsystem.component.H2GoSegmentedControl
 import net.opatry.h2go.designsystem.component.H2GoSwitchItem
-import net.opatry.h2go.designsystem.component.ReminderFrequencyItem
+import net.opatry.h2go.designsystem.component.ReminderScheduleItem
 import net.opatry.h2go.designsystem.component.VolumeStepper
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.designsystem.component.volumeText
@@ -131,6 +131,7 @@ fun PreferencesScreen(
             if (enabled) onRequestNotificationPermission()
         },
         onReminderFrequencyChanged = viewModel::updateNotificationsFrequency,
+        onReminderWindowChanged = viewModel::updateReminderWindow,
         onSaveClicked = viewModel::savePreferences,
     )
 }
@@ -144,6 +145,7 @@ internal fun PreferencesScreen(
     onGlassVolumeStepped: (direction: Int) -> Unit,
     onRemindersChanged: (Boolean) -> Unit,
     onReminderFrequencyChanged: (Int) -> Unit,
+    onReminderWindowChanged: (startHour: Int, endHour: Int) -> Unit,
     onSaveClicked: () -> Unit,
 ) {
     when (uiState) {
@@ -155,6 +157,7 @@ internal fun PreferencesScreen(
             onGlassVolumeStepped = onGlassVolumeStepped,
             onRemindersChanged = onRemindersChanged,
             onReminderFrequencyChanged = onReminderFrequencyChanged,
+            onReminderWindowChanged = onReminderWindowChanged,
             onSaveClicked = onSaveClicked,
         )
     }
@@ -169,6 +172,7 @@ private fun PreferencesForm(
     onGlassVolumeStepped: (direction: Int) -> Unit,
     onRemindersChanged: (Boolean) -> Unit,
     onReminderFrequencyChanged: (Int) -> Unit,
+    onReminderWindowChanged: (startHour: Int, endHour: Int) -> Unit,
     onSaveClicked: () -> Unit,
 ) {
     H2GoScaffold(
@@ -254,19 +258,26 @@ private fun PreferencesForm(
             ReminderRows(
                 areRemindersEnabled = state.preferences.areNotificationsEnabled,
                 reminderHours = state.reminderHours,
+                reminderStartHour = state.preferences.reminderWindow.startHour,
+                reminderEndHour = state.preferences.reminderWindow.endHour,
                 onRemindersChanged = onRemindersChanged,
                 onReminderFrequencyChanged = onReminderFrequencyChanged,
+                onReminderWindowChanged = onReminderWindowChanged,
             )
         }
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun ReminderRows(
     areRemindersEnabled: Boolean,
     reminderHours: Int,
+    reminderStartHour: Int,
+    reminderEndHour: Int,
     onRemindersChanged: (Boolean) -> Unit,
     onReminderFrequencyChanged: (Int) -> Unit,
+    onReminderWindowChanged: (startHour: Int, endHour: Int) -> Unit,
 ) {
     H2GoListGroup {
         row { shapes ->
@@ -288,9 +299,12 @@ private fun ReminderRows(
             }
         }
         row(visible = areRemindersEnabled) { shapes ->
-            ReminderFrequencyItem(
+            ReminderScheduleItem(
                 hours = reminderHours,
                 onHoursChanged = onReminderFrequencyChanged,
+                startHour = reminderStartHour,
+                endHour = reminderEndHour,
+                onWindowChanged = onReminderWindowChanged,
                 shapes = shapes,
             )
         }
@@ -334,6 +348,7 @@ private fun PreferencesScreenPreview(
                 onGlassVolumeStepped = {},
                 onRemindersChanged = {},
                 onReminderFrequencyChanged = {},
+                onReminderWindowChanged = { _, _ -> },
                 onSaveClicked = {},
             )
         }

@@ -34,12 +34,14 @@ import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
+import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.defaultUserPreferences
 import net.opatry.h2go.preference.domain.withVolumeUnit
 import java.util.Locale
 import kotlin.time.Duration.Companion.hours
 
+@Suppress("TooManyFunctions")
 class PreferencesViewModel(
     private val saveInitialUserPreferencesUseCase: SaveInitialUserPreferencesUseCase,
     private val logger: AppLogger,
@@ -79,6 +81,10 @@ class PreferencesViewModel(
         it.copy(notificationsFrequency = hours.hours)
     }
 
+    fun updateReminderWindow(startHour: Int, endHour: Int) = updatePreferences {
+        it.copy(reminderWindow = ReminderWindow(startHour, endHour))
+    }
+
     fun savePreferences() {
         val readyState = _uiState.value as? PreferencesUiState.Ready ?: return
         viewModelScope.launch {
@@ -91,6 +97,7 @@ class PreferencesViewModel(
                     glassVolume = preferences.glassVolume,
                     areNotificationsEnabled = preferences.areNotificationsEnabled,
                     notificationsFrequency = preferences.notificationsFrequency,
+                    reminderWindow = preferences.reminderWindow,
                 )
                 logger.event("onboarding_completed")
                 _eventsFlow.emit(PreferencesEvent.NavigateToMain)

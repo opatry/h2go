@@ -34,6 +34,7 @@ import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.onboarding.fake.aUserPreferences
+import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.test.util.MainDispatcherExtension
 import net.opatry.test.util.RecordingAppLogger
@@ -190,6 +191,19 @@ class PreferencesViewModelTest {
         // Then
         assertThat(readyStateOf(viewModel).preferences.areNotificationsEnabled).isTrue()
         assertThat(readyStateOf(viewModel).preferences.notificationsFrequency).isEqualTo(4.hours)
+    }
+
+    @Test
+    fun `given loaded preferences, when choosing a reminder window, then should update state`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "FR")
+
+        // When
+        viewModel.updateReminderWindow(startHour = 9, endHour = 20)
+
+        // Then
+        assertThat(readyStateOf(viewModel).preferences.reminderWindow).isEqualTo(ReminderWindow(9, 20))
     }
 
     @Test
