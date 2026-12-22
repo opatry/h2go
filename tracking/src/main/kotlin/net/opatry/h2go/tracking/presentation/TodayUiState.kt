@@ -41,6 +41,8 @@ sealed interface TodayUiState {
         val canGoNext: Boolean = false,
         /** Editing it shows an info message. */
         val isFarInPast: Boolean = false,
+        /** Encouragement under the progress, null for a past day or when there is nothing to say. */
+        val motivation: TodayMotivation? = null,
     ) : TodayUiState {
         /** Progress towards the target, from 0 to 1. Stays at 1 past the target. */
         val waterLevel: Float get() = (consumedVolume.toFloat() / target).coerceAtMost(1f)
