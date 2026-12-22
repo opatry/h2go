@@ -198,7 +198,7 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
 
 *   **Unit Testing:** JUnit 5 for JVM unit tests.
 *   **Test Coverage:** Kover will be used to track test coverage. High coverage is required for `ViewModel`, `UseCase`, `Repository`, and `DAO` layers.
-*   **Mocking:** Mockito-Kotlin if mocking is necessary.
+*   **Fakes:** hand-written fakes, no mocking library (see `CODING_GUIDELINES.md`).
 *   **UI Testing:** Headless UI tests using `runComposeUiTest` for critical Composable components.
 
 ## 6. Screen Flow & UI/UX Breakdown
