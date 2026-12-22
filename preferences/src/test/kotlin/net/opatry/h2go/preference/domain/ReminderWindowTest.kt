@@ -71,4 +71,15 @@ class ReminderWindowTest {
         // When / Then
         assertThrows<IllegalArgumentException> { ReminderWindow(startHour, endHour = 22) }
     }
+
+    @Test
+    fun `given a start of 24 or an end outside 1 to 24, when creating it, then it is rejected`() {
+        // Given
+        val windows = listOf(24 to 24, 3 to 0, 3 to 25)
+
+        // When / Then
+        windows.forEach { (startHour, endHour) ->
+            assertThrows<IllegalArgumentException> { ReminderWindow(startHour, endHour) }
+        }
+    }
 }
