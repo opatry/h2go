@@ -41,6 +41,6 @@
     <string name="design_system_reminder_start">Début des rappels</string>
     <string name="design_system_reminder_end">Fin des rappels</string>
     <string name="design_system_advice_learn_more">En savoir plus</string>
-    <string name="design_system_advice_reference_title">MSD Manual</string>
+    <string name="design_system_advice_reference_title">Manuel MSD</string>
     <string name="design_system_advice_reference_url">https://www.msdmanuals.com/fr/accueil/les-faits-en-bref-troubles-hormonaux-et-m%C3%A9taboliques/%C3%A9quilibre-hydrique/hyperhydratation</string>
 </resources>
