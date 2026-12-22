@@ -111,5 +111,9 @@ Applies to every user-facing string: `strings.xml` resources and the store texts
 - Name tests with backtick sentences in Given/When/Then form: ``given A, when B, then C should D``. Use `// Given`, `// When`, `// Then` comments in the body.
 - Coroutines: `runTest`, never `runBlocking`. With ViewModels, rely on the main-dispatcher test extension and call `advanceUntilIdle()` in the `Then` section before asserting.
 - Compose UI tests: use `runComposeUiTest`.
-- Coverage floors are enforced by Kover; code that cannot run on the JVM is excluded with a comment explaining why, and the logic it wraps is moved into a testable function.
+- Coverage floors are enforced by Kover. An exclusion in `build.gradle.kts` is acceptable only when all of these hold:
+  - the code needs an Android runtime (framework components, Glance widget, Compose UI, generated code);
+  - its decisions live in a tested function outside the excluded class;
+  - the exclusion line has a comment naming the reason;
+  - the user agreed to it before it is added: say so in the change description, and do not exclude code only to pass the floor.
 - Fakes over mocks: do not add a mocking library. Fakes implement the domain repository interfaces; assert on observable behavior.
