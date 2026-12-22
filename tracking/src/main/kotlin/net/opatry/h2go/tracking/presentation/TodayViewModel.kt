@@ -70,8 +70,6 @@ class TodayViewModel(
 
     private var observeJob: Job? = null
 
-    private var lastLimitSnackbarDay: LocalDate? = null
-
     /** Follows the current day. Call it each time the screen resumes: the date may have changed in between. */
     fun loadToday() {
         follow(fixedDate = null)
@@ -121,14 +119,7 @@ class TodayViewModel(
                         progress.toUiState(today, isFixed = fixedDate != null, advice = advice)
                     }
                 }
-                .collect { state ->
-                    val wasAboveLimit = (_uiState.value as? TodayUiState.Ready)?.isAboveLimit == true
-                    _uiState.value = state
-                    if (state.isAboveLimit && !wasAboveLimit && lastLimitSnackbarDay != state.date) {
-                        lastLimitSnackbarDay = state.date
-                        _events.emit(TodayEvent.LimitCrossed)
-                    }
-                }
+                .collect { state -> _uiState.value = state }
         }
     }
 
@@ -144,7 +135,6 @@ class TodayViewModel(
         canGoNext = date < today,
         isFarInPast = isFarInThePast(date, today),
         motivation = todayMotivation(consumedVolume, target, date, isFixed, advice),
-        isAboveLimit = !isFixed && advice != null,
     )
 }
 

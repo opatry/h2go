@@ -80,12 +80,10 @@ internal fun ShowDayEvents(
     snackbarHostState: SnackbarHostState,
 ) {
     val editedFarInPast = stringResource(R.string.tracking_edited_far_in_past)
-    val limitCrossed = stringResource(R.string.tracking_advice_snackbar)
     LaunchedEffect(events) {
         events.collect { event ->
             when (event) {
                 TodayEvent.EditedFarInPast -> snackbarHostState.showSnackbar(editedFarInPast)
-                TodayEvent.LimitCrossed -> snackbarHostState.showSnackbar(limitCrossed)
             }
         }
     }
@@ -107,9 +105,10 @@ internal fun PastDayScreen(
         uiState = uiState,
         // The top bar already shows the date of the day.
         showDate = false,
-        topBar = {
+        topBar = { lifted ->
             H2GoTopBar(
                 title = ready?.let { dateText(it.date) }.orEmpty(),
+                lifted = lifted,
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = onShowPreviousDay) {

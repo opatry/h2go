@@ -101,7 +101,7 @@ class TodayViewModelTest {
     private val TodayViewModel.ready get() = uiState.value as TodayUiState.Ready
 
     @Test
-    fun `given a total above the rising limit, when loading today, then the advice shows once`() = runViewModelTest {
+    fun `given a total above the rising limit, when loading today, then the advice shows`() = runViewModelTest {
         // Given
         preferences.updateUserPreferences(aUserPreferences())
         repeat(6) { index ->
@@ -113,8 +113,6 @@ class TodayViewModelTest {
             )
         }
         val viewModel = createViewModel()
-        val events = mutableListOf<TodayEvent>()
-        val collecting = launch { viewModel.events.collect { events += it } }
 
         // When
         viewModel.loadToday()
@@ -122,9 +120,6 @@ class TodayViewModelTest {
 
         // Then
         assertThat(viewModel.ready.motivation).isEqualTo(TodayMotivation.AdviceRising)
-        assertThat(viewModel.ready.isAboveLimit).isTrue()
-        assertThat(events).containsExactly(TodayEvent.LimitCrossed)
-        collecting.cancel()
     }
 
     @Test

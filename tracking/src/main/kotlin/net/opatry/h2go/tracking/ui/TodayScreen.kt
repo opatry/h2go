@@ -43,9 +43,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +56,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -152,9 +155,10 @@ internal fun TodayScreen(
     DayScreen(
         uiState = uiState,
         showDate = true,
-        topBar = {
+        topBar = { lifted ->
             H2GoTopBar(
                 title = stringResource(R.string.tracking_today),
+                lifted = lifted,
                 actions = {
                     IconButton(onClick = onOpenHistory) {
                         Icon(
@@ -182,7 +186,7 @@ internal fun TodayScreen(
 internal fun DayScreen(
     uiState: TodayUiState,
     showDate: Boolean,
-    topBar: @Composable () -> Unit,
+    topBar: @Composable (lifted: Boolean) -> Unit,
     onAddGlass: () -> Unit,
     onRemoveGlass: (glassId: String) -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -191,12 +195,14 @@ internal fun DayScreen(
         TodayUiState.Idle -> 0f
         is TodayUiState.Ready -> uiState.waterLevel
     }
+    val lazyGridState = rememberLazyGridState()
+    val topBarLifted by remember { derivedStateOf { lazyGridState.canScrollBackward } }
     Box(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
         WaterBackground(level = waterLevel, modifier = Modifier.matchParentSize())
         H2GoScaffold(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            topBar = topBar,
+            topBar = { topBar(topBarLifted) },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomAction = {
                 val ready = uiState as? TodayUiState.Ready
@@ -219,6 +225,7 @@ internal fun DayScreen(
                     TodayUiState.Idle -> Box(modifier = Modifier.fillMaxSize())
                     is TodayUiState.Ready -> GlassGrid(
                         showDate = showDate,
+                        lazyGridState = lazyGridState,
                         state = state,
                         onAddGlass = onAddGlass,
                         onRemoveGlass = onRemoveGlass,
@@ -248,12 +255,14 @@ private fun AddGlassButton(
     }
 }
 
+@Suppress("LongParameterList") // the grid state belongs to the screen, which lifts the top bar from it
 @Composable
 private fun GlassGrid(
     showDate: Boolean,
     state: TodayUiState.Ready,
     onAddGlass: () -> Unit,
     onRemoveGlass: (glassId: String) -> Unit,
+    lazyGridState: LazyGridState,
     modifier: Modifier = Modifier,
 ) {
     val gridState = remember(state.date) { GlassGridState(state.glasses) }
@@ -264,6 +273,7 @@ private fun GlassGrid(
     val emptyGlassCount = (state.emptyGlassCount - (shownGlasses.size - state.glasses.size)).coerceAtLeast(0)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(GlassCellMinWidth),
+        state = lazyGridState,
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
