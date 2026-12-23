@@ -1,2 +1,3 @@
 • Connexion Google facultative : gardez votre historique et vos réglages synchronisés entre vos téléphones, et retrouvez-les sur un nouveau
+• Correction des boutons + et − du widget sur l’écran d’accueil, qui ne faisaient rien
 • Corrections et petites améliorations pour suivre votre hydratation toujours aussi vite
