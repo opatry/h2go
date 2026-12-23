@@ -49,6 +49,7 @@ certificate is added to `h2go-b5500` too.
 2. Deploy the security rules: Firestore Database > Rules, paste [`firestore.rules`](firestore.rules), Publish.
 
 No index has to be created. The data lives in `users/{uid}/days/{date}` and `users/{uid}/settings/preferences`.
+[FORMAT.md](FORMAT.md) describes it, with the rules to follow when it changes.
 
 The rules file in the repository is the reference. After changing it, deploy it to `h2go-dev`, check the sync with a debug
 build, then deploy it to `h2go-b5500`. CI does not deploy it.
