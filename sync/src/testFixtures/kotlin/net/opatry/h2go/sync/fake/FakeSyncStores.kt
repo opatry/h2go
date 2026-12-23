@@ -82,7 +82,7 @@ class FakeSyncRemote : SyncRemote {
 
     private fun checkAccess() {
         val error = when {
-            failure != null -> SyncException.Unavailable(checkNotNull(failure))
+            failure != null -> failure as? SyncException ?: SyncException.Unavailable(failure)
             remoteFormatVersion != null -> SyncException.FormatTooRecent(checkNotNull(remoteFormatVersion))
             else -> null
         }

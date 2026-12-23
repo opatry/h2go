@@ -238,6 +238,7 @@ private fun FailureText(failure: SyncSignInFailure?) {
 private fun SyncSignInFailure.messageRes(): Int = when (this) {
     SyncSignInFailure.SignIn -> R.string.onboarding_sync_failure_sign_in
     SyncSignInFailure.NoAccount -> R.string.onboarding_sync_failure_no_account
+    SyncSignInFailure.QuotaReached -> R.string.onboarding_sync_failure_quota
     SyncSignInFailure.Sync -> R.string.onboarding_sync_failure_sync
 }
 

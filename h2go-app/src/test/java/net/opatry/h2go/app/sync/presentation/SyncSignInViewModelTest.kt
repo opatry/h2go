@@ -173,6 +173,20 @@ class SyncSignInViewModelTest {
     }
 
     @Test
+    fun `given the quota is reached, when signing in, then the quota failure is shown`() = runTest {
+        // Given
+        remote.failure = SyncException.QuotaReached()
+        val viewModel = viewModel()
+
+        // When
+        viewModel.signIn { "token" }
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Failed(SyncSignInFailure.QuotaReached))
+    }
+
+    @Test
     fun `given the sync failed, when signing in again, then it can succeed`() = runTest {
         // Given
         remote.failure = SyncException.Unavailable()

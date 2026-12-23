@@ -42,11 +42,18 @@ class SyncWorker(
     override suspend fun doWork(): ListenableWorker.Result = when (val result = syncNow()) {
         is SyncResult.Synced -> ListenableWorker.Result.success()
         is SyncResult.Failed -> when (result.exception) {
-            // Nothing to send without an account, and a newer format needs an app update: a retry changes nothing.
-            // Picking an account happens in the app, never in the worker.
-            is SyncException.NotSignedIn, is SyncException.NoAccountAvailable, is SyncException.FormatTooRecent ->
-                ListenableWorker.Result.success()
-            is SyncException.Unavailable -> ListenableWorker.Result.retry()
+            // Nothing to send without an account, a lost access needs a new sign-in, and a newer format an app update: a
+            // retry changes nothing. Picking an account happens in the app, never in the worker.
+            is SyncException.NotSignedIn,
+            is SyncException.NoAccountAvailable,
+            is SyncException.AccessLost,
+            is SyncException.FormatTooRecent,
+            -> ListenableWorker.Result.success()
+
+            is SyncException.Offline,
+            is SyncException.QuotaReached,
+            is SyncException.Unavailable,
+            -> ListenableWorker.Result.retry()
         }
     }
 }

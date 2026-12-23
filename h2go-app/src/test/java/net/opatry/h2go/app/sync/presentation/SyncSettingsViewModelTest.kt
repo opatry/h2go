@@ -43,6 +43,9 @@ import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
+import org.junit.jupiter.params.provider.MethodSource
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -382,11 +385,16 @@ class SyncSettingsViewModelTest {
             .isEqualTo(SyncIndicator.NeedsSync)
     }
 
-    @Test
-    fun `given the last sync failed, when loading the status, then should show offline`() = runTest {
+    @ParameterizedTest
+    @MethodSource("syncFailures")
+    fun `given a cause of failure, when syncing now, then should tell it`(
+        exception: SyncException,
+        failure: SyncSettingsFailure,
+        indicator: SyncIndicator,
+    ) = runTest {
         // Given
         accounts.signedIn()
-        remote.failure = SyncException.Unavailable()
+        remote.failure = exception
         val viewModel = viewModel()
         viewModel.loadSyncStatus()
         advanceUntilIdle()
@@ -396,7 +404,59 @@ class SyncSettingsViewModelTest {
         advanceUntilIdle()
 
         // Then
-        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).indicator)
-            .isEqualTo(SyncIndicator.Offline)
+        val state = viewModel.uiState.value as SyncSettingsUiState.Ready
+        assertThat(state.failure).isEqualTo(failure)
+        assertThat(state.indicator).isEqualTo(indicator)
+    }
+
+    @Test
+    fun `given a sync failed, when another one works in the background, then the failure is gone`() = runTest {
+        // Given
+        accounts.signedIn()
+        remote.failure = SyncException.Offline()
+        val viewModel = viewModel()
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+        viewModel.syncNow()
+        advanceUntilIdle()
+
+        // When
+        store.saveState(store.state().copy(lastSyncedAt = Instant.fromEpochMilliseconds(5)))
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).failure).isNull()
+    }
+
+    @Test
+    fun `given a deletion failed, when a sync works in the background, then the failure stays`() = runTest {
+        // Given
+        accounts.signedIn()
+        remote.failure = SyncException.Unavailable()
+        val viewModel = viewModel()
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+        viewModel.deleteSyncedData()
+        advanceUntilIdle()
+
+        // When
+        store.saveState(store.state().copy(lastSyncedAt = Instant.fromEpochMilliseconds(5)))
+        advanceUntilIdle()
+
+        // Then
+        val state = viewModel.uiState.value as SyncSettingsUiState.Ready
+        assertThat(state.failure).isEqualTo(SyncSettingsFailure.Delete)
+        assertThat(state.indicator).isEqualTo(SyncIndicator.UpToDate)
+    }
+
+    companion object {
+        @JvmStatic
+        fun syncFailures() = listOf(
+            Arguments.of(SyncException.Offline(), SyncSettingsFailure.Offline, SyncIndicator.Offline),
+            Arguments.of(SyncException.AccessLost(), SyncSettingsFailure.AccessLost, SyncIndicator.Failed),
+            Arguments.of(SyncException.QuotaReached(), SyncSettingsFailure.QuotaReached, SyncIndicator.Failed),
+            Arguments.of(SyncException.Unavailable(), SyncSettingsFailure.Sync, SyncIndicator.Failed),
+            Arguments.of(SyncException.FormatTooRecent(2), SyncSettingsFailure.Sync, SyncIndicator.Failed),
+        )
     }
 }

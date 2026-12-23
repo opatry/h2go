@@ -57,14 +57,12 @@ sealed interface SyncSettingsUiState {
         val isAccountChangePending: Boolean = false,
         val failure: SyncSettingsFailure? = null,
     ) : SyncSettingsUiState {
-        /**
-         * What the status row tells. Offline is inferred from the last sync having failed: there is no network check,
-         * so a failure of any other kind reads the same way.
-         */
+        /** What the status row tells. */
         val indicator: SyncIndicator
             get() = when {
                 signedInAs == null -> SyncIndicator.NotConnected
-                failure == SyncSettingsFailure.Sync -> SyncIndicator.Offline
+                failure == SyncSettingsFailure.Offline -> SyncIndicator.Offline
+                failure?.isFromSync == true -> SyncIndicator.Failed
                 pendingCount > 0 -> SyncIndicator.NeedsSync
                 else -> SyncIndicator.UpToDate
             }
@@ -76,13 +74,32 @@ enum class SyncIndicator {
     UpToDate,
     NeedsSync,
     Offline,
+    Failed,
 }
 
-enum class SyncSettingsFailure {
+enum class SyncSettingsFailure(val isFromSync: Boolean = false) {
     SignIn,
     NoAccount,
-    Sync,
+    Offline(isFromSync = true),
+    AccessLost(isFromSync = true),
+    QuotaReached(isFromSync = true),
+    Sync(isFromSync = true),
     Delete,
+}
+
+private fun SyncException.toSyncFailure(): SyncSettingsFailure = when (this) {
+    is SyncException.Offline -> SyncSettingsFailure.Offline
+
+    is SyncException.AccessLost,
+    is SyncException.NotSignedIn,
+    -> SyncSettingsFailure.AccessLost
+
+    is SyncException.QuotaReached -> SyncSettingsFailure.QuotaReached
+
+    is SyncException.FormatTooRecent,
+    is SyncException.NoAccountAvailable,
+    is SyncException.Unavailable,
+    -> SyncSettingsFailure.Sync
 }
 
 class SyncSettingsViewModel(
@@ -110,6 +127,8 @@ class SyncSettingsViewModel(
                 }
                 _uiState.update { state ->
                     val current = state as? SyncSettingsUiState.Ready
+                    // A sync that worked since, in the background for example, answers the failure of an earlier one.
+                    val hasSyncedSince = status.lastSyncedAt != current?.lastSyncedAt
                     SyncSettingsUiState.Ready(
                         signedInAs = status.account?.let { it.email ?: it.id },
                         lastSyncedAt = status.lastSyncedAt,
@@ -117,7 +136,7 @@ class SyncSettingsViewModel(
                         isBusy = current?.isBusy ?: false,
                         isSyncing = current?.isSyncing ?: false,
                         isAccountChangePending = current?.isAccountChangePending ?: false,
-                        failure = current?.failure,
+                        failure = current?.failure?.takeUnless { it.isFromSync && hasSyncedSince },
                     )
                 }
             }
@@ -208,7 +227,7 @@ class SyncSettingsViewModel(
 
             is SyncResult.Failed -> {
                 logger.nonFatal(result.exception, "sync now")
-                updateReady { it.copy(isBusy = false, isSyncing = false, failure = SyncSettingsFailure.Sync) }
+                updateReady { it.copy(isBusy = false, isSyncing = false, failure = result.exception.toSyncFailure()) }
             }
         }
     }
