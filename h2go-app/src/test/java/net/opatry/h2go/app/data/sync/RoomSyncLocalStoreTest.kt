@@ -189,6 +189,22 @@ class RoomSyncLocalStoreTest {
     }
 
     @Test
+    fun `given the widget already offered, when saving remote settings, then should stay offered`() = runTest {
+        // Given
+        val local = preferences.copy(isWidgetSuggestionDone = true)
+        db.userPreferencesDao().upsert(UserPreferencesMapper().toEntity(local, updatedAt = 1_000))
+        val remote = preferences.copy(dailyTarget = 2500)
+
+        // When
+        store.save(SyncBatch(settings = SyncedSettings(remote, timeAt(3_000))))
+
+        // Then
+        val stored = db.userPreferencesDao().getUserPreferencesOnce()
+        assertThat(stored?.dailyTarget).isEqualTo(2500)
+        assertThat(stored?.isWidgetSuggestionDone).isTrue()
+    }
+
+    @Test
     fun `given preferences already pushed, when reading the pending batch, then has no settings`() = runTest {
         // Given
         db.userPreferencesDao().upsert(UserPreferencesMapper().toEntity(preferences, pendingSync = false))

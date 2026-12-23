@@ -83,7 +83,14 @@ internal class RoomSyncLocalStore(
                 },
             )
         }
-        batch.settings?.let { userPreferencesDao.upsert(mapping.toSettingsEntity(it, pendingSync = false)) }
+        batch.settings?.let { settings ->
+            // Not synced: each device offers its own widget.
+            val isWidgetSuggestionDone = userPreferencesDao.getUserPreferencesOnce()?.isWidgetSuggestionDone == true
+            userPreferencesDao.upsert(
+                mapping.toSettingsEntity(settings, pendingSync = false)
+                    .copy(isWidgetSuggestionDone = isWidgetSuggestionDone),
+            )
+        }
     }
 
     override suspend fun state(): SyncState = syncStateDao.getState()?.let { entity ->
