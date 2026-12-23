@@ -85,8 +85,6 @@ dependencies {
     testImplementation(libs.koin.test)
 
     androidTestImplementation(libs.assertj.core)
-    androidTestImplementation(libs.jetbrains.compose.ui.test)
-    androidTestImplementation(libs.jetbrains.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.ui.tooling)
 
 //    testImplementation(compose.ui)
@@ -94,10 +92,6 @@ dependencies {
 //    testImplementation(compose.uiTest)
 //    testImplementation(compose.desktop.uiTestJUnit4)
 //    testImplementation(compose.desktop.currentOs)
-    testImplementation(libs.jetbrains.compose.ui)
-    testImplementation(libs.jetbrains.compose.ui.test)
-    testImplementation(libs.jetbrains.compose.ui.test.junit4)
-    testImplementation(libs.jetbrains.compose.desktop.macos.arm64)
 }
 //configurations {
 //    testImplementation {

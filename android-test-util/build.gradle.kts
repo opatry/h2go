@@ -40,10 +40,7 @@ android {
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.coroutines.test)
     implementation(libs.junit4)
-    implementation(libs.assertj.core)
 
     implementation(libs.androidx.test.runner)
 

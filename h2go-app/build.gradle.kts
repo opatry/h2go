@@ -221,7 +221,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     releaseImplementation(libs.firebase.crashlytics)
     debugImplementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.exifinterface)
 
     ksp(libs.androidx.room.compiler)
 
