@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -158,7 +159,9 @@ private fun CreditGroupCard(
                 row { shapes ->
                     ListItem(
                         onClick = { onOpenUrl(credit.url) },
-                        supportingContent = { Text(text = credit.description) },
+                        supportingContent = {
+                            Text(text = credit.description, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        },
                         overlineContent = { Text(text = credit.license) },
                         trailingContent = {
                             Row(

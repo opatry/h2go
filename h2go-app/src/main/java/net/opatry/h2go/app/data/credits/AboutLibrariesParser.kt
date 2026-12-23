@@ -48,7 +48,7 @@ class AboutLibrariesParser {
             Library(
                 name = library.name,
                 version = library.artifactVersion?.takeIf { it.isNotBlank() },
-                description = library.description?.takeIf { it.isNotBlank() },
+                description = library.description?.squish()?.takeIf { it.isNotBlank() },
                 provider = library.organization?.name?.takeIf { it.isNotBlank() }
                     ?: library.developers
                         .mapNotNull { it.name }
@@ -91,6 +91,9 @@ class AboutLibrariesParser {
     private fun JsonObject.licenseHashes(): List<String> = (this["licenses"] as? JsonArray).orEmpty()
         .mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
 
+    // POM descriptions often carry line breaks and indentation: one line of text is what the credits show
+    private fun String.squish(): String = replace(WHITESPACE, " ").trim()
+
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
     private val handCredited = listOf(
@@ -121,6 +124,7 @@ class AboutLibrariesParser {
     )
 
     private companion object {
+        val WHITESPACE = Regex("\\s+")
         const val DEFAULT_WEBSITE = "https://search.maven.org/"
         const val GOOGLE_FONTS_URL = "https://fonts.google.com"
         const val LUCIDE_URL = "https://lucide.dev"
