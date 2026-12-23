@@ -28,10 +28,10 @@ import kotlinx.coroutines.SupervisorJob
 import net.opatry.h2go.R
 import net.opatry.h2go.app.data.credits.AboutLibrariesParser
 import net.opatry.h2go.app.data.credits.ResourceLibrariesRepository
-import net.opatry.h2go.app.data.sync.FirebaseSyncAccounts
-import net.opatry.h2go.app.data.sync.FirestoreSyncRemote
 import net.opatry.h2go.app.data.sync.RoomSyncLocalStore
 import net.opatry.h2go.app.data.sync.SyncMapping
+import net.opatry.h2go.app.data.sync.firebase.FirebaseSyncAccounts
+import net.opatry.h2go.app.data.sync.firebase.FirestoreSyncRemote
 import net.opatry.h2go.app.diagnostics.buildAppLogger
 import net.opatry.h2go.app.platform.AndroidHomeScreenWidget
 import net.opatry.h2go.app.platform.AndroidNotificationPermission
@@ -40,11 +40,12 @@ import net.opatry.h2go.app.presentation.AppViewModel
 import net.opatry.h2go.app.reminders.ReminderNotifier
 import net.opatry.h2go.app.reminders.ReminderScheduler
 import net.opatry.h2go.app.reminders.ReminderSync
-import net.opatry.h2go.app.sync.SyncScheduler
-import net.opatry.h2go.app.sync.SyncTrigger
 import net.opatry.h2go.app.sync.presentation.RestoreRecapViewModel
 import net.opatry.h2go.app.sync.presentation.SyncSettingsViewModel
 import net.opatry.h2go.app.sync.presentation.SyncSignInViewModel
+import net.opatry.h2go.app.sync.work.SyncRequester
+import net.opatry.h2go.app.sync.work.SyncScheduler
+import net.opatry.h2go.app.sync.work.SyncTrigger
 import net.opatry.h2go.app.widget.WidgetDayScheduler
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.diagnostics.AppLogger
@@ -76,8 +77,15 @@ val appModule = module {
     single<SyncAccounts> { FirebaseSyncAccounts(get()) }
     single<SyncRemote> { FirestoreSyncRemote(get(), get()) }
     single { GoogleIdTokenProvider(androidContext().getString(R.string.default_web_client_id)) }
-    single { SyncScheduler(androidContext()) }
-    single { SyncTrigger(get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default)) }
+    single<SyncRequester> { SyncScheduler(androidContext()) }
+    single {
+        SyncTrigger(
+            pendingCount = get<SyncLocalStore>().observePendingCount(),
+            accounts = get(),
+            requester = get(),
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+        )
+    }
     factory { SyncNowUseCase(get(), get(), get(), get()) }
     factory { SignInToSyncUseCase(get(), get()) }
     factory { SignOutOfSyncUseCase(get()) }

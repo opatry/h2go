@@ -20,27 +20,9 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.app.sync
+package net.opatry.h2go.app.sync.work
 
-import android.content.Context
-import androidx.work.Constraints
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-
-/** Queues a sync once a network is available. A request made while a sync runs is queued after it, not lost. */
-class SyncScheduler(context: Context) {
-    private val workManager = WorkManager.getInstance(context)
-
-    fun requestSync() {
-        val request = OneTimeWorkRequestBuilder<SyncWorker>()
-            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
-            .build()
-        workManager.enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
-    }
-
-    private companion object {
-        const val UNIQUE_NAME = "sync-now"
-    }
+/** Asks for a sync to run as soon as the device can reach the account. */
+fun interface SyncRequester {
+    fun requestSync()
 }

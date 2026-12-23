@@ -20,7 +20,7 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.app.data.sync
+package net.opatry.h2go.app.data.sync.firebase
 
 import com.google.firebase.FirebaseException
 import com.google.firebase.Timestamp
@@ -29,6 +29,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import kotlinx.datetime.LocalDate
+import net.opatry.h2go.app.data.sync.SyncDocumentCodec
 import net.opatry.h2go.app.data.sync.SyncDocumentCodec.SERVER_UPDATED_AT_FIELD
 import net.opatry.h2go.sync.domain.PullResult
 import net.opatry.h2go.sync.domain.SyncAccounts

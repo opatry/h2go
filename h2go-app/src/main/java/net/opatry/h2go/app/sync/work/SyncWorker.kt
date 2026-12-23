@@ -20,7 +20,7 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.app.sync
+package net.opatry.h2go.app.sync.work
 
 import android.content.Context
 import androidx.work.CoroutineWorker

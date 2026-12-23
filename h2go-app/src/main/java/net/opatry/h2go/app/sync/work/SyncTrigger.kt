@@ -20,15 +20,15 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.app.sync
+package net.opatry.h2go.app.sync.work
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import net.opatry.h2go.sync.domain.SyncAccounts
-import net.opatry.h2go.sync.domain.SyncLocalStore
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -36,16 +36,16 @@ import kotlin.time.Duration.Companion.seconds
  * one sync. Does nothing without a signed-in account.
  */
 class SyncTrigger(
-    private val localStore: SyncLocalStore,
+    private val pendingCount: Flow<Int>,
     private val accounts: SyncAccounts,
-    private val scheduler: SyncScheduler,
+    private val requester: SyncRequester,
     private val scope: CoroutineScope,
 ) {
     fun start() {
-        localStore.observePendingCount()
+        pendingCount
             .filter { it > 0 }
             .debounce(SETTLE_DELAY)
-            .onEach { if (accounts.currentAccount() != null) scheduler.requestSync() }
+            .onEach { if (accounts.currentAccount() != null) requester.requestSync() }
             .launchIn(scope)
     }
 

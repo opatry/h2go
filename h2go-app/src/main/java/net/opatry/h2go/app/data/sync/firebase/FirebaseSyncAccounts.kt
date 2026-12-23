@@ -20,7 +20,7 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.app.data.sync
+package net.opatry.h2go.app.data.sync.firebase
 
 import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth

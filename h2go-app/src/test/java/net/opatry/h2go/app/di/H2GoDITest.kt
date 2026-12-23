@@ -26,6 +26,7 @@ import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import net.opatry.h2go.app.data.di.databaseModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.preference.di.preferencesModule
@@ -58,6 +59,8 @@ class H2GoDITest {
                 CoroutineScope::class,
                 FirebaseAuth::class,
                 FirebaseFirestore::class,
+                // SyncTrigger takes the pending count as a flow, read from the local store when it is created
+                Flow::class,
             ),
         )
     }
