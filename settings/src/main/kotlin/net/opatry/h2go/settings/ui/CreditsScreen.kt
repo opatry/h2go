@@ -158,7 +158,7 @@ private fun CreditGroupCard(
                 row { shapes ->
                     ListItem(
                         onClick = { onOpenUrl(credit.url) },
-                        supportingContent = { Text(text = credit.description) },
+                        supportingContent = { Text(text = credit.description, maxLines = 2) },
                         overlineContent = { Text(text = credit.license) },
                         trailingContent = {
                             Row(

@@ -79,7 +79,7 @@ class AboutLibrariesParserTest {
             }
           ],
           "licenses": {
-            "Other": { "url": "https://example.com/other" }
+            "Other": { "name": "Other License", "url": "https://example.com/other" }
           }
         }
     """.trimIndent()
@@ -93,7 +93,8 @@ class AboutLibrariesParserTest {
               "developers": [{ "name": "A" }, { "name": "B" }, { "name": "C" }, { "name": "D" }],
               "licenses": []
             }
-          ]
+          ],
+          "licenses": {}
         }
     """.trimIndent()
 
@@ -154,7 +155,7 @@ class AboutLibrariesParserTest {
         assertThat(bareLibrary.website).isEqualTo("https://search.maven.org/")
         assertThat(bareLibrary.licenses).containsExactly(
             License("Unknown-License", null),
-            License("Other", "https://example.com/other"),
+            License("Other License", "https://example.com/other"),
         )
     }
 
@@ -168,5 +169,163 @@ class AboutLibrariesParserTest {
 
         // Then
         assertThat(manyLibrary.provider).isEqualTo("A, B, C")
+    }
+
+    @Test
+    fun `given a row with a blank name, when parsing, then should drop it and keep the others`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:blank", "name": "  ", "licenses": [] },
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).doesNotContain("  ")
+        assertThat(names).contains("Ok")
+    }
+
+    @Test
+    fun `given a row without unique id, when parsing, then should drop it and keep the others`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "name": "NoId", "licenses": [] },
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).doesNotContain("NoId")
+        assertThat(names).contains("Ok")
+    }
+
+    @Test
+    fun `given a non-object entry in libraries, when parsing, then should drop it and keep the others`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                "not a library",
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).contains("Ok")
+        assertThat(names).doesNotContain("not a library")
+    }
+
+    @Test
+    fun `given a license missing from the blob, when parsing, then should keep the library with the hash as license`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:lib", "name": "Lib", "licenses": ["Unlisted-License"] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val lib = parser.parse(json).single { it.name == "Lib" }
+
+        // Then
+        assertThat(lib.licenses).containsExactly(License("Unlisted-License", null))
+    }
+
+    @Test
+    fun `given a blob without a licenses map, when a library names a license, then should keep the library`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:lib", "name": "Lib", "licenses": ["Apache-2.0"] }
+              ]
+            }
+        """.trimIndent()
+
+        // When
+        val lib = parser.parse(json).single { it.name == "Lib" }
+
+        // Then
+        assertThat(lib.licenses).containsExactly(License("Apache-2.0", null))
+    }
+
+    @Test
+    fun `given a license entry that is not a hash, when parsing, then should still load the other libraries`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:odd", "name": "Odd", "licenses": [{ "name": "Apache" }] },
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).contains("Odd", "Ok")
+    }
+
+    @Test
+    fun `given a library without a licenses list, when parsing, then should keep it`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:bare", "name": "Bare" }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).contains("Bare")
+    }
+
+    @Test
+    fun `given a blob without libraries, when parsing, then should keep only the hand-credited assets`() {
+        // Given
+        val parser = AboutLibrariesParser()
+
+        // When
+        val names = parser.parse("{}").map { it.name }
+
+        // Then
+        assertThat(names).containsExactly("Lucide", "M PLUS Rounded 1c", "Nunito Sans")
     }
 }

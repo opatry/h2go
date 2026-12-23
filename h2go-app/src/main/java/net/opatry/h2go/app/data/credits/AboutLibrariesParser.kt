@@ -22,42 +22,76 @@
 
 package net.opatry.h2go.app.data.credits
 
-import kotlinx.serialization.Serializable
+import com.mikepenz.aboutlibraries.Libs
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import net.opatry.h2go.settings.domain.Library
 import net.opatry.h2go.settings.domain.License
 
 /**
  * Reads the `aboutlibraries.json` blob the AboutLibraries Gradle plugin generates for the app,
- * and adds the assets the plugin cannot see.
+ * through the AboutLibraries core parser, and adds the assets the plugin cannot see.
  */
 class AboutLibrariesParser {
 
     fun parse(json: String): List<Library> {
-        val blob = Json { ignoreUnknownKeys = true }.decodeFromString<Blob>(json)
-        val generated = blob.libraries.mapNotNull { library ->
-            library.name?.takeIf { it.isNotBlank() }?.let { name -> library.toLibrary(name, blob.licenses) }
+        val libs = Libs.Builder()
+            .withJson(normalizeBlob(json))
+            .build()
+        val generated = libs.libraries.map { library ->
+            Library(
+                name = library.name,
+                version = library.artifactVersion?.takeIf { it.isNotBlank() },
+                description = library.description?.takeIf { it.isNotBlank() },
+                provider = library.organization?.name?.takeIf { it.isNotBlank() }
+                    ?: library.developers
+                        .mapNotNull { it.name }
+                        .filter { it.isNotBlank() }
+                        .take(MAX_DEVELOPERS)
+                        .takeIf { it.isNotEmpty() }
+                        ?.joinToString(", "),
+                website = library.website?.takeIf { it.isNotBlank() } ?: DEFAULT_WEBSITE,
+                licenses = library.licenses.map { license -> License(name = license.name, url = license.url) },
+            )
         }
         return generated + handCredited
     }
 
-    private fun BlobLibrary.toLibrary(name: String, licenses: Map<String, BlobLicense>) = Library(
-        name = name,
-        version = artifactVersion?.takeIf { it.isNotBlank() },
-        description = description?.takeIf { it.isNotBlank() },
-        provider = organization?.name?.takeIf { it.isNotBlank() }
-            ?: developers
-                .mapNotNull { it.name }
-                .filter { it.isNotBlank() }
-                .take(MAX_DEVELOPERS)
-                .takeIf { it.isNotEmpty() }
-                ?.joinToString(", "),
-        website = website?.takeIf { it.isNotBlank() } ?: DEFAULT_WEBSITE,
-        licenses = this.licenses.map { hash ->
-            val license = licenses[hash]
-            License(name = license?.name ?: hash, url = license?.url)
-        },
-    )
+    // The core parser aborts the whole blob when one row lacks a name or an id, or when a license is not a string,
+    // so such rows are dropped or cleaned first. A license missing from the licenses map gets a placeholder named
+    // after its hash, so the library stays listed.
+    private fun normalizeBlob(json: String): String {
+        val root = Json.parseToJsonElement(json).jsonObject
+        val libraries = root["libraries"]?.jsonArray ?: return json
+        val complete = libraries.filterIsInstance<JsonObject>()
+            .filter { library -> library.string("name")?.isNotBlank() == true && library.string("uniqueId") != null }
+            .map { library ->
+                val licenses = JsonArray(library.licenseHashes().map(::JsonPrimitive))
+                JsonObject(library + ("licenses" to licenses))
+            }
+        val declared = (root["licenses"] as? JsonObject).orEmpty()
+        val used = complete.flatMap { it.licenseHashes() }.toSet()
+        val placeholders = (used - declared.keys).associateWith { hash ->
+            JsonObject(mapOf("name" to JsonPrimitive(hash)))
+        }
+        return Json.encodeToString(
+            JsonObject.serializer(),
+            JsonObject(
+                root + ("libraries" to JsonArray(complete)) + ("licenses" to JsonObject(declared + placeholders)),
+            ),
+        )
+    }
+
+    private fun JsonObject.licenseHashes(): List<String> = (this["licenses"] as? JsonArray).orEmpty()
+        .mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+
+    private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
     private val handCredited = listOf(
         Library(
@@ -85,30 +119,6 @@ class AboutLibrariesParser {
             licenses = listOf(License("SIL Open Font License 1.1", OFL_URL)),
         ),
     )
-
-    @Serializable
-    private data class Blob(
-        val libraries: List<BlobLibrary> = emptyList(),
-        val licenses: Map<String, BlobLicense> = emptyMap(),
-    )
-
-    @Serializable
-    private data class BlobLibrary(
-        val uniqueId: String? = null,
-        val name: String? = null,
-        val artifactVersion: String? = null,
-        val description: String? = null,
-        val website: String? = null,
-        val organization: BlobNamed? = null,
-        val developers: List<BlobNamed> = emptyList(),
-        val licenses: List<String> = emptyList(),
-    )
-
-    @Serializable
-    private data class BlobNamed(val name: String? = null)
-
-    @Serializable
-    private data class BlobLicense(val name: String? = null, val url: String? = null)
 
     private companion object {
         const val DEFAULT_WEBSITE = "https://search.maven.org/"

@@ -23,6 +23,7 @@
 import com.mikepenz.aboutlibraries.plugin.DuplicateMode
 import com.mikepenz.aboutlibraries.plugin.DuplicateRule
 import com.mikepenz.aboutlibraries.plugin.StrictMode
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
@@ -123,8 +124,17 @@ android {
         }
     }
 
+    // AboutLibrariesCore is built for Java 21: the JVM tests run on 21, while the app keeps emitting Java 17 bytecode
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
     kotlin {
-        jvmToolchain(17)
+        jvmToolchain(21)
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
     }
 
     buildFeatures {
@@ -191,6 +201,7 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
 
     implementation(libs.kotlinx.serialization)
+    implementation(libs.about.libraries.core)
 
     implementation(libs.androidx.room.runtime)
 
@@ -219,6 +230,8 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(projects.testUtil)
     testImplementation(libs.junit)
+    // AboutLibrariesCore parses with Android's org.json, a stub in JVM tests: this real one lets the parser run on the JVM
+    testImplementation(libs.org.json)
     testImplementation(libs.assertj.core)
     testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.koin.test)
