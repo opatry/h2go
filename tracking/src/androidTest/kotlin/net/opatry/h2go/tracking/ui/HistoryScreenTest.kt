@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -47,8 +48,10 @@ import net.opatry.h2go.tracking.presentation.HistoryBar
 import net.opatry.h2go.tracking.presentation.HistoryRangeOption
 import net.opatry.h2go.tracking.presentation.HistoryUiState
 import net.opatry.h2go.tracking.presentation.previewHistoryState
+import net.opatry.h2go.tracking.ui.component.HistoryFormatters
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.Test
+import java.util.Locale
 
 @OptIn(ExperimentalTestApi::class)
 class HistoryScreenTest {
@@ -77,8 +80,13 @@ class HistoryScreenTest {
         }
     }
 
-    private fun ComposeUiTest.barOf(day: Int) =
-        onNode(hasContentDescription("December $day", substring = true) and hasClickAction())
+    // The description is spelled by the device locale, so the test asks the same formatter for it.
+    private val formatters = HistoryFormatters(Locale.getDefault())
+
+    private fun ComposeUiTest.barOf(day: Int): SemanticsNodeInteraction {
+        val label = formatters.fullDay(LocalDate(2026, 12, day))
+        return onNode(hasContentDescription(label, substring = true) and hasClickAction())
+    }
 
     @Test
     fun givenLandscapePhone_whenShown_thenTheChartShouldKeepAReadableHeight() = runComposeUiTest {
