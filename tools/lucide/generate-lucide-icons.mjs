@@ -56,6 +56,9 @@ const ICONS = {
   bubbles: "Bubbles",
   "cloud-check": "CloudCheck",
   "cloud-off": "CloudOff",
+  "log-out": "LogOut",
+  "trash-2": "Trash2",
+  "refresh-cw": "RefreshCw",
   "cloud-upload": "CloudUpload",
   "wifi-off": "WifiOff",
 };
