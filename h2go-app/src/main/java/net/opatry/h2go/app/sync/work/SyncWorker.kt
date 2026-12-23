@@ -43,7 +43,9 @@ class SyncWorker(
         is SyncResult.Synced -> ListenableWorker.Result.success()
         is SyncResult.Failed -> when (result.exception) {
             // Nothing to send without an account, and a newer format needs an app update: a retry changes nothing.
-            is SyncException.NotSignedIn, is SyncException.FormatTooRecent -> ListenableWorker.Result.success()
+            // Picking an account happens in the app, never in the worker.
+            is SyncException.NotSignedIn, is SyncException.NoAccountAvailable, is SyncException.FormatTooRecent ->
+                ListenableWorker.Result.success()
             is SyncException.Unavailable -> ListenableWorker.Result.retry()
         }
     }

@@ -31,6 +31,7 @@ import net.opatry.h2go.sync.domain.DeleteSyncedDataUseCase
 import net.opatry.h2go.sync.domain.ObserveSyncStatusUseCase
 import net.opatry.h2go.sync.domain.SignInToSyncUseCase
 import net.opatry.h2go.sync.domain.SignOutOfSyncUseCase
+import net.opatry.h2go.sync.domain.SyncException
 import net.opatry.h2go.sync.domain.SyncNowUseCase
 import net.opatry.h2go.sync.domain.SyncedDay
 import net.opatry.h2go.sync.domain.SyncedGlass
@@ -276,5 +277,108 @@ class SyncSettingsViewModelTest {
         val state = viewModel.uiState.value as SyncSettingsUiState.Ready
         assertThat(state.signedInAs).isEqualTo("user@example.com")
         assertThat(state.failure).isEqualTo(SyncSettingsFailure.Delete)
+    }
+
+    @Test
+    fun `given no account on the device, when signing in, then should report that an account is needed`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+
+        // When
+        viewModel.signIn({ throw SyncException.NoAccountAvailable() })
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).failure)
+            .isEqualTo(SyncSettingsFailure.NoAccount)
+    }
+
+    @Test
+    fun `given the account picker fails, when signing in, then should report the sign-in failure`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+
+        // When
+        viewModel.signIn({ throw SyncException.Unavailable() })
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).failure)
+            .isEqualTo(SyncSettingsFailure.SignIn)
+    }
+
+    @Test
+    fun `given signed in and up to date, when loading the status, then should show up to date`() = runTest {
+        // Given
+        accounts.signedIn()
+        val viewModel = viewModel()
+
+        // When
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).indicator)
+            .isEqualTo(SyncIndicator.UpToDate)
+    }
+
+    @Test
+    fun `given signed out, when loading the status, then should show not connected`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).indicator)
+            .isEqualTo(SyncIndicator.NotConnected)
+    }
+
+    @Test
+    fun `given changes waiting to be pushed, when loading the status, then should show needs sync`() = runTest {
+        // Given
+        accounts.signedIn()
+        store.changeDay(
+            SyncedDay(
+                LocalDate(2026, 12, 21),
+                2000,
+                VolumeUnit.Milliliter,
+                Instant.fromEpochMilliseconds(1),
+                emptyList()
+            ),
+        )
+        val viewModel = viewModel()
+
+        // When
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).indicator)
+            .isEqualTo(SyncIndicator.NeedsSync)
+    }
+
+    @Test
+    fun `given the last sync failed, when loading the status, then should show offline`() = runTest {
+        // Given
+        accounts.signedIn()
+        remote.failure = SyncException.Unavailable()
+        val viewModel = viewModel()
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+
+        // When
+        viewModel.syncNow()
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).indicator)
+            .isEqualTo(SyncIndicator.Offline)
     }
 }

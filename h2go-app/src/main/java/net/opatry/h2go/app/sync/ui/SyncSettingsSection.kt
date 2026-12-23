@@ -24,6 +24,7 @@ package net.opatry.h2go.app.sync.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -57,7 +58,7 @@ import java.text.DateFormat
 import java.util.Date
 import kotlin.time.Instant
 
-/** The cloud sync part of the Settings screen: sign in, sync now, sign out, and delete the synced data. */
+/** The sync part of the Settings screen: its state, then sign in or out, sync now, and delete the synced data. */
 @Composable
 fun SyncSettingsSection(viewModel: SyncSettingsViewModel = koinViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -98,10 +99,8 @@ internal fun SyncSettingsContent(
 
     H2GoListGroup(title = stringResource(R.string.sync_title)) {
         row { shapes ->
-            AccountItem(
-                signedInAs = ready.signedInAs,
-                lastSyncedAt = ready.lastSyncedAt,
-                isBusy = ready.isBusy,
+            StatusItem(
+                ready = ready,
                 shapes = shapes,
                 onSignIn = onSignIn,
                 onSignOut = onSignOut,
@@ -167,41 +166,48 @@ internal fun SyncSettingsContent(
     }
 }
 
-@Suppress("LongParameterList")
 @Composable
-private fun AccountItem(
-    signedInAs: String?,
-    lastSyncedAt: Instant?,
-    isBusy: Boolean,
+private fun StatusItem(
+    ready: SyncSettingsUiState.Ready,
     shapes: ListItemShapes,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
 ) {
+    val isSignedIn = ready.signedInAs != null
     ListItem(
-        onClick = { if (signedInAs == null) onSignIn() },
-        enabled = !isBusy,
+        onClick = { if (!isSignedIn) onSignIn() },
+        enabled = !ready.isBusy,
         shapes = shapes,
         colors = h2goListItemColors(),
+        leadingContent = {
+            Icon(imageVector = ready.indicator.icon(), contentDescription = null)
+        },
         supportingContent = {
-            Text(text = lastSyncedText(lastSyncedAt))
+            Text(text = supportingText(ready))
         },
         trailingContent = {
-            if (signedInAs == null) {
-                TextButton(onClick = onSignIn, enabled = !isBusy) {
-                    Text(stringResource(R.string.sync_sign_in))
+            if (isSignedIn) {
+                TextButton(onClick = onSignOut, enabled = !ready.isBusy) {
+                    Text(stringResource(R.string.sync_sign_out))
                 }
             } else {
-                TextButton(onClick = onSignOut, enabled = !isBusy) {
-                    Text(stringResource(R.string.sync_sign_out))
+                TextButton(onClick = onSignIn, enabled = !ready.isBusy) {
+                    Text(stringResource(R.string.sync_sign_in))
                 }
             }
         },
     ) {
-        Text(
-            text = signedInAs?.let { stringResource(R.string.sync_signed_in_as, it) }
-                ?: stringResource(R.string.sync_signed_out),
-        )
+        Text(text = stringResource(ready.indicator.label()))
     }
+}
+
+@Composable
+private fun supportingText(ready: SyncSettingsUiState.Ready): String = when (ready.signedInAs) {
+    null -> stringResource(R.string.sync_not_connected_detail)
+    else -> listOf(
+        stringResource(R.string.sync_signed_in_as, ready.signedInAs),
+        lastSyncedText(ready.lastSyncedAt),
+    ).joinToString(separator = " · ")
 }
 
 @Composable
@@ -231,11 +237,10 @@ private fun formatSyncTime(at: Instant): String =
 
 private fun SyncSettingsFailure.messageRes(): Int = when (this) {
     SyncSettingsFailure.SignIn -> R.string.sync_failure_sign_in
+    SyncSettingsFailure.NoAccount -> R.string.sync_failure_no_account
     SyncSettingsFailure.Sync -> R.string.sync_failure_sync
     SyncSettingsFailure.Delete -> R.string.sync_failure_delete
 }
-
-private const val PREVIEW_SYNC_TIME = 1_700_000_000_000L
 
 private class SyncSettingsStateProvider : PreviewParameterProvider<SyncSettingsUiState> {
     override val values = sequenceOf(
@@ -246,11 +251,18 @@ private class SyncSettingsStateProvider : PreviewParameterProvider<SyncSettingsU
         ),
         SyncSettingsUiState.Ready(
             signedInAs = "user@example.com",
-            lastSyncedAt = null,
+            lastSyncedAt = Instant.fromEpochMilliseconds(PREVIEW_SYNC_TIME),
+            pendingCount = 2,
+        ),
+        SyncSettingsUiState.Ready(
+            signedInAs = "user@example.com",
+            lastSyncedAt = Instant.fromEpochMilliseconds(PREVIEW_SYNC_TIME),
             failure = SyncSettingsFailure.Sync,
         ),
     )
 }
+
+private const val PREVIEW_SYNC_TIME = 1_700_000_000_000L
 
 @PreviewLightDark
 @Composable

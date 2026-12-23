@@ -189,4 +189,30 @@ class SyncSignInViewModelTest {
             assertThat(events).containsExactly(SyncSignInEvent.NavigateToPreferences)
             assertThat(accounts.currentAccount()).isNull()
         }
+
+    @Test
+    fun `given no account on the device, when signing in, then the no-account failure is shown`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.signIn { throw SyncException.NoAccountAvailable() }
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Failed(SyncSignInFailure.NoAccount))
+    }
+
+    @Test
+    fun `given the account picker fails, when signing in, then the sign-in failure is shown`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.signIn { throw SyncException.Unavailable() }
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Failed(SyncSignInFailure.SignIn))
+    }
 }

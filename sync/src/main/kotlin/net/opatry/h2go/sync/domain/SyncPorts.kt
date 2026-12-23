@@ -113,6 +113,9 @@ sealed class SyncException(message: String, cause: Throwable? = null) : Exceptio
     class FormatTooRecent(val remoteVersion: Int) :
         SyncException("The synced data was written by a newer version of the format: $remoteVersion")
 
+    /** The device has no account to sign in with. */
+    class NoAccountAvailable(cause: Throwable? = null) : SyncException("No account is available on this device", cause)
+
     /** The remote could not be reached, or refused the request: offline, quota reached, permission lost... */
     class Unavailable(cause: Throwable? = null) : SyncException("The remote could not be used", cause)
 }

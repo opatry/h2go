@@ -37,6 +37,7 @@ import net.opatry.h2go.sync.domain.ObserveSyncStatusUseCase
 import net.opatry.h2go.sync.domain.SignInResult
 import net.opatry.h2go.sync.domain.SignInToSyncUseCase
 import net.opatry.h2go.sync.domain.SignOutOfSyncUseCase
+import net.opatry.h2go.sync.domain.SyncException
 import net.opatry.h2go.sync.domain.SyncNowUseCase
 import net.opatry.h2go.sync.domain.SyncResult
 import kotlin.time.Instant
@@ -49,14 +50,35 @@ sealed interface SyncSettingsUiState {
         /** The email, or the id when there is none, of the signed-in account; null when signed out. */
         val signedInAs: String?,
         val lastSyncedAt: Instant?,
+        val pendingCount: Int = 0,
         val isBusy: Boolean = false,
         val isAccountChangePending: Boolean = false,
         val failure: SyncSettingsFailure? = null,
-    ) : SyncSettingsUiState
+    ) : SyncSettingsUiState {
+        /**
+         * What the status row tells. Offline is inferred from the last sync having failed: there is no network check,
+         * so a failure of any other kind reads the same way.
+         */
+        val indicator: SyncIndicator
+            get() = when {
+                signedInAs == null -> SyncIndicator.NotConnected
+                failure == SyncSettingsFailure.Sync -> SyncIndicator.Offline
+                pendingCount > 0 -> SyncIndicator.NeedsSync
+                else -> SyncIndicator.UpToDate
+            }
+    }
+}
+
+enum class SyncIndicator {
+    NotConnected,
+    UpToDate,
+    NeedsSync,
+    Offline,
 }
 
 enum class SyncSettingsFailure {
     SignIn,
+    NoAccount,
     Sync,
     Delete,
 }
@@ -85,6 +107,7 @@ class SyncSettingsViewModel(
                     SyncSettingsUiState.Ready(
                         signedInAs = status.account?.let { it.email ?: it.id },
                         lastSyncedAt = status.lastSyncedAt,
+                        pendingCount = status.pendingCount,
                         isBusy = current?.isBusy ?: false,
                         isAccountChangePending = current?.isAccountChangePending ?: false,
                         failure = current?.failure,
@@ -100,8 +123,16 @@ class SyncSettingsViewModel(
      */
     fun signIn(requestIdToken: suspend () -> String?, confirmAccountChange: Boolean = false) {
         viewModelScope.launch {
-            val idToken = requestIdToken()
-            if (idToken != null) signInWith(idToken, confirmAccountChange)
+            try {
+                val idToken = requestIdToken()
+                if (idToken != null) signInWith(idToken, confirmAccountChange)
+            } catch (exception: SyncException.NoAccountAvailable) {
+                logger.nonFatal(exception, "sync sign-in")
+                updateReady { it.copy(failure = SyncSettingsFailure.NoAccount) }
+            } catch (exception: SyncException) {
+                logger.nonFatal(exception, "sync sign-in")
+                updateReady { it.copy(failure = SyncSettingsFailure.SignIn) }
+            }
         }
     }
 

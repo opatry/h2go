@@ -23,11 +23,13 @@
 package net.opatry.h2go.app.platform
 
 import android.content.Context
+import androidx.credentials.Credential
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import net.opatry.h2go.sync.domain.SyncException
@@ -43,18 +45,22 @@ class GoogleIdTokenProvider(private val webClientId: String) {
             .build()
         val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
         return try {
-            val credential = CredentialManager.create(context).getCredential(context, request).credential
-            if (credential is CustomCredential &&
-                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-            ) {
-                GoogleIdTokenCredential.createFrom(credential.data).idToken
-            } else {
-                throw SyncException.Unavailable()
-            }
+            idTokenOf(CredentialManager.create(context).getCredential(context, request).credential)
         } catch (@Suppress("SwallowedException") exception: GetCredentialCancellationException) {
             null
+        } catch (exception: NoCredentialException) {
+            throw SyncException.NoAccountAvailable(exception)
         } catch (exception: GetCredentialException) {
             throw SyncException.Unavailable(exception)
         }
+    }
+
+    private fun idTokenOf(credential: Credential): String {
+        if (credential is CustomCredential &&
+            credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+        ) {
+            return GoogleIdTokenCredential.createFrom(credential.data).idToken
+        }
+        throw SyncException.Unavailable()
     }
 }

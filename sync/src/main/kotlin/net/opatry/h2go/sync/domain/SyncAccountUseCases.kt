@@ -96,6 +96,8 @@ class DeleteSyncedDataUseCase(
 data class SyncStatus(
     val account: SyncAccount?,
     val lastSyncedAt: Instant?,
+    /** Records, glasses or settings waiting to be pushed. */
+    val pendingCount: Int = 0,
 )
 
 class ObserveSyncStatusUseCase(
@@ -103,7 +105,8 @@ class ObserveSyncStatusUseCase(
     private val localStore: SyncLocalStore,
 ) {
     operator fun invoke(): Flow<SyncStatus> =
-        combine(accounts.observeAccount(), localStore.observeLastSyncedAt()) { account, lastSyncedAt ->
-            SyncStatus(account, lastSyncedAt)
+        combine(accounts.observeAccount(), localStore.observeLastSyncedAt(), localStore.observePendingCount()) {
+                account, lastSyncedAt, pendingCount ->
+            SyncStatus(account, lastSyncedAt, pendingCount)
         }
 }

@@ -34,8 +34,9 @@ import kotlinx.coroutines.launch
 import net.opatry.h2go.sync.domain.ConnectSyncResult
 import net.opatry.h2go.sync.domain.ConnectSyncUseCase
 import net.opatry.h2go.sync.domain.SignOutOfSyncUseCase
+import net.opatry.h2go.sync.domain.SyncException
 
-/** The onboarding step offering Google sign-in, with the restore of synced data when the account holds some. */
+/** The onboarding step offering sign-in, with the restore of synced data when the account holds some. */
 class SyncSignInViewModel(
     private val connectSync: ConnectSyncUseCase,
     private val signOutOfSync: SignOutOfSyncUseCase,
@@ -50,11 +51,17 @@ class SyncSignInViewModel(
     /** Signs in with the token from [requestIdToken]. Cancelling the account picker just leaves the step as it was. */
     fun signIn(requestIdToken: suspend () -> String?) {
         viewModelScope.launch {
-            val token = requestIdToken()
-            if (token == null) {
-                _uiState.value = SyncSignInUiState.Idle
-            } else {
-                signInWith(token)
+            try {
+                val token = requestIdToken()
+                if (token == null) {
+                    _uiState.value = SyncSignInUiState.Idle
+                } else {
+                    signInWith(token)
+                }
+            } catch (@Suppress("SwallowedException") exception: SyncException.NoAccountAvailable) {
+                _uiState.value = SyncSignInUiState.Failed(SyncSignInFailure.NoAccount)
+            } catch (@Suppress("SwallowedException") exception: SyncException) {
+                _uiState.value = SyncSignInUiState.Failed(SyncSignInFailure.SignIn)
             }
         }
     }
@@ -109,6 +116,7 @@ sealed interface SyncSignInUiState {
 
 enum class SyncSignInFailure {
     SignIn,
+    NoAccount,
     Sync,
 }
 

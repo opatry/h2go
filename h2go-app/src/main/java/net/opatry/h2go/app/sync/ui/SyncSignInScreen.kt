@@ -136,8 +136,10 @@ internal fun SyncSignInContent(
                 text = stringResource(R.string.onboarding_sync_stored),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            TextButton(onClick = onOpenPrivacyPolicy) {
-                Text(stringResource(R.string.onboarding_sync_privacy))
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onOpenPrivacyPolicy) {
+                    Text(stringResource(R.string.onboarding_sync_privacy))
+                }
             }
             failure?.let { FailureText(it) }
         }
@@ -155,7 +157,11 @@ private fun SignInActions(
     val signInLabel = stringResource(
         if (failure == null) R.string.onboarding_sync_sign_in else R.string.onboarding_sync_retry,
     )
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         H2GoButton(
             onClick = onSignIn,
             modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth(),
@@ -182,6 +188,7 @@ private fun SignInActions(
 private fun FailureText(failure: SyncSignInFailure) {
     val message = when (failure) {
         SyncSignInFailure.SignIn -> R.string.onboarding_sync_failure_sign_in
+        SyncSignInFailure.NoAccount -> R.string.onboarding_sync_failure_no_account
         SyncSignInFailure.Sync -> R.string.onboarding_sync_failure_sync
     }
     Text(

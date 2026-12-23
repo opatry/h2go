@@ -364,6 +364,7 @@ private fun SettingsContent(
             }
         }
 
+        syncSection?.invoke()
         H2GoListGroup(title = stringResource(R.string.settings_about)) {
             row { shapes ->
                 SettingsItem(
@@ -395,7 +396,6 @@ private fun SettingsContent(
                 )
             }
         }
-        syncSection?.invoke()
         developerSection?.let { section ->
             H2GoListGroup(title = section.title) {
                 section.items.forEach { item ->

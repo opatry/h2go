@@ -40,12 +40,11 @@
     <string name="reminder_title">H₂Go!</string>
     <string name="reminder_text">Time for a hydration break?</string>
     <string name="reminder_add_glass">Add a glass</string>
-    <string name="sync_title">Cloud sync</string>
-    <string name="sync_signed_out">Not signed in</string>
+    <string name="sync_title">Backup and sync</string>
     <string name="sync_signed_in_as">Signed in as %1$s</string>
     <string name="sync_never">Never synced</string>
     <string name="sync_last_synced">Last synced %1$s</string>
-    <string name="sync_sign_in">Sign in with Google</string>
+    <string name="sync_sign_in">Sign in</string>
     <string name="sync_sign_out">Sign out</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_delete">Delete synced data</string>
@@ -59,11 +58,11 @@
     <string name="sync_failure_sign_in">Sign-in failed. Try again.</string>
     <string name="sync_failure_sync">Sync failed. Your changes will be sent next time.</string>
     <string name="sync_failure_delete">Deletion failed. Try again.</string>
-    <string name="onboarding_sync_title">Keep your history safe</string>
-    <string name="onboarding_sync_message">Sign in with Google to back up your history and settings, and find them on every device. Your first sign-in creates your account: there is nothing else to register.</string>
+    <string name="onboarding_sync_title">Get your settings back</string>
+    <string name="onboarding_sync_message">Sign in to restore your settings after a reinstall or on a new phone. Later, your history will follow you on all your devices.</string>
     <string name="onboarding_sync_stored">Stored: your daily totals, glasses and preferences, kept under your account only.</string>
     <string name="onboarding_sync_privacy">Privacy policy</string>
-    <string name="onboarding_sync_sign_in">Sign in with Google</string>
+    <string name="onboarding_sync_sign_in">Sign in</string>
     <string name="onboarding_sync_retry">Try again</string>
     <string name="onboarding_sync_skip">Skip for now</string>
     <string name="onboarding_sync_continue_without_sync">Continue without sync</string>
@@ -75,4 +74,11 @@
     <string name="restore_recap_glass">Glass size: %1$s</string>
     <string name="restore_recap_dismiss">Got it</string>
     <string name="restore_recap_settings">Settings</string>
+    <string name="sync_state_not_connected">Not connected</string>
+    <string name="sync_state_up_to_date">Up to date</string>
+    <string name="sync_state_needs_sync">Changes waiting to sync</string>
+    <string name="sync_state_offline">Offline, will retry later</string>
+    <string name="sync_not_connected_detail">Sign in to get your settings back after a reinstall.</string>
+    <string name="sync_failure_no_account">Add an account to this phone, then try again.</string>
+    <string name="onboarding_sync_failure_no_account">Add an account to this phone, then try again.</string>
 </resources>

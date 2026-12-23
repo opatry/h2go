@@ -54,6 +54,10 @@ const ICONS = {
   sunrise: "Sunrise",
   clock: "Clock",
   bubbles: "Bubbles",
+  "cloud-check": "CloudCheck",
+  "cloud-off": "CloudOff",
+  "cloud-upload": "CloudUpload",
+  "wifi-off": "WifiOff",
 };
 
 const num = (v) => String(Math.round(v * 1000) / 1000);
