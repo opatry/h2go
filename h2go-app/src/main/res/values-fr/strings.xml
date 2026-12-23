@@ -41,9 +41,6 @@
     <string name="reminder_text">Une pause hydratation\u00A0?</string>
     <string name="reminder_add_glass">Ajouter un verre</string>
     <string name="sync_title">Sauvegarde et synchronisation</string>
-    <string name="sync_signed_in_as">Connecté en tant que %1$s</string>
-    <string name="sync_never">Jamais synchronisé</string>
-    <string name="sync_last_synced">Dernière synchronisation : %1$s</string>
     <string name="sync_sign_in">Se connecter</string>
     <string name="sync_sign_out">Se déconnecter</string>
     <string name="sync_now">Synchroniser maintenant</string>
@@ -78,7 +75,26 @@
     <string name="sync_state_up_to_date">À jour</string>
     <string name="sync_state_needs_sync">Modifications à synchroniser</string>
     <string name="sync_state_offline">Hors ligne, nouvel essai plus tard</string>
-    <string name="sync_not_connected_detail">Connectez-vous pour retrouver vos réglages après une réinstallation.</string>
-    <string name="sync_failure_no_account">Ajoutez un compte à ce téléphone, puis réessayez.</string>
-    <string name="onboarding_sync_failure_no_account">Ajoutez un compte à ce téléphone, puis réessayez.</string>
+    <string name="sync_failure_no_account">La connexion n’est pas disponible sur ce téléphone pour l’instant. Réessayez plus tard.</string>
+    <string name="onboarding_sync_failure_no_account">La connexion n’est pas disponible sur ce téléphone pour l’instant. Réessayez plus tard.</string>
+    <string name="onboarding_sync_continue">Continuer</string>
+    <string name="onboarding_sync_connected_title">Connecté</string>
+    <string name="onboarding_sync_connected_restored">Vos réglages sont de retour. Ils restent à jour sur ce téléphone.</string>
+    <string name="onboarding_sync_connected_new">Votre compte est prêt. Vos réglages seront enregistrés automatiquement.</string>
+    <string name="sync_status_line">%1$s : %2$s</string>
+    <string name="sync_ago_never">jamais</string>
+    <string name="sync_ago_just_now">à l’instant</string>
+    <string name="sync_ago_yesterday">hier</string>
+    <plurals name="sync_ago_minutes">
+        <item quantity="one">il y a %d minute</item>
+        <item quantity="other">il y a %d minutes</item>
+    </plurals>
+    <plurals name="sync_ago_hours">
+        <item quantity="one">il y a %d heure</item>
+        <item quantity="other">il y a %d heures</item>
+    </plurals>
+    <plurals name="sync_ago_days">
+        <item quantity="one">il y a %d jour</item>
+        <item quantity="other">il y a %d jours</item>
+    </plurals>
 </resources>

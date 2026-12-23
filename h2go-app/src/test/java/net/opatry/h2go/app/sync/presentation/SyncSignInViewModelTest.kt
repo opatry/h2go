@@ -112,30 +112,63 @@ class SyncSignInViewModelTest {
     }
 
     @Test
-    fun `given the account holds data, when signing in, then Today follows and the recap is due`() = runTest {
+    fun `given the account holds data, when signing in, then the connected state shows and the recap is due`() =
+        runTest {
+            // Given
+            givenAccountHoldsADay()
+            val viewModel = viewModel()
+
+            // When
+            viewModel.signIn { "token" }
+            advanceUntilIdle()
+
+            // Then
+            assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Connected(restored = true))
+            assertThat(device.observeRestoreRecapPending().first()).isTrue()
+        }
+
+    @Test
+    fun `given connected with data, when continuing, then Today follows`() = runTest {
         // Given
         givenAccountHoldsADay()
         val viewModel = viewModel()
+        viewModel.signIn { "token" }
+        advanceUntilIdle()
         val events = collectEventsOf(viewModel)
 
         // When
-        viewModel.signIn { "token" }
+        viewModel.continueAfterSignIn()
         advanceUntilIdle()
 
         // Then
         assertThat(events).containsExactly(SyncSignInEvent.NavigateToToday)
-        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Idle)
-        assertThat(device.observeRestoreRecapPending().first()).isTrue()
     }
 
     @Test
-    fun `given the account holds nothing, when signing in, then Preferences follows`() = runTest {
+    fun `given the account holds nothing, when signing in, then the connected state shows without the recap`() =
+        runTest {
+            // Given
+            val viewModel = viewModel()
+
+            // When
+            viewModel.signIn { "token" }
+            advanceUntilIdle()
+
+            // Then
+            assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Connected(restored = false))
+            assertThat(device.observeRestoreRecapPending().first()).isFalse()
+        }
+
+    @Test
+    fun `given connected without data, when continuing, then Preferences follows`() = runTest {
         // Given
         val viewModel = viewModel()
+        viewModel.signIn { "token" }
+        advanceUntilIdle()
         val events = collectEventsOf(viewModel)
 
         // When
-        viewModel.signIn { "token" }
+        viewModel.continueAfterSignIn()
         advanceUntilIdle()
 
         // Then
@@ -157,7 +190,21 @@ class SyncSignInViewModelTest {
     }
 
     @Test
-    fun `given the user skips, when skipping, then Preferences follows without signing in`() = runTest {
+    fun `given not connected, when continuing after sign-in, then nothing follows`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        val events = collectEventsOf(viewModel)
+
+        // When
+        viewModel.continueAfterSignIn()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun `given the user skips, when skipping, then Preferences opens over the sign-in without signing in`() = runTest {
         // Given
         val viewModel = viewModel()
         val events = collectEventsOf(viewModel)
@@ -167,7 +214,7 @@ class SyncSignInViewModelTest {
         advanceUntilIdle()
 
         // Then
-        assertThat(events).containsExactly(SyncSignInEvent.NavigateToPreferences)
+        assertThat(events).containsExactly(SyncSignInEvent.SkipToPreferences)
         assertThat(accounts.currentAccount()).isNull()
     }
 

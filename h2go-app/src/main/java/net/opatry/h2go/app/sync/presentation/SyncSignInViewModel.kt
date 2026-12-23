@@ -66,10 +66,23 @@ class SyncSignInViewModel(
         }
     }
 
-    /** Skips sync for now: nothing is signed in, and Preferences follows. */
+    /** Skips sync for now: nothing is signed in, and Preferences follows with this step kept behind it. */
     fun skip() {
         viewModelScope.launch {
-            _events.emit(SyncSignInEvent.NavigateToPreferences)
+            _events.emit(SyncSignInEvent.SkipToPreferences)
+        }
+    }
+
+    /** Leaves the step once the sign-in succeeded: Today after a restore, Preferences otherwise. */
+    fun continueAfterSignIn() {
+        val connected = _uiState.value as? SyncSignInUiState.Connected ?: return
+        viewModelScope.launch {
+            val event = if (connected.restored) {
+                SyncSignInEvent.NavigateToToday
+            } else {
+                SyncSignInEvent.NavigateToPreferences
+            }
+            _events.emit(event)
         }
     }
 
@@ -85,10 +98,10 @@ class SyncSignInViewModel(
         _uiState.value = SyncSignInUiState.Busy
         when (connectSync(token)) {
             ConnectSyncResult.Restored -> {
-                finish(SyncSignInEvent.NavigateToToday)
+                _uiState.value = SyncSignInUiState.Connected(restored = true)
             }
             ConnectSyncResult.NothingToRestore -> {
-                finish(SyncSignInEvent.NavigateToPreferences)
+                _uiState.value = SyncSignInUiState.Connected(restored = false)
             }
             is ConnectSyncResult.SignInFailed -> {
                 _uiState.value = SyncSignInUiState.Failed(SyncSignInFailure.SignIn)
@@ -97,11 +110,6 @@ class SyncSignInViewModel(
                 _uiState.value = SyncSignInUiState.Failed(SyncSignInFailure.Sync)
             }
         }
-    }
-
-    private suspend fun finish(event: SyncSignInEvent) {
-        _uiState.value = SyncSignInUiState.Idle
-        _events.emit(event)
     }
 }
 
@@ -112,6 +120,9 @@ sealed interface SyncSignInUiState {
     data object Busy : SyncSignInUiState
 
     data class Failed(val failure: SyncSignInFailure) : SyncSignInUiState
+
+    /** Signed in. [restored] tells whether synced data came back: the user then continues by hand. */
+    data class Connected(val restored: Boolean) : SyncSignInUiState
 }
 
 enum class SyncSignInFailure {
@@ -123,5 +134,8 @@ enum class SyncSignInFailure {
 /** One-shot navigation out of the step. */
 sealed interface SyncSignInEvent {
     data object NavigateToPreferences : SyncSignInEvent
+
+    /** Preferences opens on top of this step, so back from Preferences returns to it. */
+    data object SkipToPreferences : SyncSignInEvent
     data object NavigateToToday : SyncSignInEvent
 }

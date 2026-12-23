@@ -23,6 +23,7 @@
 package net.opatry.h2go.app.sync.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,8 +57,12 @@ import net.opatry.h2go.app.sync.presentation.SyncSignInUiState
 import net.opatry.h2go.app.sync.presentation.SyncSignInViewModel
 import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoButton
+import net.opatry.h2go.designsystem.component.H2GoEmptyState
 import net.opatry.h2go.designsystem.component.H2GoLoadingIndicator
 import net.opatry.h2go.designsystem.component.H2GoScaffold
+import net.opatry.h2go.designsystem.component.H2GoStateContent
+import net.opatry.lucideicons.CloudCheck
+import net.opatry.lucideicons.LucideIcons
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -65,6 +70,7 @@ import org.koin.compose.koinInject
 @Composable
 fun SyncSignInScreen(
     onNavigateToPreferences: () -> Unit,
+    onSkipToPreferences: () -> Unit,
     onNavigateToToday: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     viewModel: SyncSignInViewModel = koinViewModel(),
@@ -73,12 +79,14 @@ fun SyncSignInScreen(
     val context = LocalContext.current
     val tokenProvider: GoogleIdTokenProvider = koinInject()
     val navigateToPreferences by rememberUpdatedState(onNavigateToPreferences)
+    val skipToPreferences by rememberUpdatedState(onSkipToPreferences)
     val navigateToToday by rememberUpdatedState(onNavigateToToday)
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 SyncSignInEvent.NavigateToPreferences -> navigateToPreferences()
+                SyncSignInEvent.SkipToPreferences -> skipToPreferences()
                 SyncSignInEvent.NavigateToToday -> navigateToToday()
             }
         }
@@ -89,59 +97,93 @@ fun SyncSignInScreen(
         onSignIn = { viewModel.signIn { tokenProvider.requestIdToken(context) } },
         onSkip = viewModel::skip,
         onContinueWithoutSync = viewModel::continueWithoutSync,
+        onContinue = viewModel::continueAfterSignIn,
         onOpenPrivacyPolicy = onOpenPrivacyPolicy,
     )
 }
 
+@Suppress("LongParameterList")
 @Composable
 internal fun SyncSignInContent(
     uiState: SyncSignInUiState,
     onSignIn: () -> Unit,
     onSkip: () -> Unit,
     onContinueWithoutSync: () -> Unit,
+    onContinue: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
 ) {
-    val isBusy = uiState == SyncSignInUiState.Busy
-    val failure = (uiState as? SyncSignInUiState.Failed)?.failure
-
     H2GoScaffold(
         bottomAction = {
-            SignInActions(
-                isBusy = isBusy,
-                failure = failure,
-                onSignIn = onSignIn,
-                onSkip = onSkip,
-                onContinueWithoutSync = onContinueWithoutSync,
-            )
-        },
-    ) { bottomPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp)
-                .padding(top = 48.dp, bottom = bottomPadding),
-        ) {
-            Text(
-                text = stringResource(R.string.onboarding_sync_title),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.onboarding_sync_message),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.onboarding_sync_stored),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onOpenPrivacyPolicy) {
-                    Text(stringResource(R.string.onboarding_sync_privacy))
+            H2GoStateContent(state = uiState) { state ->
+                if (state is SyncSignInUiState.Connected) {
+                    H2GoButton(onClick = onContinue, modifier = Modifier.padding(horizontal = 24.dp).fillMaxWidth()) {
+                        Text(stringResource(R.string.onboarding_sync_continue))
+                    }
+                } else {
+                    SignInActions(
+                        isBusy = state == SyncSignInUiState.Busy,
+                        failure = (state as? SyncSignInUiState.Failed)?.failure,
+                        onSignIn = onSignIn,
+                        onSkip = onSkip,
+                        onContinueWithoutSync = onContinueWithoutSync,
+                    )
                 }
             }
-            failure?.let { FailureText(it) }
+        },
+    ) { bottomPadding ->
+        H2GoStateContent(state = uiState, modifier = Modifier.fillMaxSize()) { state ->
+            if (state is SyncSignInUiState.Connected) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(bottom = bottomPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    H2GoEmptyState(
+                        icon = LucideIcons.CloudCheck,
+                        title = stringResource(R.string.onboarding_sync_connected_title),
+                        description = stringResource(
+                            if (state.restored) {
+                                R.string.onboarding_sync_connected_restored
+                            } else {
+                                R.string.onboarding_sync_connected_new
+                            },
+                        ),
+                    )
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp)
+                        .padding(top = 48.dp, bottom = bottomPadding),
+                ) {
+                    SignInIntro(onOpenPrivacyPolicy = onOpenPrivacyPolicy)
+                    (state as? SyncSignInUiState.Failed)?.failure?.let { FailureText(it) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SignInIntro(onOpenPrivacyPolicy: () -> Unit) {
+    Text(
+        text = stringResource(R.string.onboarding_sync_title),
+        style = MaterialTheme.typography.headlineMedium,
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.onboarding_sync_message),
+        style = MaterialTheme.typography.bodyLarge,
+    )
+    Spacer(modifier = Modifier.height(16.dp))
+    Text(
+        text = stringResource(R.string.onboarding_sync_stored),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = onOpenPrivacyPolicy) {
+            Text(stringResource(R.string.onboarding_sync_privacy))
         }
     }
 }
@@ -203,7 +245,8 @@ private class SyncSignInStateProvider : PreviewParameterProvider<SyncSignInUiSta
         SyncSignInUiState.Idle,
         SyncSignInUiState.Busy,
         SyncSignInUiState.Failed(SyncSignInFailure.SignIn),
-        SyncSignInUiState.Failed(SyncSignInFailure.Sync),
+        SyncSignInUiState.Connected(restored = true),
+        SyncSignInUiState.Connected(restored = false),
     )
 }
 
@@ -218,6 +261,7 @@ private fun SyncSignInContentPreview(
             onSignIn = {},
             onSkip = {},
             onContinueWithoutSync = {},
+            onContinue = {},
             onOpenPrivacyPolicy = {},
         )
     }

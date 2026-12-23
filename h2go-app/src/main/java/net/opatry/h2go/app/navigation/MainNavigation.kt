@@ -119,6 +119,7 @@ fun MainNavigation(
                         backStack.removeLastOrNull()
                         backStack.add(OnboardingRoutes.Preferences)
                     },
+                    onSkipToPreferences = { backStack.add(OnboardingRoutes.Preferences) },
                     onNavigateToToday = {
                         backStack.clear()
                         backStack.add(MainRoutes.Today)
