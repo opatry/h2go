@@ -27,19 +27,40 @@ import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
 import kotlinx.coroutines.flow.first
+import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import kotlin.coroutines.cancellation.CancellationException
+
+/**
+ * Runs a glass action from the widget and reports it: [event] when it worked, the error caught otherwise.
+ * The widget is refreshed by the caller in both cases, so a failed tap does not leave it stale.
+ */
+internal suspend fun runGlassAction(logger: AppLogger, event: String, where: String, action: suspend () -> Unit) {
+    try {
+        action()
+        logger.event(event)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (@Suppress("detekt:TooGenericExceptionCaught") error: Exception) {
+        // Any failure of a tap is reported, so the widget stays up and the error is seen.
+        logger.nonFatal(error, where)
+    }
+}
 
 /** Logs a glass today, from the widget's + button. */
 class AddGlassAction : ActionCallback, KoinComponent {
     private val observeCurrentDate: ObserveCurrentDateUseCase by inject()
     private val addGlass: AddGlassUseCase by inject()
+    private val logger: AppLogger by inject()
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        addGlass(observeCurrentDate().first())
+        runGlassAction(logger, event = "glass_added_from_widget", where = "widget.add_glass") {
+            addGlass(observeCurrentDate().first())
+        }
         H2GoWidget().update(context, glanceId)
     }
 }
@@ -48,9 +69,12 @@ class AddGlassAction : ActionCallback, KoinComponent {
 class RemoveGlassAction : ActionCallback, KoinComponent {
     private val observeCurrentDate: ObserveCurrentDateUseCase by inject()
     private val removeGlass: RemoveGlassUseCase by inject()
+    private val logger: AppLogger by inject()
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        removeGlass(observeCurrentDate().first())
+        runGlassAction(logger, event = "glass_removed_from_widget", where = "widget.remove_glass") {
+            removeGlass(observeCurrentDate().first())
+        }
         H2GoWidget().update(context, glanceId)
     }
 }
