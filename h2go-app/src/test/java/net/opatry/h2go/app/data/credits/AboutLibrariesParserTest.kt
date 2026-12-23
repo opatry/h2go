@@ -79,7 +79,7 @@ class AboutLibrariesParserTest {
             }
           ],
           "licenses": {
-            "Other": { "url": "https://example.com/other" }
+            "Other": { "name": "Other License", "url": "https://example.com/other" }
           }
         }
     """.trimIndent()
@@ -93,7 +93,8 @@ class AboutLibrariesParserTest {
               "developers": [{ "name": "A" }, { "name": "B" }, { "name": "C" }, { "name": "D" }],
               "licenses": []
             }
-          ]
+          ],
+          "licenses": {}
         }
     """.trimIndent()
 
@@ -140,7 +141,7 @@ class AboutLibrariesParserTest {
     }
 
     @Test
-    fun `given a bare row, when parsing, then should fall back to defaults and keep unknown licenses by hash`() {
+    fun `given a bare row, when parsing, then should fall back to defaults and drop licenses missing from the blob`() {
         // Given
         val parser = AboutLibrariesParser()
 
@@ -153,8 +154,7 @@ class AboutLibrariesParserTest {
         assertThat(bareLibrary.provider).isNull()
         assertThat(bareLibrary.website).isEqualTo("https://search.maven.org/")
         assertThat(bareLibrary.licenses).containsExactly(
-            License("Unknown-License", null),
-            License("Other", "https://example.com/other"),
+            License("Other License", "https://example.com/other"),
         )
     }
 
@@ -168,5 +168,83 @@ class AboutLibrariesParserTest {
 
         // Then
         assertThat(manyLibrary.provider).isEqualTo("A, B, C")
+    }
+
+    @Test
+    fun `given a row with a blank name, when parsing, then should drop it and keep the others`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:blank", "name": "  ", "licenses": [] },
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).doesNotContain("  ")
+        assertThat(names).contains("Ok")
+    }
+
+    @Test
+    fun `given a row without unique id, when parsing, then should drop it and keep the others`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "name": "NoId", "licenses": [] },
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).doesNotContain("NoId")
+        assertThat(names).contains("Ok")
+    }
+
+    @Test
+    fun `given a non-object entry in libraries, when parsing, then should drop it and keep the others`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                "not a library",
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).contains("Ok")
+        assertThat(names).doesNotContain("not a library")
+    }
+
+    @Test
+    fun `given a blob without libraries, when parsing, then should keep only the hand-credited assets`() {
+        // Given
+        val parser = AboutLibrariesParser()
+
+        // When
+        val names = parser.parse("{}").map { it.name }
+
+        // Then
+        assertThat(names).containsExactly("Lucide", "M PLUS Rounded 1c", "Nunito Sans")
     }
 }
