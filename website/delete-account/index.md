@@ -17,23 +17,24 @@ The data on your phone is not touched. You can also delete synced data from the 
 
 - The data on your phones and other devices.
 
-<section class="delete-account" aria-labelledby="delete-steps">
+<div class="delete-account" markdown="1">
 
 <h2 id="delete-steps">How it works</h2>
 
 1. Sign in with the Google account you used for sync.
 2. Check what will be deleted, then confirm.
 
+<p id="delete-account-email" hidden></p>
+
 <div class="delete-account-actions">
-  <button id="delete-sign-in" class="button" type="button">Sign in with Google</button>
-  <p id="delete-account-email" hidden></p>
-  <button id="delete-confirm" class="button button-danger" type="button" hidden>Delete my synced data and account</button>
-  <button id="delete-cancel" class="button" type="button" hidden>Cancel</button>
+  <button id="delete-sign-in" class="button" type="button" hidden><span class="button-icon">{% include lucide-icon-log-in.svg %}</span>Sign in with Google</button>
+  <button id="delete-confirm" class="button button-danger" type="button" hidden><span class="button-icon">{% include lucide-icon-trash-2.svg %}</span>Delete synced data and account</button>
+  <button id="delete-sign-out" class="button button-secondary" type="button" hidden><span class="button-icon">{% include lucide-icon-log-out.svg %}</span>Sign out</button>
 </div>
 
 <p id="delete-status" class="delete-account-status" role="status" aria-live="polite"></p>
 
-</section>
+</div>
 
 <h2>Can’t sign in?</h2>
 

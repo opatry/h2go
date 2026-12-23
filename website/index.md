@@ -36,4 +36,4 @@ Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, a
 - <span class="svg-icon">{% include lucide-icon-github.svg %}</span> [opatry/h2go](https://github.com/opatry/h2go)
 - <span class="svg-icon">{% include lucide-icon-twitter.svg %}</span> [o_patry](https://twitter.com/opatry)
 - <span class="svg-icon">{% include lucide-icon-shield-check.svg %}</span> [Privacy Policy]({% link legal/privacy-policy.md %})
-- [Delete your synced data]({% link delete-account/index.md %})
+- <span class="svg-icon">{% include lucide-icon-trash-2.svg %}</span> [Delete your synced data]({% link delete-account/index.md %})

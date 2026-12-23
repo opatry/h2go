@@ -38,7 +38,7 @@ const provider = new GoogleAuthProvider();
 
 const signInButton = document.getElementById("delete-sign-in");
 const confirmButton = document.getElementById("delete-confirm");
-const cancelButton = document.getElementById("delete-cancel");
+const signOutButton = document.getElementById("delete-sign-out");
 const emailLine = document.getElementById("delete-account-email");
 const statusLine = document.getElementById("delete-status");
 
@@ -48,26 +48,22 @@ function setStatus(message) {
   statusLine.textContent = message;
 }
 
+// Shows the buttons for the current sign-in state. Called after every change, so the page never waits for a refresh.
+function render() {
+  const user = auth.currentUser;
+  signInButton.hidden = Boolean(user);
+  emailLine.hidden = !user;
+  emailLine.textContent = user ? `Signed in as ${user.email ?? "your Google account"}.` : "";
+  confirmButton.hidden = !user;
+  signOutButton.hidden = !user;
+  for (const button of [signInButton, confirmButton, signOutButton]) {
+    button.disabled = busy;
+  }
+}
+
 function setBusy(value) {
   busy = value;
-  signInButton.disabled = value;
-  confirmButton.disabled = value;
-  cancelButton.disabled = value;
-}
-
-function showSignedOut() {
-  signInButton.hidden = false;
-  emailLine.hidden = true;
-  confirmButton.hidden = true;
-  cancelButton.hidden = true;
-}
-
-function showSignedIn(user) {
-  signInButton.hidden = true;
-  emailLine.hidden = false;
-  emailLine.textContent = `Signed in as ${user.email ?? "your Google account"}.`;
-  confirmButton.hidden = false;
-  cancelButton.hidden = false;
+  render();
 }
 
 // Deletes the days and the settings stored under users/{uid}. Returns how many documents were deleted.
@@ -111,9 +107,14 @@ signInButton.addEventListener("click", async () => {
   }
 });
 
-cancelButton.addEventListener("click", async () => {
-  setStatus("");
-  await signOut(auth);
+signOutButton.addEventListener("click", async () => {
+  setBusy(true);
+  try {
+    await signOut(auth);
+    setStatus("You are signed out. Nothing was deleted.");
+  } finally {
+    setBusy(false);
+  }
 });
 
 confirmButton.addEventListener("click", async () => {
@@ -125,7 +126,6 @@ confirmButton.addEventListener("click", async () => {
   try {
     const deletedCount = await deleteSyncedData(user.uid);
     await deleteAccount(user);
-    showSignedOut();
     setStatus(
       deletedCount > 0
         ? "Your synced data and sign-in account have been deleted. The data on your phone is not affected."
@@ -139,11 +139,6 @@ confirmButton.addEventListener("click", async () => {
   }
 });
 
-onAuthStateChanged(auth, (user) => {
-  if (busy) return;
-  if (user) {
-    showSignedIn(user);
-  } else {
-    showSignedOut();
-  }
-});
+// Fires on sign-in, sign-out and account deletion, so the buttons always match the account.
+onAuthStateChanged(auth, () => render());
+render();
