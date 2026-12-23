@@ -1,5 +1,5 @@
 [versions]
-h2go = "1.0.1"
+h2go = "1.0.2"
 glance = "1.2.0"
 work = "2.12.0"
 compileSdk = "37"
