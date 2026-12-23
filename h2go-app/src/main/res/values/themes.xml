@@ -22,15 +22,11 @@
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!--
-    Use AppCompat and not Material3 to avoid retrieving a lot of useless dependencies just
-    by embedding `com.google.android.material:material` dependency.
-    There is no use of view theming except for Android system bars here anyway.
-    -->
-    <style name="Theme.H2Go" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryDark">@color/primary</item>
-        <item name="colorAccent">@color/primary</item>
+    <!-- Framework theme: the Compose screens draw everything, only the window and system bars come from here. -->
+    <style name="Theme.H2Go" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/primary</item>
+        <item name="android:colorPrimaryDark">@color/primary</item>
+        <item name="android:colorAccent">@color/primary</item>
 
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
         <item name="android:windowBackground">@color/surface_color</item>

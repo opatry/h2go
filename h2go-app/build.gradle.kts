@@ -203,7 +203,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.splashscreen)
 
     implementation(libs.kotlinx.serialization)
@@ -220,7 +219,6 @@ dependencies {
     implementation(libs.google.identity.googleid)
     implementation(libs.kotlinx.coroutines.play.services)
     releaseImplementation(libs.firebase.crashlytics)
-    debugImplementation(libs.androidx.room.ktx)
 
     ksp(libs.androidx.room.compiler)
 

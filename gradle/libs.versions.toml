@@ -27,7 +27,6 @@ assertj = "3.27.7"
 kover = "0.9.11"
 detekt = "1.23.8"
 androidx-test-runner = "1.7.0"
-appcompat = "1.8.0"
 core-splashscreen = "1.2.0"
 kotlinx-datetime = "0.9.1"
 kotlinx-serialization = "1.13.0"
@@ -65,7 +64,6 @@ koin-compose = { module = "io.insert-koin:koin-compose" }
 koin-compose-viewmodel = { module = "io.insert-koin:koin-compose-viewmodel" }
 koin-test = { module = "io.insert-koin:koin-test" }
 
-androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "core-splashscreen" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "nav3Core" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "nav3Core" }

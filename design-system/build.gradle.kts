@@ -51,7 +51,6 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.androidx.ui.tooling.preview.android)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.activity.compose)
     implementation(projects.lucideIcons)
 
     debugImplementation(platform(libs.compose.bom))
@@ -62,6 +61,7 @@ dependencies {
     testImplementation(libs.assertj.core)
 
     androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.androidx.activity.compose)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.junit4)
