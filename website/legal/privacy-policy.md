@@ -10,21 +10,44 @@ Upon downloading or utilizing the Application, you are automatically agreeing to
 
 The Service Provider is dedicated to ensuring that the Application is as beneficial and efficient as possible. As such, they reserve the right to modify the Application or charge for their services at any time and for any reason. The Service Provider assures you that any charges for the Application or its services will be clearly communicated to you.
 
-## Data Protection
+## Data We Handle
 
-We are committed to ensuring that your data is secure. Access to data is limited to the local device, and we implement safeguards to ensure that only authorized users can access their own data. We do not store or process any user data on external servers.
+The Application works without an account. Your daily records and settings are stored on your device.
+
+Cloud sync is optional. You turn it on in the Application's settings, after signing in with a Google account. When sync is on, the Application also stores the following in the cloud:
+
+- **Daily records:** for each day, the daily target, the unit, and each glass you logged: its volume, unit, time, and whether you removed it.
+- **Settings:** daily target, glass volume, volume unit, reminder settings (on or off, frequency, and reminder hours), and theme.
+- **Account:** an identifier assigned by Firebase Authentication to your Google account, and the email address of that account.
+
+When sync is off, nothing is sent to the cloud, and the data stays on your device.
+
+## Why and Where Data Is Stored
+
+Synced data is stored with Google Firebase (Cloud Firestore for records and settings, Firebase Authentication for sign-in). It is used only to keep your devices in step, and to restore your data when you sign in on a new device. It is not used for advertising, and it is not shared with anyone else.
+
+Each account can only read and write its own data. The Service Provider does not sell or share your data.
 
 ## Data Retention and Deletion
 
-We do not store or retain any Google user data on external servers. You have full control over this data, and if you uninstall the Application, all locally stored data is automatically deleted from your device. We do not retain any data beyond the user’s active use of the Application.
+Data on your device is kept until you delete it or uninstall the Application. Uninstalling the Application deletes the data on your device, but it does not delete synced data in the cloud.
+
+Synced data is kept in the cloud until you delete it. You can delete it in two ways:
+
+- **In the Application:** in the sync settings, choose "Delete synced data". This deletes your cloud records and settings, then your sign-in account. The data on your device is kept, and sync is turned off.
+- **On the web:** go to [Delete your synced data]({% link delete-account/index.md %}), sign in with the same Google account, and confirm. This works without the Application installed, for example after you have uninstalled it or lost your phone.
+
+If you can no longer sign in, contact the Service Provider at the address below.
 
 ## Service Providers
 
 Please note that the Application utilizes third-party services that have their own Terms and Conditions. Below are the links to the Terms and Conditions of the third-party service providers used by the Application:
 
 - [Google Play Services](https://policies.google.com/terms)
-- [Google Analytics for Firebase](https://www.google.com/analytics/terms/)
+- [Firebase Authentication and Cloud Firestore](https://firebase.google.com/terms)
 - [Firebase Crashlytics](https://firebase.google.com/terms/crashlytics)
+
+Crashlytics sends crash reports to help fix bugs. The Application does not use Google Analytics.
 
 Please be aware that the Service Provider does not assume responsibility for certain aspects. Some functions of the Application require an active internet connection, which can be Wi-Fi or provided by your mobile network provider. The Service Provider cannot be held responsible if the Application does not function at full capacity due to lack of access to Wi-Fi or if you have exhausted your data allowance.
 
@@ -48,12 +71,12 @@ These Services do not address anyone under the age of 13. I do not knowingly col
 
 The Service Provider may periodically update its Privacy Policy. Therefore, you are advised to review this page regularly for any changes. The Service Provider will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2025-06-14
+This policy is effective as of 2026-12-23
 
 ## Contact Us
 
-If you have any questions or suggestions about the Privacy Policy, please do not hesitate to contact the Service Provider at <a href="mailto:olivier.patry@gmail.com">olivier.patry@gmail.com</a>.
+If you have any questions or suggestions about the Privacy Policy, or cannot sign in to delete your synced data, please do not hesitate to contact the Service Provider at <a href="mailto:olivier.patry@gmail.com">olivier.patry@gmail.com</a>.
 
 ---
 
-This privacy policy page was generated by [App Privacy Policy Generator](https://app-privacy-policy-generator.nisrulz.com/)
+This privacy policy page was generated by [App Privacy Policy Generator](https://app-privacy-policy-generator.nisrulz.com/) and updated for cloud sync.
