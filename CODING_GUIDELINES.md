@@ -17,7 +17,7 @@ Applies to every user-facing string: `strings.xml` resources and the store texts
 - Single quotes are curly too (`‘…’`).
 - Double quotes: curly (`“…”`) in English; French uses guillemets with a no-break space inside (`« … »`).
 - French: a no-break space (U+00A0) before `;`, `?`, `!` and `:`, so a line break never separates them from the word. The brand `H₂Go!` keeps its own `!`.
-- Spell the brand `H₂Go!` (subscript 2) in copy, never `H2Go`.
+- Spell the brand `H₂Go!` (subscript 2) in copy, never `H2Go`. Exception: the Play Store titles (`fastlane/metadata/store/*/title.txt`) spell `H2Go!` with a plain 2, because search matches what people type, and a subscript 2 does not match it (#35).
 - Choose French words that cannot be misread: no `boire` alone for "drink water" (it also means "drink alcohol"); use `s’hydrater`.
 - XML license headers are not user-facing and keep their straight quotes.
 
