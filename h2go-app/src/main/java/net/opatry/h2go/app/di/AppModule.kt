@@ -43,6 +43,7 @@ import net.opatry.h2go.app.reminders.ReminderSync
 import net.opatry.h2go.app.sync.presentation.RestoreRecapViewModel
 import net.opatry.h2go.app.sync.presentation.SyncSettingsViewModel
 import net.opatry.h2go.app.sync.presentation.SyncSignInViewModel
+import net.opatry.h2go.app.sync.work.ForegroundSync
 import net.opatry.h2go.app.sync.work.SyncRequester
 import net.opatry.h2go.app.sync.work.SyncScheduler
 import net.opatry.h2go.app.sync.work.SyncTrigger
@@ -54,6 +55,7 @@ import net.opatry.h2go.settings.domain.LibrariesRepository
 import net.opatry.h2go.sync.domain.ConnectSyncUseCase
 import net.opatry.h2go.sync.domain.DeleteSyncedDataUseCase
 import net.opatry.h2go.sync.domain.DismissRestoreRecapUseCase
+import net.opatry.h2go.sync.domain.IsSyncDueUseCase
 import net.opatry.h2go.sync.domain.ObserveRestoreRecapUseCase
 import net.opatry.h2go.sync.domain.ObserveSyncStatusUseCase
 import net.opatry.h2go.sync.domain.SignInToSyncUseCase
@@ -86,6 +88,10 @@ val appModule = module {
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         )
     }
+    single {
+        ForegroundSync(get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    }
+    factory { IsSyncDueUseCase(get(), get(), get()) }
     factory { SyncNowUseCase(get(), get(), get(), get()) }
     factory { SignInToSyncUseCase(get(), get()) }
     factory { SignOutOfSyncUseCase(get()) }

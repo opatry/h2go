@@ -23,14 +23,19 @@
 package net.opatry.h2go.app.data.sync.firebase
 
 import com.google.firebase.FirebaseException
+import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Source
 import kotlinx.coroutines.tasks.await
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.app.data.sync.SyncDocumentCodec
 import net.opatry.h2go.app.data.sync.SyncDocumentCodec.SERVER_UPDATED_AT_FIELD
+import net.opatry.h2go.app.data.sync.overlapStart
+import net.opatry.h2go.app.data.sync.syncExceptionOf
 import net.opatry.h2go.sync.domain.PullResult
 import net.opatry.h2go.sync.domain.SyncAccounts
 import net.opatry.h2go.sync.domain.SyncBatch
@@ -57,13 +62,15 @@ internal class FirestoreSyncRemote(
         }
     }
 
+    // Read from the server only: offline, the default source answers from its cache, and the sync would seem to succeed.
     override suspend fun pull(cursor: Long): PullResult = guarded {
         val user = userDocument()
+        val start = overlapStart(cursor)
         var newCursor = cursor
 
         val changedDays = user.collection(DAYS)
-            .whereGreaterThan(SERVER_UPDATED_AT_FIELD, cursorTimestamp(cursor))
-            .get()
+            .whereGreaterThan(SERVER_UPDATED_AT_FIELD, cursorTimestamp(start))
+            .get(Source.SERVER)
             .await()
             .documents
             .map { document ->
@@ -71,10 +78,10 @@ internal class FirestoreSyncRemote(
                 SyncDocumentCodec.decodeDay(LocalDate.parse(document.id), document.data.orEmpty())
             }
 
-        val settingsData = user.collection(SETTINGS).document(SETTINGS_DOCUMENT).get().await().data
+        val settingsData = user.collection(SETTINGS).document(SETTINGS_DOCUMENT).get(Source.SERVER).await().data
         val changedSettings = settingsData?.let { data ->
             val updated = serverCursorOf(data)
-            if (updated > cursor) {
+            if (updated > start) {
                 newCursor = maxOf(newCursor, updated)
                 SyncDocumentCodec.decodeSettings(data)
             } else {
@@ -119,9 +126,13 @@ internal class FirestoreSyncRemote(
 
     private fun accountId(): String = accounts.currentAccount()?.id ?: throw SyncException.NotSignedIn()
 
-    // Turns a failure of the remote into SyncException.Unavailable; sync exceptions pass through unchanged.
+    // Turns a failure of the remote into a SyncException; sync exceptions pass through unchanged.
     private suspend fun <T> guarded(block: suspend () -> T): T = try {
         block()
+    } catch (exception: FirebaseFirestoreException) {
+        throw syncExceptionOf(exception.code.value(), exception)
+    } catch (exception: FirebaseNetworkException) {
+        throw SyncException.Offline(exception)
     } catch (exception: FirebaseException) {
         throw SyncException.Unavailable(exception)
     } catch (exception: IllegalArgumentException) {

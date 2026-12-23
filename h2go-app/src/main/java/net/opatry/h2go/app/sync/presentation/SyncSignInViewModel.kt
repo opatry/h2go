@@ -117,11 +117,17 @@ class SyncSignInViewModel(
 
     private suspend fun signInWith(token: String) {
         _uiState.value = SyncSignInUiState.Busy
-        _uiState.value = when (connectSync(token)) {
+        _uiState.value = when (val result = connectSync(token)) {
             ConnectSyncResult.Restored -> SyncSignInUiState.Restored
             ConnectSyncResult.NothingToRestore -> SyncSignInUiState.BackupOn
             is ConnectSyncResult.SignInFailed -> SyncSignInUiState.Failed(SyncSignInFailure.SignIn)
-            is ConnectSyncResult.SyncFailed -> SyncSignInUiState.Failed(SyncSignInFailure.Sync)
+            is ConnectSyncResult.SyncFailed -> SyncSignInUiState.Failed(
+                if (result.exception is SyncException.QuotaReached) {
+                    SyncSignInFailure.QuotaReached
+                } else {
+                    SyncSignInFailure.Sync
+                },
+            )
         }
     }
 }
@@ -147,6 +153,7 @@ sealed interface SyncSignInUiState {
 enum class SyncSignInFailure {
     SignIn,
     NoAccount,
+    QuotaReached,
     Sync,
 }
 

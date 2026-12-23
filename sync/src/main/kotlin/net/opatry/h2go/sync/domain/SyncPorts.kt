@@ -31,7 +31,10 @@ interface SyncRemote {
     /** Sends [batch]. The remote merges it with what it holds: a change is never overwritten by an older one. */
     suspend fun push(batch: SyncBatch)
 
-    /** Returns what changed on the remote after [cursor]. The cursor only moves forward. */
+    /**
+     * Returns what changed on the remote after [cursor], and possibly some changes from shortly before, already received
+     * or not. The cursor only moves forward.
+     */
     suspend fun pull(cursor: Long): PullResult
 
     /** Deletes every day and the settings of the signed-in account on the remote. */
@@ -116,6 +119,15 @@ sealed class SyncException(message: String, cause: Throwable? = null) : Exceptio
     /** The device has no account to sign in with. */
     class NoAccountAvailable(cause: Throwable? = null) : SyncException("No account is available on this device", cause)
 
-    /** The remote could not be reached, or refused the request: offline, quota reached, permission lost... */
+    /** The device cannot reach the remote. */
+    class Offline(cause: Throwable? = null) : SyncException("The remote cannot be reached", cause)
+
+    /** The remote no longer accepts the account: only a new sign-in can help. */
+    class AccessLost(cause: Throwable? = null) : SyncException("The account has no access to the remote", cause)
+
+    /** The remote takes no more requests for now. */
+    class QuotaReached(cause: Throwable? = null) : SyncException("The quota of the remote is reached", cause)
+
+    /** The remote failed for any other reason. */
     class Unavailable(cause: Throwable? = null) : SyncException("The remote could not be used", cause)
 }

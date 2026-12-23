@@ -117,6 +117,25 @@ class SyncNowUseCaseTest {
     }
 
     @Test
+    fun `given changes already received, when the remote returns them again, then nothing is written`() = runTest {
+        // Given
+        remote.overlap = 10
+        phone.changeDay(dayWith(glassOf("a")))
+        phone.changeSettings(SyncedSettings(preferences, timeAt(1)))
+        sync(phone, phoneAccounts)
+        sync(tablet, tabletAccounts)
+        val savesBefore = tablet.saves
+
+        // When
+        val result = sync(tablet, tabletAccounts)
+
+        // Then
+        assertThat(result).isEqualTo(SyncResult.Synced(hasRemoteData = true))
+        assertThat(tablet.saves).isEqualTo(savesBefore)
+        assertThat(tablet.days[date]?.glasses?.map(SyncedGlass::id)).containsExactly("a")
+    }
+
+    @Test
     fun `given a push that fails, then the glass stays pending and the local data is kept`() = runTest {
         // Given
         phone.changeDay(dayWith(glassOf("a")))

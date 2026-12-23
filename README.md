@@ -49,6 +49,10 @@ Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, a
   - publish app on Play Store
   - publish companion website on [Github pages](https://pages.github.com/)
 
+## 🔥 Firebase
+
+The sync and the crash reports need a Firebase project. See the [setup guide](firebase/README.md).
+
 ## 🤝 Contributing
 
 Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**. Please check out our [contribution guidelines](CONTRIBUTING.md) and the open [issues](https://github.com/opatry/h2go/issues).

@@ -42,6 +42,7 @@
     <string name="reminder_add_glass">Add a glass</string>
     <string name="sync_title">Backup and sync</string>
     <string name="sync_sign_in">Sign in</string>
+    <string name="sync_sign_in_again">Sign in again</string>
     <string name="sync_sign_out">Sign out</string>
     <string name="sync_now">Sync now</string>
     <string name="sync_delete">Delete synced data</string>
@@ -52,8 +53,11 @@
     <string name="sync_switch_message">This device last synced with another account. Its data will be sent to this one.</string>
     <string name="sync_switch_confirm">Switch</string>
     <string name="sync_cancel">Cancel</string>
-    <string name="sync_failure_sign_in">Sign-in failed. Try again.</string>
+    <string name="sync_failure_sign_in">Sign-in failed. Check your connection and try again.</string>
     <string name="sync_failure_sync">Sync failed. Your changes will be sent next time.</string>
+    <string name="sync_failure_offline">You’re offline. Your changes are kept on this phone and will be sent later.</string>
+    <string name="sync_failure_access_lost">This phone can no longer reach your account. Sign in again to resume sync.</string>
+    <string name="sync_failure_quota">Sync has reached its limit for now. Your changes are kept on this phone and will be sent later.</string>
     <string name="sync_failure_delete">Deletion failed. Try again.</string>
     <string name="onboarding_sync_restore_title">Pick up where you left off</string>
     <string name="onboarding_sync_restore_message">Sign in with the account you used before to get your preferences and history back.</string>
@@ -71,6 +75,7 @@
     <string name="onboarding_sync_restored_message">Your preferences and history are here.</string>
     <string name="onboarding_sync_failure_sign_in">Sign-in did not work. Check your connection and try again.</string>
     <string name="onboarding_sync_failure_sync">Your data could not be retrieved. Check your connection and try again.</string>
+    <string name="onboarding_sync_failure_quota">The service is at its limit right now. Try again later, or go on without it.</string>
     <string name="onboarding_sync_failure_no_account">Sign-in isn’t available on this phone right now. Try again later.</string>
     <string name="restore_recap_title">You’re all set</string>
     <string name="restore_recap_message">Here are your restored preferences. Your history is back too.</string>
@@ -82,7 +87,8 @@
     <string name="sync_state_not_connected">Not connected</string>
     <string name="sync_state_up_to_date">Up to date</string>
     <string name="sync_state_needs_sync">Changes waiting to sync</string>
-    <string name="sync_state_offline">Offline, will retry later</string>
+    <string name="sync_state_offline">Offline</string>
+    <string name="sync_state_failed">Sync paused</string>
     <string name="sync_failure_no_account">Sign-in isn’t available on this phone right now. Try again later.</string>
     <string name="sync_status_line">%1$s: %2$s</string>
     <string name="sync_ago_never">never</string>

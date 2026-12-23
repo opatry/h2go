@@ -42,6 +42,7 @@
     <string name="reminder_add_glass">Ajouter un verre</string>
     <string name="sync_title">Sauvegarde et synchronisation</string>
     <string name="sync_sign_in">Se connecter</string>
+    <string name="sync_sign_in_again">Se reconnecter</string>
     <string name="sync_sign_out">Se déconnecter</string>
     <string name="sync_now">Synchroniser maintenant</string>
     <string name="sync_delete">Supprimer les données synchronisées</string>
@@ -52,8 +53,11 @@
     <string name="sync_switch_message">Cet appareil s’est synchronisé pour la dernière fois avec un autre compte. Ses données seront envoyées à celui-ci.</string>
     <string name="sync_switch_confirm">Changer</string>
     <string name="sync_cancel">Annuler</string>
-    <string name="sync_failure_sign_in">La connexion a échoué. Réessayez.</string>
+    <string name="sync_failure_sign_in">La connexion a échoué. Vérifiez votre réseau et réessayez.</string>
     <string name="sync_failure_sync">La synchronisation a échoué. Vos modifications seront envoyées la prochaine fois.</string>
+    <string name="sync_failure_offline">Vous êtes hors ligne. Vos modifications restent sur ce téléphone et seront envoyées plus tard.</string>
+    <string name="sync_failure_access_lost">Ce téléphone n’a plus accès à votre compte. Reconnectez-vous pour reprendre la synchronisation.</string>
+    <string name="sync_failure_quota">La synchronisation a atteint sa limite pour le moment. Vos modifications restent sur ce téléphone et seront envoyées plus tard.</string>
     <string name="sync_failure_delete">La suppression a échoué. Réessayez.</string>
     <string name="onboarding_sync_restore_title">Reprenez où vous en étiez</string>
     <string name="onboarding_sync_restore_message">Connectez-vous avec le même compte qu’avant pour retrouver vos préférences et votre historique.</string>
@@ -71,6 +75,7 @@
     <string name="onboarding_sync_restored_message">Vos préférences et votre historique sont là.</string>
     <string name="onboarding_sync_failure_sign_in">La connexion n’a pas abouti. Vérifiez votre connexion et réessayez.</string>
     <string name="onboarding_sync_failure_sync">Vos données n’ont pas pu être récupérées. Vérifiez votre connexion et réessayez.</string>
+    <string name="onboarding_sync_failure_quota">Le service a atteint sa limite pour le moment. Réessayez plus tard, ou continuez sans.</string>
     <string name="onboarding_sync_failure_no_account">La connexion n’est pas disponible sur ce téléphone pour l’instant. Réessayez plus tard.</string>
     <string name="restore_recap_title">Tout est prêt</string>
     <string name="restore_recap_message">Voici les préférences retrouvées. Votre historique est là aussi.</string>
@@ -82,7 +87,8 @@
     <string name="sync_state_not_connected">Non connecté</string>
     <string name="sync_state_up_to_date">À jour</string>
     <string name="sync_state_needs_sync">Modifications à synchroniser</string>
-    <string name="sync_state_offline">Hors ligne, nouvel essai plus tard</string>
+    <string name="sync_state_offline">Hors ligne</string>
+    <string name="sync_state_failed">Synchronisation en pause</string>
     <string name="sync_failure_no_account">La connexion n’est pas disponible sur ce téléphone pour l’instant. Réessayez plus tard.</string>
     <string name="sync_status_line">%1$s : %2$s</string>
     <string name="sync_ago_never">jamais</string>

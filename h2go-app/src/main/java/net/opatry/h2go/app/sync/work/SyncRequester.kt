@@ -23,6 +23,9 @@
 package net.opatry.h2go.app.sync.work
 
 /** Asks for a sync to run as soon as the device can reach the account. */
-fun interface SyncRequester {
+interface SyncRequester {
     fun requestSync()
+
+    /** The same, without waiting for the retry delay of an earlier sync that failed. */
+    suspend fun requestSyncNow()
 }

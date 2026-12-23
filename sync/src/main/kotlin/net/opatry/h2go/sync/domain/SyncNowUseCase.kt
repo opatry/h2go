@@ -66,7 +66,12 @@ class SyncNowUseCase(
             },
             settings = remoteBatch.settings?.let { SyncMerge.settings(local = current.settings, remote = it) },
         )
-        localStore.save(merged)
+        // The remote may return changes already received: writing them again would only wake the observers for nothing.
+        val changed = SyncBatch(
+            days = merged.days - current.days.toSet(),
+            settings = merged.settings.takeIf { it != current.settings },
+        )
+        if (!changed.isEmpty) localStore.save(changed)
         localStore.saveState(localStore.state().copy(cursor = pulled.cursor, lastSyncedAt = clock.now()))
         SyncResult.Synced(hasRemoteData = !remoteBatch.isEmpty)
     } catch (exception: SyncException) {

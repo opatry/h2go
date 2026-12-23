@@ -22,10 +22,15 @@
 
 package net.opatry.h2go.app.sync.ui
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -106,6 +111,8 @@ fun SyncSettingsSection(viewModel: SyncSettingsViewModel = koinViewModel()) {
         onSignOut = viewModel::signOut,
         onSyncNow = viewModel::syncNow,
         onDeleteSyncedData = viewModel::deleteSyncedData,
+        onDetailsRequest = { logger.event("sync_details_requested", mapOf("signed_in" to "true")) },
+        onDetailsShow = { logger.event("sync_details_shown") },
     )
 }
 
@@ -119,12 +126,13 @@ internal fun SyncSettingsContent(
     onSignOut: () -> Unit,
     onSyncNow: () -> Unit,
     onDeleteSyncedData: () -> Unit,
+    onDetailsRequest: () -> Unit,
+    onDetailsShow: () -> Unit,
 ) {
     var isDetailsOpen by rememberSaveable { mutableStateOf(false) }
     var isDeleteAsked by rememberSaveable { mutableStateOf(false) }
-    val logger: AppLogger = koinInject()
     LaunchedEffect(isDetailsOpen) {
-        if (isDetailsOpen) logger.event("sync_details_shown")
+        if (isDetailsOpen) onDetailsShow()
     }
     // Relative times ("il y a 1 minute") go stale on their own: the clock is read again while the screen is shown.
     var now by remember { mutableStateOf(Clock.System.now()) }
@@ -144,7 +152,7 @@ internal fun SyncSettingsContent(
                 onSignIn = onSignIn,
                 now = now,
                 onOpenDetails = {
-                    logger.event("sync_details_requested", mapOf("signed_in" to "true"))
+                    onDetailsRequest()
                     now = Clock.System.now()
                     isDetailsOpen = true
                 },
@@ -152,14 +160,7 @@ internal fun SyncSettingsContent(
             )
         }
     }
-    ready.failure?.let { failure ->
-        Text(
-            text = stringResource(failure.messageRes()),
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        )
-    }
+    FailureMessage(failure = ready.failure, isBusy = ready.isBusy, onSignIn = onSignIn)
 
     if (isDetailsOpen && ready.signedInAs != null) {
         H2GoBottomSheet(
@@ -348,9 +349,37 @@ private fun SpinningIcon(spinning: Boolean, contentDescription: String) {
 
 private const val FULL_TURN = 360f
 
+@Composable
+private fun FailureMessage(failure: SyncSettingsFailure?, isBusy: Boolean, onSignIn: () -> Unit) {
+    AnimatedContent(
+        targetState = failure,
+        transitionSpec = { fadeIn(tween(H2GoMotion.SHORT)) togetherWith fadeOut(tween(H2GoMotion.SHORT)) },
+        label = "sync failure",
+    ) { shown ->
+        Column(modifier = Modifier.fillMaxWidth()) {
+            if (shown != null) {
+                Text(
+                    text = stringResource(shown.messageRes()),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+            if (shown == SyncSettingsFailure.AccessLost) {
+                TextButton(onClick = onSignIn, enabled = !isBusy) {
+                    Text(stringResource(R.string.sync_sign_in_again))
+                }
+            }
+        }
+    }
+}
+
 private fun SyncSettingsFailure.messageRes(): Int = when (this) {
     SyncSettingsFailure.SignIn -> R.string.sync_failure_sign_in
     SyncSettingsFailure.NoAccount -> R.string.sync_failure_no_account
+    SyncSettingsFailure.Offline -> R.string.sync_failure_offline
+    SyncSettingsFailure.AccessLost -> R.string.sync_failure_access_lost
+    SyncSettingsFailure.QuotaReached -> R.string.sync_failure_quota
     SyncSettingsFailure.Sync -> R.string.sync_failure_sync
     SyncSettingsFailure.Delete -> R.string.sync_failure_delete
 }
@@ -370,7 +399,17 @@ private class SyncSettingsStateProvider : PreviewParameterProvider<SyncSettingsU
         SyncSettingsUiState.Ready(
             signedInAs = "user@example.com",
             lastSyncedAt = Instant.fromEpochMilliseconds(PREVIEW_SYNC_TIME),
-            failure = SyncSettingsFailure.Sync,
+            failure = SyncSettingsFailure.Offline,
+        ),
+        SyncSettingsUiState.Ready(
+            signedInAs = "user@example.com",
+            lastSyncedAt = Instant.fromEpochMilliseconds(PREVIEW_SYNC_TIME),
+            failure = SyncSettingsFailure.AccessLost,
+        ),
+        SyncSettingsUiState.Ready(
+            signedInAs = "user@example.com",
+            lastSyncedAt = Instant.fromEpochMilliseconds(PREVIEW_SYNC_TIME),
+            failure = SyncSettingsFailure.QuotaReached,
         ),
     )
 }
@@ -383,15 +422,19 @@ private fun SyncSettingsContentPreview(
     @PreviewParameter(SyncSettingsStateProvider::class) uiState: SyncSettingsUiState,
 ) {
     H2GoTheme {
-        SyncSettingsContent(
-            uiState = uiState,
-            onSignIn = {},
-            onConfirmAccountChange = {},
-            onDismissAccountChange = {},
-            onSignOut = {},
-            onSyncNow = {},
-            onDeleteSyncedData = {},
-        )
+        Column {
+            SyncSettingsContent(
+                uiState = uiState,
+                onSignIn = {},
+                onConfirmAccountChange = {},
+                onDismissAccountChange = {},
+                onSignOut = {},
+                onSyncNow = {},
+                onDeleteSyncedData = {},
+                onDetailsRequest = {},
+                onDetailsShow = {},
+            )
+        }
     }
 }
 

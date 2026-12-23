@@ -25,6 +25,7 @@ package net.opatry.h2go.app.sync.ui
 import androidx.compose.ui.graphics.vector.ImageVector
 import net.opatry.h2go.R
 import net.opatry.h2go.app.sync.presentation.SyncIndicator
+import net.opatry.lucideicons.CircleAlert
 import net.opatry.lucideicons.CloudCheck
 import net.opatry.lucideicons.CloudOff
 import net.opatry.lucideicons.CloudUpload
@@ -36,6 +37,7 @@ internal fun SyncIndicator.icon(): ImageVector = when (this) {
     SyncIndicator.UpToDate -> LucideIcons.CloudCheck
     SyncIndicator.NeedsSync -> LucideIcons.CloudUpload
     SyncIndicator.Offline -> LucideIcons.WifiOff
+    SyncIndicator.Failed -> LucideIcons.CircleAlert
 }
 
 internal fun SyncIndicator.label(): Int = when (this) {
@@ -43,4 +45,5 @@ internal fun SyncIndicator.label(): Int = when (this) {
     SyncIndicator.UpToDate -> R.string.sync_state_up_to_date
     SyncIndicator.NeedsSync -> R.string.sync_state_needs_sync
     SyncIndicator.Offline -> R.string.sync_state_offline
+    SyncIndicator.Failed -> R.string.sync_state_failed
 }
