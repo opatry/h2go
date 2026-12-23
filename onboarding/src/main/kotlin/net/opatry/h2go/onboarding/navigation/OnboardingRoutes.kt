@@ -31,13 +31,13 @@ object OnboardingRoutes {
     @Serializable
     data object Welcome : NavKey
 
-    /** Between Welcome and Preferences: sign in to restore synced data, or skip. */
-    @Serializable
-    data object SyncSignIn : NavKey
-
     @Serializable
     data object Preferences : NavKey
 
     @Serializable
     data object Reminders : NavKey
+
+    /** Replaces the other steps once the data of a returning user is restored. */
+    @Serializable
+    data object WelcomeBack : NavKey
 }

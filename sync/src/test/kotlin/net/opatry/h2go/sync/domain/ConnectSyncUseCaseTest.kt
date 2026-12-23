@@ -61,6 +61,19 @@ class ConnectSyncUseCaseTest {
     }
 
     @Test
+    fun `given the device last synced with another account, when connecting, then sign-in failed`() = runTest {
+        // Given
+        device.switchAccount("another user")
+
+        // When
+        val result = connect()("token")
+
+        // Then
+        assertThat(result).isInstanceOf(ConnectSyncResult.SignInFailed::class.java)
+        assertThat(accounts.currentAccount()).isNull()
+    }
+
+    @Test
     fun `given the account holds nothing, when connecting, then nothing is restored and no recap is due`() = runTest {
         // When
         val result = connect()("token")

@@ -24,6 +24,7 @@
     <string name="onboarding_welcome_title">Start your healthy journey</string>
     <string name="onboarding_welcome_message">Track your daily water intake and build a steady habit, one glass at a time.</string>
     <string name="onboarding_welcome_continue_button">Get started</string>
+    <string name="onboarding_welcome_restore_button">Restore my data</string>
 
     <string name="onboarding_preferences_title">Set your daily goal</string>
     <string name="onboarding_preferences_message">Pick your unit, a daily target and your usual glass. You can change them anytime in Settings.</string>

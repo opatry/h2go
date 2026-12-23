@@ -140,6 +140,7 @@ h3.s{font:700 14px/1.2 "Nunito Sans";color:var(--primary);padding:20px 4px 8px}
 .icon{width:64px;height:64px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#0d47a1,#0a2a4f)}.icon svg{width:100%;height:100%}
 .app .icon{box-shadow:0 0 0 1.5px #ffffff55}
 .welcome{flex:1;display:flex;flex-direction:column;text-align:center;padding:28px 24px 12px;gap:12px;position:relative;color:#e1f6ff}
+.wb .lu{display:block;margin:0 auto;width:96px;height:96px;color:var(--primary)}
 .welcome h2{font:800 36px/1.12 var(--title)}.welcome .btn{margin-top:auto;background:#e1f6ff;color:#0a2a4f}
 .art{position:absolute;bottom:-17%;left:41.5%;height:72%;transform:translateX(-50%)}
 .wel .scr{background:linear-gradient(135deg,#0d47a1,#0a2a4f)}.wel .bar,.wel .keys{color:#fff}
@@ -178,6 +179,7 @@ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1
 up:'<path d="M12 13v8M4 14.900A7 7 0 1 1 15.700 8h1.800a4.500 4.500 0 0 1 2.500 8.200M8 17l4-4 4 4"/>',down:'<path d="M12 13v8l-4-4M12 21l4-4M4.400 15.300A7 7 0 1 1 15.700 8h1.800a4.500 4.500 0 0 1 2.400 8.300"/>',info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
 shield:'<path d="M20 13c0 5-3.500 7.500-7.700 9a1 1 0 0 1-.600 0C7.500 20.500 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.500-1.200 6.200-2.700a1.200 1.200 0 0 1 1.600 0C14.500 3.800 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"/>',copyright:'<circle cx="12" cy="12" r="10"/><path d="M14.830 14.830a4 4 0 1 1 0-5.660"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
 wifi:'<path d="M12 20h.01M2 8.800a15 15 0 0 1 20 0M5 12.900a10 10 0 0 1 14 0M8.500 16.400a5 5 0 0 1 7 0"/>',batt:'<rect width="16" height="10" x="2" y="7" rx="2"/><path d="M22 11v2M6 11v2M10 11v2"/>',tri:'<path d="M18 4v16L5 12z"/>',circ:'<circle cx="12" cy="12" r="8"/>'};
+P.cloud='<path d="m17 15-5.5 5.5L9 18"/><path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327"/>';
 const ic=n=>`<svg class="lu" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const ICON='<div class="icon"><svg viewBox="18 18 72 72" aria-hidden="true"><path fill="#E1F6FF" d="M21.21,71.56L28.82,41.1A3.69,3.69 0 0 1 33.67,38.53L74.51,53.39A3.69,3.69 0 0 1 76.56,58.48L71.12,69.65Q70.56,69.27 70,68.82Q62.8,63.06 55.6,68.82Q48.4,74.58 41.2,68.82Q34,63.06 26.8,68.82Q24.01,71.05 21.21,71.56Z"/><path fill="#40C4FF" d="M21.4,70.8Q24.1,70.26 26.8,68.1Q34,62.34 41.2,68.1Q48.4,73.86 55.6,68.1Q62.8,62.34 70,68.1Q70.69,68.65 71.39,69.1L64.48,83.24Q60.05,84.08 55.6,80.52Q48.4,74.76 41.2,80.52Q34,86.28 26.8,80.52Q23.25,77.68 19.69,77.64Z"/><path fill="#0288D1" d="M19.87,76.92Q23.33,77.03 26.8,79.8Q34,85.56 41.2,79.8Q48.4,74.04 55.6,79.8Q60.23,83.51 64.88,82.44L50.36,112.18A7.38,7.38 0 0 1 41.21,115.88L19.02,107.8A7.38,7.38 0 0 1 14.34,99.07Z"/><path fill="#40C4FF" d="M66.89,46.63A5.54,5.54 0 0 0 71.93,40.61C71.78,39.04 70.86,37.61 69.17,36.48C67.49,35.36 66.14,33.57 65.57,31.63C65.35,33.64 64.33,35.64 62.86,37.04C61.4,38.44 60.74,40 60.87,41.59A5.54,5.54 0 0 0 66.89,46.63Z"/></svg></div>';
 const ART=`<svg class="art" viewBox="10.6 29.4 70.2 88.2" aria-hidden="true">${ICON.match(/<path.*\/>/)[0]}</svg>`;
@@ -193,7 +195,7 @@ const fresh=()=>{
   for(let i=1;i<=420;i++){r=(r*1103515245+12345)%2147483648;const k=plus(T,-i),x=r/2147483648;
     tgt[k]=i>75?1750:2000;log[k]=Array(x<.05?0:5+Math.floor(x*5.500)).fill(250)}
   log[T]=Array(5).fill(250);
-  return{stack:[{s:'home'},{s:'day',d:T}],ob:true,unit:'ml',target:2000,glass:250,rem:true,freq:2,perm:'granted',theme:'system',log,tgt,range:'week',off:0,sel:T,nav:'icons',add:'button',due:true,backup:'',dlg:null,shade:false,snack:null,scen:'behind',acct:'none',syncErr:null}};
+  return{stack:[{s:'home'},{s:'day',d:T}],ob:true,unit:'ml',target:2000,glass:250,rem:true,freq:2,perm:'granted',theme:'system',log,tgt,range:'week',off:0,sel:T,nav:'icons',add:'button',due:true,backup:'',dlg:null,shade:false,snack:null,scen:'behind',acct:'none',syncErr:null,sign:'backup',backupOn:false}};
 let S=fresh(), pop=-1, drain=false, was=null, timer, lvl=0, wl=0;
 const top=()=>S.stack[S.stack.length-1], sum=k=>(S.log[k]||[]).reduce((a,b)=>a+b,0), tg=k=>k===T?S.target:(S.tgt[k]||S.target);
 const num=ml=>S.unit==='ml'?Math.round(ml):Math.round(ml/OZ), vol=ml=>`${num(ml)} ${S.unit}`;
@@ -212,9 +214,9 @@ const row=(i,l,sub,a,end='')=>`<button class="row" data-a="${a}">${ic(i)}<span>$
 const V={
 home(){const c=sum(T),p=Math.min(100,c/S.target*100);return`<div class="launch">${S.ob?`<div class="wid"><div class="lv" style="height:${p}%"></div><button class="open" data-a="launch" aria-label="Open H₂Go!"><span><b>Today</b></span><span><strong>${num(c)}</strong>of ${vol(S.target)}</span></button><button class="ib" data-a="rm:${T}:last" ${c?'':'disabled'} aria-label="Remove a glass">${ic('minus')}</button><button class="ib p" data-a="add:${T}" aria-label="Add a glass">${ic('plus')}</button></div>`
  :`<button class="wid" data-a="launch"><span><strong>H₂Go!</strong>Tap to set up and start tracking</span></button>`}<button class="app" data-a="launch">${ICON}H₂Go!</button></div>`},
-welcome:()=>`${ART}<div class="welcome"><h2>Start your healthy journey</h2><p>Just one tap to log your water, right from the app or your home screen.</p><button class="btn" data-a="go:sync">Continue</button></div>`,
-sync:()=>`${ART}<div class="welcome"><h2>Keep your history safe</h2><p>Sign in with Google to back up your history and settings, and find them on every device. Your first sign-in creates your account.</p>${S.syncErr?`<p class="small" role="alert">Sign-in did not work. Check your connection and try again.</p>`:''}<p class="small">Stored: daily totals, glasses and preferences, under your account only. <button class="link" data-a="go:privacy">Privacy policy</button></p><div style="margin-top:auto;display:grid;gap:8px"><button class="btn" style="margin-top:0" data-a="signin">${S.syncErr?'Try again':'Sign in with Google'}</button><button class="btn text" style="margin-top:0" data-a="skipSync">${S.syncErr?'Continue without sync':'Skip for now'}</button></div></div>`,
-setup:()=>`${bar('Your preferences')}<div class="body"><div class="field"><b>Volume unit</b>${units()}</div><div class="field"><b>Daily target</b>${stepper('target',S.target)}</div><div class="field"><b>Your usual glass</b>${stepper('glass',S.glass)}</div><div class="field"><button class="opt" style="padding:0" role="switch" aria-checked="${S.rem}" data-a="rem" id="swrem"><span style="flex:1"><b>Remind me to drink</b><span class="small">${S.rem?'':'You can turn this on later'}</span></span><span class="sw"></span></button>${period(slider())}</div></div><div class="foot"><button class="btn" data-a="done">Start tracking</button></div>`,
+welcome:()=>`${ART}<div class="welcome"><h2>Start your healthy journey</h2><p>Just one tap to log your water, right from the app or your home screen.</p><button class="btn" data-a="go:setup">Get started</button><button class="btn text" style="margin:0 auto;padding:0 20px;border-radius:16px;background:rgb(10 42 79/.65);color:#fff" data-a="signSheet:restore">Restore my data</button></div>`,
+back:()=>`<div class="welcome" style="color:inherit"><div class="wb" style="margin:auto 0">${ic('cloud')}<h2 style="font-size:24px;margin:12px 0">Welcome back!</h2><p>Your preferences and history are here.</p></div><button class="btn" style="margin-top:0;background:var(--primary);color:var(--onPrimary)" data-a="welcomeBack">Continue</button></div>`,
+setup:()=>`${bar('Your preferences')}<div class="body"><div class="field"><b>Volume unit</b>${units()}</div><div class="field"><b>Daily target</b>${stepper('target',S.target)}</div><div class="field"><b>Your usual glass</b>${stepper('glass',S.glass)}</div><div class="field"><button class="opt" style="padding:0" role="switch" aria-checked="${S.rem}" data-a="rem" id="swrem"><span style="flex:1"><b>Remind me to drink</b><span class="small">${S.rem?'':'You can turn this on later'}</span></span><span class="sw"></span></button>${period(slider())}</div>${S.backupOn?row('cloud','Backup is on','','signSheet:backup','right'):row('cloud','Back up my data','Optional, to find it on another phone','signSheet:backup','right')}</div><div class="foot"><button class="btn" data-a="done">Start tracking</button></div>`,
 day(){const k=top().d,e=S.log[k]||[],c=sum(k),t=tg(k),left=Math.max(0,Math.ceil((t-c-1)/S.glass)),now=k===T,root=S.stack.length<3;
  const msg=!now?(c>=t?'Goal reached that day':left?`${gl(left)} short of the goal`:''):c>=t?"Goal reached! You're awesome!":!e.length?'Ready for your first glass?':left<4?`Just ${left} more ${left===1?'glass':'glasses'} to hit your target!`:`${gl(e.length)} down, keep it flowing`;
  return`${root?`<div class="top"><h2>${now?'Today':F(k,{weekday:'long'})}</h2>${S.nav==='icons'?`<button class="ib" data-a="go:history" aria-label="History">${ic('chart')}</button>`:''}<button class="ib" data-a="go:settings" aria-label="Settings">${ic('gear')}</button></div>`:bar(now?'Today':F(k,{weekday:'long'}))}
@@ -259,8 +261,11 @@ const CREDITS=[
 
 /* overlays */
 const radio=(a,cur,o)=>o.map(([v,l])=>`<button class="opt" role="radio" aria-checked="${v===cur}" data-a="${a}:${v}">${l}</button>`).join('');
+const SIGN={restore:['Pick up where you left off','Sign in with the account you used before to get your preferences and history back.'],backup:['Keep track of your hydration','Sign in to find your preferences and history again if you change phones or reinstall the app. You can also do this later in Settings.']};
+const right='style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"';
 const dlg={
-recap:()=>`<div class="dlg"><h2>Your data is back</h2><p>Your settings were restored from your account.</p><p>Daily target: ${vol(S.target)}<br>Glass size: ${vol(S.glass)}</p><div><button class="btn text" data-a="recap:settings">Settings</button><button class="btn text" data-a="recap:close">Got it</button></div></div>`,
+sync:()=>S.backupOn?`<div class="sheet"><h2>Backup is on</h2><p>No data on this account yet. Your preferences and data will be saved to it automatically.</p><div ${right}><button class="btn text" style="margin:0" data-a="signDone">Continue</button></div></div>`:`<div class="sheet"><h2>${SIGN[S.sign][0]}</h2><p>${SIGN[S.sign][1]}</p>${S.syncErr?'<p class="small" role="alert">Sign-in did not work. Check your connection and try again.</p>':''}<div ${right}><button class="link" data-a="go:privacy">Privacy policy</button></div><div ${right}><button class="btn text" style="margin:0" data-a="close">Not now</button><button class="btn text" style="margin:0" data-a="signin">Sign in</button></div></div>`,
+recap:()=>`<div class="dlg"><h2>You’re all set</h2><p>Here are your restored preferences. Your history is back too.</p><p>Daily target: ${vol(S.target)}<br>Glass size: ${vol(S.glass)}</p><div><button class="btn text" data-a="recap:settings">Settings</button><button class="btn text" data-a="recap:close">Got it</button></div></div>`,
 target:()=>`<div class="sheet"><h2>Daily target</h2>${stepper('target',S.target)}<p class="small" style="margin-top:14px">Applies from today. Past days keep the target they had.</p></div>`,
 glass:()=>`<div class="sheet"><h2>Glass size</h2>${stepper('glass',S.glass)}<p class="small" style="margin-top:14px">Used for the next glasses. The ones you logged keep their size.</p></div>`,
 unit:()=>`<div class="sheet"><h2>Volume unit</h2>${radio('unit',S.unit,[['ml','Millilitres'],['oz','Ounces']])}</div>`,
@@ -270,13 +275,14 @@ restore:()=>`<div class="dlg"><h2>Restore this backup?</h2><p>${S.backup?`${S.ba
 const shade=()=>`<div class="shade">${S.ob&&S.rem&&!blocked()&&S.due?`<div class="noti"><header>${ICON}<b>H₂Go!</b> now</header><b>Time for a glass?</b><p>Nothing logged for ${S.freq===1?'an hour':S.freq+' hours'}. You're at ${num(sum(T))} of ${vol(S.target)}.</p><button class="btn text" style="margin:6px 0 -8px -14px" data-a="nadd">Add a glass</button></div>`:`<p style="text-align:center">${S.due===false?`Glass added, ${num(sum(T))} of ${vol(S.target)}`:'No notifications'}</p>`}</div>`;
 
 /* notes beside the phone */
-const MAP=[['Outside the app',[['home','Home screen widget','v1.1'],['reminder','Reminder','v1.2']]],['First launch',[['welcome','Welcome','v1.0'],['sync','Sign-in','v1.3'],['setup','Preferences','v1.0']]],['Tracking',[['today','Today','v1.0'],['recap','Restored data','v1.3'],['past-day','Past day','v1.1'],['history','History','v1.1']]],['Settings',[['app-settings','Settings','v1.2'],['credits','Credits','new'],['privacy','Privacy policy','new']]]];
+const MAP=[['Outside the app',[['home','Home screen widget','v1.1'],['reminder','Reminder','v1.2']]],['First launch',[['welcome','Welcome','v1.0'],['setup','Preferences','v1.0'],['sync','Sign-in sheet','v1.3'],['back','Welcome back','v1.3']]],['Tracking',[['today','Today','v1.0'],['recap','Restored data','v1.3'],['past-day','Past day','v1.1'],['history','History','v1.1']]],['Settings',[['app-settings','Settings','v1.2'],['credits','Credits','new'],['privacy','Privacy policy','new']]]];
 const N={
 home:['Home screen widget',['The water level is the progress, like in the app.','Tap the number to open the app. Plus and minus log without opening it.','Before setup, the whole widget opens onboarding.'],'Is minus worth the space, or is plus enough?'],
 reminder:['Reminder',['Comes only when nothing is logged for the chosen time.','"Add a glass" logs it without opening the app.'],'Should reminders stop at night, and once the goal is reached?'],
 welcome:['Welcome',['Shown only when no preferences are saved, decided before the first screen.','Full-screen brand gradient, with the glass from the icon running off the bottom edge. It looks the same in light and dark.'],'Is this screen needed, or could Preferences greet people directly?'],
-sync:['Sign-in',['Optional and skippable: the benefits are in one short text, and signing in is the main action.','The first sign-in creates the account, later ones reuse it. A failed sign-in offers to try again or continue without sync.','A cancelled account picker simply leaves this screen.'],'Is the one-line list of what is stored enough, or should the privacy policy be shown inline?'],
-recap:['Restored data',['Shown once after a restore, with the target and glass size that came back.','Dismissing it keeps the data as it is. Settings is one tap away.'],'Should it also say how many days came back?'],
+sync:['Sign-in sheet',['Optional: it opens from "Restore my data" on Welcome, for returning users, or from the last row of Preferences, for anyone. The words follow the way in.','"Not now" just closes it. A cancelled account picker leaves it open, and a failure is told in place.','An account without data turns the backup on, and the sheet says so. An account with data leads to Welcome back.'],'Is it easy to find for a returning user, and quiet enough for a new one?'],
+back:['Welcome back',['Shown when the account had data. The other steps are skipped, and Today recaps the preferences once.'],'Is this screen worth it, or should Today open directly with the recap?'],
+recap:['Restored data',['Shown once after Welcome back, with the target and glass size that came back.','Dismissing it keeps the data as it is. Settings is one tap away.'],'Should it also say how many days came back?'],
 setup:['Preferences',['Adds the daily target and glass size that the current app lacks.','Unit follows the phone region. Reminders start off, and Android asks for permission only when they are turned on.'],'Should weight and gender suggest a target here (issue 13)?'],
 today:['Today',['The screen fills with water as you drink.','Tap an empty glass to fill one, a full glass to drain one, with Undo. The spec asks for a confirmation dialog. The bottom button stays, as the obvious way in.','The arrows reach yesterday without opening History.'],'Try both layout options below: which add control and navigation feel right?'],
 'past-day':['Past day',['The same screen as Today with another date, so there is nothing new to learn.','Each day keeps the target it had at the time.'],'How far back should editing go?'],
@@ -284,7 +290,7 @@ history:['History',['Strong bars met the target, pale ones fell short. The dashe
 'app-settings':['Settings',['A full screen rather than the bottom sheet in the spec. Changes apply at once, with no Save.','The bell shows the state: checked, crossed out, or plain when Android blocks it. The way out sits in the same item, like in family-app (situation: Reminders blocked).','Theme is phone, light or dark, without Material You.','Your data arrives with v1.3 and stays hidden until then.'],'For the spec, later: backup and restore, or one Google Drive sync switch?'],
 credits:['Credits',['Grouped by maker with sticky headers and license tags, like family-app.','Built from AboutLibraries data. The app would list every dependency; this is a selection.'],'Reuse the maker logos from family-app in place of these initials?'],
 privacy:['Privacy policy',['Opens the existing website page in a browser tab, so there is one text to maintain.'],'The published text mentions Firebase and analytics. Will the app use them?']};
-const name=()=>S.shade?'reminder':S.dlg==='recap'?'recap':({day:top().d===T?'today':'past-day',settings:'app-settings',sys:'app-settings'})[top().s]||top().s;
+const name=()=>S.shade?'reminder':S.dlg==='recap'||S.dlg==='sync'?S.dlg:({day:top().d===T?'today':'past-day',settings:'app-settings',sys:'app-settings'})[top().s]||top().s;
 const SC=[['new','New user'],['behind','Afternoon, behind'],['last','One glass to go'],['blocked','Reminders blocked']];
 
 function side(){const n=name(),[t,pts,q]=N[n],pick=(a,cur,o)=>`<div class="pick">${o.map(([v,l])=>`<button data-a="${a}:${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}</div>`;
@@ -313,8 +319,9 @@ function draw(){
 const J=[
 ['Installed','Nothing is set up yet. The widget and the icon both open onboarding.',()=>{S.stack=[{s:'home'}]}],
 ['Welcome','One sentence says what the app does.',()=>{}],
-['Sign-in, optional','Google sign-in can be skipped. The first sign-in creates the account.',()=>{S.stack=[{s:'home'},{s:'sync'}]}],
-['Restored, if signed in before','The account had data: it comes back, and Today recaps it once.',()=>{S.acct='data';S.dlg=null;app([]);S.dlg='recap'}],
+['Sign-in, optional','A returning user gets their data back from Welcome. Nobody has to sign in.',()=>{S.sign='restore';S.dlg='sync'}],
+['Welcome back, if there was data','Preferences and history are here, so setup is skipped.',()=>{S.acct='data';S.stack=[{s:'home'},{s:'back'}]}],
+['Restored preferences','Today recaps them once.',()=>{S.acct='data';S.dlg=null;app([]);S.dlg='recap'}],
 ['Preferences','Unit, target and glass are filled in already, so one tap is enough.',()=>{S.stack=[{s:'home'},{s:'setup'}]}],
 ['Reminders, if wanted','Turning reminders on is the only thing that brings up the Android question.',()=>{S.stack=[{s:'home'},{s:'setup'}];S.rem=true;S.dlg='perm'}],
 ['First day, empty','The main screen, ready for the first glass.',()=>{J0();app([])}],
@@ -346,7 +353,7 @@ const A={
 back(){if(S.dlg||S.shade){S.dlg=null;S.shade=false}else if(S.stack.length===2&&top().s==='day'&&top().d!==T)top().d=T;else if(S.stack.length>1)S.stack.pop()},
 home(){S.stack=[{s:'home'}];S.dlg=null;S.shade=false},
 launch(){S.ob?app([]):S.stack=[{s:'home'},{s:'welcome'}]},
-go(s){if(s==='setup')S.stack.pop();S.stack.push({s})},
+go(s){S.dlg=null;S.stack.push({s})},
 tab(s){S.stack=s==='day'?[{s:'home'},{s:'day',d:T}]:[{s:'home'},{s:'day',d:T},{s}]},
 done(){S.ob=true;app([])},
 add(k){addTo(k)},
@@ -367,9 +374,11 @@ shade(){S.shade=true},
 backup(){S.backup='Last backup today, 14:40';S.saved=JSON.stringify({log:S.log,tgt:S.tgt,target:S.target,glass:S.glass,unit:S.unit});snack('Backed up to Google Drive')},
 restore(){Object.assign(S,JSON.parse(S.saved));S.dlg=null;snack('Backup restored')},
 copy(){snack('Version copied')},
-opt(k,v){S[k]=v;if(name()!=='today'&&name()!=='sync')app([])},
-signin(){S.syncErr=null;if(S.acct==='fail'){S.syncErr=true;return}if(S.acct==='data'){app([]);S.dlg='recap';return}S.stack=[{s:'home'},{s:'setup'}]},
-skipSync(){S.syncErr=null;S.stack=[{s:'home'},{s:'setup'}]},
+opt(k,v){S[k]=v;if(name()!=='today'&&name()!=='sync'&&S.ob)app([])},
+signSheet(k){S.sign=k;S.syncErr=null;S.dlg='sync'},
+signin(){S.syncErr=null;if(S.acct==='fail'){S.syncErr=true;return}if(S.acct==='data'){S.dlg=null;S.stack=[{s:'home'},{s:'back'}];return}S.backupOn=true},
+signDone(){S.dlg=null;if(top().s==='welcome')S.stack=[{s:'home'},{s:'setup'}]},
+welcomeBack(){S.ob=true;app([]);S.dlg='recap'},
 recap(x){S.dlg=null;if(x==='settings')S.stack.push({s:'settings'})},
 scen(x){const{nav,add,theme}=S;S=Object.assign(fresh(),{nav,add,theme,scen:x});clearTimeout(timer);
  if(x==='new')Object.assign(S,{ob:false,log:{[T]:[]},tgt:{},rem:false,perm:'ask',due:null,stack:[{s:'home'},{s:'welcome'}]});
@@ -379,8 +388,9 @@ leave(){delete S.step},
 step2(i){setStep(+i);const b=$('#strip'),e=b.children[i];b.scrollTo({left:e.offsetLeft-b.clientWidth/2+e.clientWidth/2,behavior:'smooth'})},
 jump(n){delete S.step;S.dlg=null;S.shade=false;S.snack=null;
  if(n==='welcome'||n==='setup'){if(S.ob)A.scen('new');S.stack=[{s:'home'},{s:n}];return}
- if(n==='sync'){if(S.ob)A.scen('new');S.stack=[{s:'home'},{s:'sync'}];return}
- if(n==='recap'){A.scen('new');S.acct='data';A.signin();return}
+ if(n==='sync'){if(S.ob)A.scen('new');S.backupOn=false;S.stack=[{s:'home'},{s:'welcome'}];A.signSheet('restore');return}
+ if(n==='back'){A.scen('new');S.acct='data';S.stack=[{s:'home'},{s:'back'}];return}
+ if(n==='recap'){A.scen('new');S.acct='data';A.welcomeBack();return}
  if(!S.ob&&n!=='home'&&n!=='privacy'&&n!=='credits')A.scen('behind');
  ({home(){A.home()},reminder(){A.home();S.due=true;if(!S.rem||blocked()){S.rem=true;S.perm='granted'}S.shade=true},today(){app([])},'past-day'(){app([{s:'history'},{s:'day',d:plus(T,-1)}])},history(){app([{s:'history'}])},'app-settings'(){app([{s:'settings'}])},credits(){app([{s:'settings'},{s:'credits'}])},privacy(){app([{s:'settings'},{s:'privacy'}])}})[n]?.()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.classList.contains('over')&&e.target!==b)return;

@@ -24,27 +24,34 @@ package net.opatry.h2go.onboarding.ui
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -74,6 +81,7 @@ object WelcomeScreenTestTag {
 fun WelcomeScreen(
     viewModel: WelcomeViewModel = koinViewModel(),
     onContinueClicked: () -> Unit,
+    onRestoreClicked: () -> Unit,
     onNavigateToMain: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -93,7 +101,10 @@ fun WelcomeScreen(
 
     when (uiState) {
         WelcomeUiState.Idle -> Unit
-        WelcomeUiState.ShowWelcome -> WelcomeScreen(onContinueClicked = onContinueClicked)
+        WelcomeUiState.ShowWelcome -> WelcomeScreen(
+            onContinueClicked = onContinueClicked,
+            onRestoreClicked = onRestoreClicked,
+        )
     }
 }
 
@@ -104,11 +115,14 @@ fun WelcomeScreen(
 @Composable
 internal fun WelcomeScreen(
     onContinueClicked: () -> Unit,
+    onRestoreClicked: () -> Unit,
 ) {
     H2GoImmersive {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val glassHeight = maxHeight * GLASS_HEIGHT_RATIO
             val glassWidth = glassHeight * GLASS_ASPECT_RATIO
+            // In landscape the message reaches lower, so the glass sinks to stay clear of it.
+            val overflowRatio = if (maxWidth > maxHeight) GLASS_LANDSCAPE_OVERFLOW_RATIO else GLASS_OVERFLOW_RATIO
             Image(
                 painter = painterResource(R.drawable.ic_welcome_glass),
                 contentDescription = null,
@@ -116,51 +130,84 @@ internal fun WelcomeScreen(
                     .size(width = glassWidth, height = glassHeight)
                     .offset(
                         x = maxWidth * GLASS_CENTER_RATIO - glassWidth / 2,
-                        y = maxHeight - glassHeight + maxHeight * GLASS_OVERFLOW_RATIO,
+                        y = maxHeight - glassHeight + maxHeight * overflowRatio,
                     ),
             )
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(horizontal = 24.dp)
                     .padding(top = 48.dp, bottom = H2GoDimens.ScreenBottomSpacing),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(
-                    text = stringResource(R.string.onboarding_welcome_title),
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.height(28.dp))
-                Text(
-                    text = stringResource(R.string.onboarding_welcome_message),
-                    style = MaterialTheme.typography.bodyLarge,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                H2GoButton(
-                    onClick = onContinueClicked,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag(CONTINUE_BUTTON),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = BrandColor.Ice,
-                        contentColor = BrandColor.Navy,
-                    ),
-                ) {
-                    Text(text = stringResource(R.string.onboarding_welcome_continue_button))
-                }
+                WelcomeMessage()
+                WelcomeActions(onContinueClicked = onContinueClicked, onRestoreClicked = onRestoreClicked)
             }
         }
     }
 }
 
-private const val GLASS_HEIGHT_RATIO = 0.72f
+@Composable
+private fun WelcomeMessage() {
+    Column(modifier = Modifier.padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = stringResource(R.string.onboarding_welcome_title),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(28.dp))
+        Text(
+            text = stringResource(R.string.onboarding_welcome_message),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun WelcomeActions(onContinueClicked: () -> Unit, onRestoreClicked: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        H2GoButton(
+            onClick = onContinueClicked,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag(CONTINUE_BUTTON),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = BrandColor.Ice,
+                contentColor = BrandColor.Navy,
+            ),
+        ) {
+            Text(text = stringResource(R.string.onboarding_welcome_continue_button))
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        TextButton(
+            onClick = onRestoreClicked,
+            modifier = Modifier.heightIn(min = 48.dp),
+            shape = MaterialTheme.shapes.medium,
+            // The glass behind has light and dark parts: a veil in the tone of the screen keeps the label readable.
+            colors = ButtonDefaults.textButtonColors(
+                containerColor = BrandColor.Navy.copy(alpha = RESTORE_VEIL_ALPHA),
+                contentColor = Color.White,
+            ),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.onboarding_welcome_restore_button),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    }
+}
+
+private const val RESTORE_VEIL_ALPHA = 0.65f
+private const val GLASS_HEIGHT_RATIO = 0.68f
 private const val GLASS_ASPECT_RATIO = 78f / 98f
 private const val GLASS_CENTER_RATIO = 0.415f
-private const val GLASS_OVERFLOW_RATIO = 0.17f
+private const val GLASS_OVERFLOW_RATIO = 0.12f
+private const val GLASS_LANDSCAPE_OVERFLOW_RATIO = 0.4f
 
 @PreviewLightDark
 @Composable
@@ -168,6 +215,7 @@ private fun WelcomeScreenContentPreview() {
     H2GoTheme {
         WelcomeScreen(
             onContinueClicked = {},
+            onRestoreClicked = {},
         )
     }
 }

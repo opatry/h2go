@@ -37,7 +37,7 @@ import net.opatry.h2go.app.sync.presentation.RestoreRecapViewModel
 import net.opatry.h2go.designsystem.H2GoTheme
 import org.koin.androidx.compose.koinViewModel
 
-/** Shows the restored settings once, over Today. Settings is one tap away. */
+/** Shows the restored preferences once, over Today. Settings is one tap away. */
 @Composable
 fun RestoreRecapDialog(
     onOpenSettings: () -> Unit,

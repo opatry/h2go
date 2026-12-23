@@ -163,14 +163,15 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
         *   Changes from several devices are merged: a glass logged on either device is kept, and a removed glass does not come back.
         *   When settings are changed on several devices, the latest change wins.
         *   A user can only access their own data.
-*   **FS-6.2: Set Up Sync During Onboarding:** As a user, when I first open the app, I want to sign in with Google so I get my data back, or start syncing from day one.
+*   **FS-6.2: Set Up Sync During Onboarding:** As a returning user, I want my preferences and history back when I first open the app. As a new user, I want to know that I can back up my data, now or later.
     *   **Acceptance Criteria:**
-        *   Onboarding encourages signing in with Google by explaining the benefits (data kept safe, same data on all devices). Signing in is the main action.
-        *   The step says what is stored and links to the privacy policy.
-        *   A visible secondary action skips the step, without a warning or a second prompt.
-        *   If synced data exists, it is restored, sync is turned on, and I go straight to the main screen without the configuration screen. It shows a recap of the restored settings once, with a link to settings.
-        *   If there is none, sync is turned on and I continue to the configuration screen.
-        *   If sign-in is cancelled or fails, I can retry or continue without sync.
+        *   Signing in is optional and never a step of its own: onboarding can be completed without seeing it.
+        *   Two places open the same sign-in sheet: `Restore my data` on the Welcome screen, and an optional row at the end of the configuration screen. The text of the sheet follows the way in.
+        *   The sheet says what is saved (preferences and history), that it can be done later in settings, and links to the privacy policy.
+        *   `Not now` closes the sheet, without a warning or a second prompt.
+        *   If synced data exists, it is restored, sync is turned on, and a "Welcome back" screen leads to the main screen without the rest of the configuration. The main screen shows a recap of the restored preferences once, with a link to settings.
+        *   If there is none, sync is turned on, the sheet says so, and onboarding goes on. The row of the configuration screen then shows that the backup is on.
+        *   If sign-in is cancelled or fails, I can try again from the sheet or close it. Closing it leaves me signed out.
 *   **FS-6.3: Manage Sync in Settings:** As a user, I want to turn sync on or off at any time.
     *   **Acceptance Criteria:**
         *   A switch turns sync on, asking me to sign in if needed, or off.
@@ -218,7 +219,7 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
 
 1.  **Onboarding Flow:**
     *   `App Launch (First Time)` -> `Welcome Screen` -> `Configuration Screen` -> `Main Dashboard`.
-    *   With sync (V1.3): `Welcome Screen` -> `Google Sign-In (optional)` -> `Main Dashboard` if synced data exists, otherwise `Configuration Screen`.
+    *   With sync (V1.3): `Welcome Screen` or `Configuration Screen` -> `Sign-In Sheet (optional)` -> `Welcome Back Screen` -> `Main Dashboard` if synced data exists. Otherwise onboarding goes on with the `Configuration Screen`.
 2.  **Main App Flow:**
     *   `Main Dashboard (Today)` <-> `History Screen`
     *   `Main Dashboard (Today)` -> `Settings Bottom Sheet`
@@ -251,6 +252,6 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
 | **QA-5** | History Navigation        | 1. In history, switch between Week/Month/Year views. 2. Verify date range and graph update correctly. 3. Use prev/next arrows and verify navigation.                                                                         | `[ ] PASS` `[ ] FAIL` |
 | **QA-6** | Notifications             | 1. Enable notifications for 1 hour. 2. Log a glass. 3. Wait >1 hour without logging. 4. Verify notification appears. 5. Tap 'Add a glass' action. 6. Verify data updates without app opening.                                | `[ ] PASS` `[ ] FAIL` |
 | **QA-7** | Edit Past Day             | 1. Go to history. 2. Select a past day. 3. Add a glass to that day. 4. Go back to history graph. 5. Verify the bar for that day has updated correctly.                                                                       | `[ ] PASS` `[ ] FAIL` |
-| **QA-8** | Sync, New User            | 1. Launch app first time. 2. Sign in with an account without synced data. 3. Verify config screen appears. 4. Save and log a glass. 5. Verify settings show sync on and a recent sync time.                                  | `[ ] PASS` `[ ] FAIL` |
-| **QA-9** | Sync, Returning User      | 1. Reinstall the app, or use a second device. 2. Sign in with the account from QA-8. 3. Verify main screen opens with previous history and settings. 4. Log a glass offline. 5. Go online and verify it reaches the other device. | `[ ] PASS` `[ ] FAIL` |
+| **QA-8** | Sync, New User            | 1. Launch app first time. 2. Open the backup row of the config screen and sign in with an account without synced data. 3. Verify the sheet, then the row, say the backup is on. 4. Save and log a glass. 5. Verify settings show sync on and a recent sync time.                                  | `[ ] PASS` `[ ] FAIL` |
+| **QA-9** | Sync, Returning User      | 1. Reinstall the app, or use a second device. 2. Tap `Restore my data` on Welcome and sign in with the account from QA-8. 3. Verify the welcome-back screen, then the main screen with previous history and settings. 4. Log a glass offline. 5. Go online and verify it reaches the other device. | `[ ] PASS` `[ ] FAIL` |
 | **QA-10** | Delete Synced Data | 1. With sync on, delete synced data from settings and confirm. 2. Verify sync is off and history is still on the phone. 3. Sign in again with the same account. 4. Verify no previous synced data is found. | `[ ] PASS` `[ ] FAIL` |

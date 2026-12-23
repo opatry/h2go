@@ -45,8 +45,11 @@ import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
 import net.opatry.h2go.app.platform.statusBarUsesDarkIcons
 import net.opatry.h2go.app.sync.ui.RestoreRecapDialog
+import net.opatry.h2go.app.sync.ui.SyncBackupRow
 import net.opatry.h2go.app.sync.ui.SyncSettingsSection
-import net.opatry.h2go.app.sync.ui.SyncSignInScreen
+import net.opatry.h2go.app.sync.ui.SyncSignInPurpose
+import net.opatry.h2go.app.sync.ui.SyncSignInSheet
+import net.opatry.h2go.app.sync.ui.WelcomeBackScreen
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
@@ -77,6 +80,12 @@ fun MainNavigation(
     val logger = koinInject<AppLogger>()
     val preferencesViewModel = koinViewModel<PreferencesViewModel>()
 
+    val openPrivacyPolicy = { context.openInCustomTab(LegalLinks.PRIVACY_POLICY) }
+    val openWelcomeBack: () -> Unit = {
+        backStack.clear()
+        backStack.add(OnboardingRoutes.WelcomeBack)
+    }
+
     val topRoute = backStack.lastOrNull()
     LaunchedEffect(topRoute) {
         topRoute?.let { logger.screen(it::class.simpleName.orEmpty()) }
@@ -100,31 +109,38 @@ fun MainNavigation(
         entryProvider = entryProvider {
             onboardingEntries(
                 preferencesViewModel = preferencesViewModel,
-                onContinueClicked = {
-                    // Welcome is replaced by the sign-in step, so back from there leaves onboarding
-                    backStack.removeLastOrNull()
-                    backStack.add(OnboardingRoutes.SyncSignIn)
-                },
+                onContinueClicked = { backStack.add(OnboardingRoutes.Preferences) },
                 onPreferencesContinueClicked = { backStack.add(OnboardingRoutes.Reminders) },
                 onNavigateToMain = {
                     backStack.clear()
                     backStack.add(MainRoutes.Today)
                 },
                 onRequestNotificationPermission = requestNotificationPermission,
+                restoreSheet = { isOpen, onDismiss ->
+                    SyncSignInSheet(
+                        isOpen = isOpen,
+                        purpose = SyncSignInPurpose.Restore,
+                        onDismiss = onDismiss,
+                        onDataRestored = openWelcomeBack,
+                        onBackupTurnedOn = {
+                            // Welcome is over: back must not offer again to restore
+                            backStack.removeLastOrNull()
+                            backStack.add(OnboardingRoutes.Preferences)
+                        },
+                        onOpenPrivacyPolicy = openPrivacyPolicy,
+                    )
+                },
+                backupRow = {
+                    SyncBackupRow(onDataRestored = openWelcomeBack, onOpenPrivacyPolicy = openPrivacyPolicy)
+                },
             )
 
-            entry<OnboardingRoutes.SyncSignIn> {
-                SyncSignInScreen(
-                    onNavigateToPreferences = {
-                        backStack.removeLastOrNull()
-                        backStack.add(OnboardingRoutes.Preferences)
-                    },
-                    onSkipToPreferences = { backStack.add(OnboardingRoutes.Preferences) },
-                    onNavigateToToday = {
+            entry<OnboardingRoutes.WelcomeBack>(metadata = peerTransitions()) {
+                WelcomeBackScreen(
+                    onContinue = {
                         backStack.clear()
                         backStack.add(MainRoutes.Today)
                     },
-                    onOpenPrivacyPolicy = { context.openInCustomTab(LegalLinks.PRIVACY_POLICY) },
                 )
             }
 

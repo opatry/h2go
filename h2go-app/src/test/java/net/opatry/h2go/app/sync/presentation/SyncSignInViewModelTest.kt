@@ -22,7 +22,9 @@
 
 package net.opatry.h2go.app.sync.presentation
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -32,6 +34,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.sync.domain.ConnectSyncUseCase
+import net.opatry.h2go.sync.domain.ObserveSyncStatusUseCase
 import net.opatry.h2go.sync.domain.SignInToSyncUseCase
 import net.opatry.h2go.sync.domain.SignOutOfSyncUseCase
 import net.opatry.h2go.sync.domain.SyncException
@@ -63,6 +66,7 @@ class SyncSignInViewModelTest {
             localStore = device,
         ),
         signOutOfSync = SignOutOfSyncUseCase(accounts),
+        observeSyncStatus = ObserveSyncStatusUseCase(accounts, device),
     )
 
     private fun TestScope.collectEventsOf(viewModel: SyncSignInViewModel): MutableList<SyncSignInEvent> {
@@ -82,20 +86,77 @@ class SyncSignInViewModelTest {
     }
 
     @Test
-    fun `given the account picker is cancelled, when signing in, then the step is idle and nothing happens`() =
-        runTest {
-            // Given
-            val viewModel = viewModel()
-            val events = collectEventsOf(viewModel)
+    fun `given no account connected, when loading, then the sheet offers to sign in`() = runTest {
+        // Given
+        val viewModel = viewModel()
 
-            // When
-            viewModel.signIn { null }
-            advanceUntilIdle()
+        // When
+        viewModel.loadSignIn()
+        advanceUntilIdle()
 
-            // Then
-            assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Idle)
-            assertThat(events).isEmpty()
-        }
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.SignedOut)
+    }
+
+    @Test
+    fun `given an account connected in an earlier step, when loading, then the backup is on`() = runTest {
+        // Given
+        accounts.signedIn()
+        val viewModel = viewModel()
+
+        // When
+        viewModel.loadSignIn()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.BackupOn)
+    }
+
+    @Test
+    fun `given a failed sign-in, when loading again, then the failure stays`() = runTest {
+        // Given
+        remote.failure = SyncException.Unavailable()
+        val viewModel = viewModel()
+        viewModel.signIn { "token" }
+        advanceUntilIdle()
+
+        // When
+        viewModel.loadSignIn()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Failed(SyncSignInFailure.Sync))
+    }
+
+    @Test
+    fun `given the account picker is cancelled, when signing in, then the sheet still offers to sign in`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        val events = collectEventsOf(viewModel)
+
+        // When
+        viewModel.signIn { null }
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.SignedOut)
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun `given a sign-in is running, when signing in again, then the second picker never opens`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        viewModel.signIn { awaitCancellation() }
+        advanceUntilIdle()
+
+        // When
+        viewModel.signIn { error("A second account picker opened") }
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Loading)
+    }
 
     @Test
     fun `given sign-in fails, when signing in, then the sign-in failure is shown`() = runTest {
@@ -112,130 +173,21 @@ class SyncSignInViewModelTest {
     }
 
     @Test
-    fun `given the account holds data, when signing in, then the connected state shows and the recap is due`() =
-        runTest {
-            // Given
-            givenAccountHoldsADay()
-            val viewModel = viewModel()
-
-            // When
-            viewModel.signIn { "token" }
-            advanceUntilIdle()
-
-            // Then
-            assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Connected(restored = true))
-            assertThat(device.observeRestoreRecapPending().first()).isTrue()
-        }
-
-    @Test
-    fun `given connected with data, when continuing, then Today follows`() = runTest {
-        // Given
-        givenAccountHoldsADay()
-        val viewModel = viewModel()
-        viewModel.signIn { "token" }
-        advanceUntilIdle()
-        val events = collectEventsOf(viewModel)
-
-        // When
-        viewModel.continueAfterSignIn()
-        advanceUntilIdle()
-
-        // Then
-        assertThat(events).containsExactly(SyncSignInEvent.NavigateToToday)
-    }
-
-    @Test
-    fun `given the account holds nothing, when signing in, then the connected state shows without the recap`() =
-        runTest {
-            // Given
-            val viewModel = viewModel()
-
-            // When
-            viewModel.signIn { "token" }
-            advanceUntilIdle()
-
-            // Then
-            assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Connected(restored = false))
-            assertThat(device.observeRestoreRecapPending().first()).isFalse()
-        }
-
-    @Test
-    fun `given connected without data, when continuing, then Preferences follows`() = runTest {
-        // Given
-        val viewModel = viewModel()
-        viewModel.signIn { "token" }
-        advanceUntilIdle()
-        val events = collectEventsOf(viewModel)
-
-        // When
-        viewModel.continueAfterSignIn()
-        advanceUntilIdle()
-
-        // Then
-        assertThat(events).containsExactly(SyncSignInEvent.NavigateToPreferences)
-    }
-
-    @Test
-    fun `given the first sync fails, when signing in, then the sync failure is shown`() = runTest {
+    fun `given the sync failed, when signing in again, then it can succeed`() = runTest {
         // Given
         remote.failure = SyncException.Unavailable()
         val viewModel = viewModel()
+        viewModel.signIn { "token" }
+        advanceUntilIdle()
+        remote.failure = null
 
         // When
         viewModel.signIn { "token" }
         advanceUntilIdle()
 
         // Then
-        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Failed(SyncSignInFailure.Sync))
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.BackupOn)
     }
-
-    @Test
-    fun `given not connected, when continuing after sign-in, then nothing follows`() = runTest {
-        // Given
-        val viewModel = viewModel()
-        val events = collectEventsOf(viewModel)
-
-        // When
-        viewModel.continueAfterSignIn()
-        advanceUntilIdle()
-
-        // Then
-        assertThat(events).isEmpty()
-    }
-
-    @Test
-    fun `given the user skips, when skipping, then Preferences opens over the sign-in without signing in`() = runTest {
-        // Given
-        val viewModel = viewModel()
-        val events = collectEventsOf(viewModel)
-
-        // When
-        viewModel.skip()
-        advanceUntilIdle()
-
-        // Then
-        assertThat(events).containsExactly(SyncSignInEvent.SkipToPreferences)
-        assertThat(accounts.currentAccount()).isNull()
-    }
-
-    @Test
-    fun `given the sync failed, when continuing without sync, then the device signs out and Preferences follows`() =
-        runTest {
-            // Given
-            remote.failure = SyncException.Unavailable()
-            val viewModel = viewModel()
-            viewModel.signIn { "token" }
-            advanceUntilIdle()
-            val events = collectEventsOf(viewModel)
-
-            // When
-            viewModel.continueWithoutSync()
-            advanceUntilIdle()
-
-            // Then
-            assertThat(events).containsExactly(SyncSignInEvent.NavigateToPreferences)
-            assertThat(accounts.currentAccount()).isNull()
-        }
 
     @Test
     fun `given no account on the device, when signing in, then the no-account failure is shown`() = runTest {
@@ -261,5 +213,101 @@ class SyncSignInViewModelTest {
 
         // Then
         assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.Failed(SyncSignInFailure.SignIn))
+    }
+
+    @Test
+    fun `given the account holds data, when signing in then closing, then the data is restored and the recap is due`() =
+        runTest {
+            // Given
+            givenAccountHoldsADay()
+            val viewModel = viewModel()
+            val events = collectEventsOf(viewModel)
+
+            // When
+            viewModel.signIn { "token" }
+            advanceUntilIdle()
+            val connected = viewModel.uiState.value
+            viewModel.close()
+            advanceUntilIdle()
+
+            // Then
+            assertThat(connected).isEqualTo(SyncSignInUiState.Restored)
+            assertThat(device.observeRestoreRecapPending().first()).isTrue()
+            assertThat(accounts.currentAccount()).isNotNull()
+            assertThat(events).containsExactly(SyncSignInEvent.DataRestored)
+        }
+
+    @Test
+    fun `given the account holds nothing, when signing in then closing, then the backup is on without the recap`() =
+        runTest {
+            // Given
+            val viewModel = viewModel()
+            val events = collectEventsOf(viewModel)
+
+            // When
+            viewModel.signIn { "token" }
+            advanceUntilIdle()
+            viewModel.close()
+            advanceUntilIdle()
+
+            // Then
+            assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.BackupOn)
+            assertThat(device.observeRestoreRecapPending().first()).isFalse()
+            assertThat(accounts.currentAccount()).isNotNull()
+            assertThat(events).containsExactly(SyncSignInEvent.BackupTurnedOn)
+        }
+
+    @Test
+    fun `given nothing was tried, when closing, then nobody is signed in and nothing follows`() = runTest {
+        // Given
+        val viewModel = viewModel()
+        val events = collectEventsOf(viewModel)
+
+        // When
+        viewModel.close()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.SignedOut)
+        assertThat(accounts.currentAccount()).isNull()
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun `given the sync failed, when closing, then the device signs out and nothing follows`() = runTest {
+        // Given
+        remote.failure = SyncException.Unavailable()
+        val viewModel = viewModel()
+        val events = collectEventsOf(viewModel)
+        viewModel.signIn { "token" }
+        advanceUntilIdle()
+
+        // When
+        viewModel.close()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.SignedOut)
+        assertThat(accounts.currentAccount()).isNull()
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun `given a sign-in is running, when closing, then it is given up`() = runTest {
+        // Given
+        val picker = CompletableDeferred<String?>()
+        val viewModel = viewModel()
+        viewModel.signIn { picker.await() }
+        advanceUntilIdle()
+
+        // When
+        viewModel.close()
+        advanceUntilIdle()
+        picker.complete("token")
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.uiState.value).isEqualTo(SyncSignInUiState.SignedOut)
+        assertThat(accounts.currentAccount()).isNull()
     }
 }
