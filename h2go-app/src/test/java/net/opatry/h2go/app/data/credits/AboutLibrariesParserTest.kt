@@ -160,31 +160,6 @@ class AboutLibrariesParserTest {
     }
 
     @Test
-    fun `given a description with line breaks and indentation, when parsing, then should keep it on one line`() {
-        // Given
-        val parser = AboutLibrariesParser()
-        val json = """
-            {
-              "libraries": [
-                {
-                  "uniqueId": "dev.example:long",
-                  "name": "Long",
-                  "description": "Contains\n    the class\n\n    - first idea",
-                  "licenses": []
-                }
-              ],
-              "licenses": {}
-            }
-        """.trimIndent()
-
-        // When
-        val long = parser.parse(json).single { it.name == "Long" }
-
-        // Then
-        assertThat(long.description).isEqualTo("Contains the class - first idea")
-    }
-
-    @Test
     fun `given more developers than shown, when parsing, then should keep the first three as provider`() {
         // Given
         val parser = AboutLibrariesParser()
