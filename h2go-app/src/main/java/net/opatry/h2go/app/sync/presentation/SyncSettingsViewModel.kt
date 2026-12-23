@@ -52,6 +52,8 @@ sealed interface SyncSettingsUiState {
         val lastSyncedAt: Instant?,
         val pendingCount: Int = 0,
         val isBusy: Boolean = false,
+        /** A sync is running: the refresh icon turns, and another sync is not started. */
+        val isSyncing: Boolean = false,
         val isAccountChangePending: Boolean = false,
         val failure: SyncSettingsFailure? = null,
     ) : SyncSettingsUiState {
@@ -109,6 +111,7 @@ class SyncSettingsViewModel(
                         lastSyncedAt = status.lastSyncedAt,
                         pendingCount = status.pendingCount,
                         isBusy = current?.isBusy ?: false,
+                        isSyncing = current?.isSyncing ?: false,
                         isAccountChangePending = current?.isAccountChangePending ?: false,
                         failure = current?.failure,
                     )
@@ -140,7 +143,7 @@ class SyncSettingsViewModel(
         updateReady { it.copy(isBusy = true, failure = null) }
         when (val result = signInToSync(idToken, confirmAccountChange)) {
             SignInResult.SignedIn -> {
-                updateReady { it.copy(isBusy = false, isAccountChangePending = false) }
+                updateReady { it.copy(isBusy = false, isAccountChangePending = false, isSyncing = true) }
                 syncAndReport()
             }
 
@@ -163,11 +166,11 @@ class SyncSettingsViewModel(
         viewModelScope.launch { signOutOfSync() }
     }
 
+    /** Starts a sync now, unless one is already running. */
     fun syncNow() {
-        viewModelScope.launch {
-            updateReady { it.copy(isBusy = true, failure = null) }
-            syncAndReport()
-        }
+        if ((_uiState.value as? SyncSettingsUiState.Ready)?.isSyncing == true) return
+        updateReady { it.copy(isBusy = true, isSyncing = true, failure = null) }
+        viewModelScope.launch { syncAndReport() }
     }
 
     fun deleteSyncedData() {
@@ -189,12 +192,12 @@ class SyncSettingsViewModel(
     private suspend fun syncAndReport() {
         when (val result = runSync()) {
             is SyncResult.Synced -> {
-                updateReady { it.copy(isBusy = false) }
+                updateReady { it.copy(isBusy = false, isSyncing = false) }
             }
 
             is SyncResult.Failed -> {
                 logger.nonFatal(result.exception, "sync now")
-                updateReady { it.copy(isBusy = false, failure = SyncSettingsFailure.Sync) }
+                updateReady { it.copy(isBusy = false, isSyncing = false, failure = SyncSettingsFailure.Sync) }
             }
         }
     }

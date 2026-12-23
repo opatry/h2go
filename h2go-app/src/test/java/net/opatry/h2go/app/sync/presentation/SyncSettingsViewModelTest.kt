@@ -243,6 +243,24 @@ class SyncSettingsViewModelTest {
     }
 
     @Test
+    fun `given a sync is running, when syncing again, then no second sync starts`() = runTest {
+        // Given
+        accounts.signedIn()
+        val viewModel = viewModel()
+        viewModel.loadSyncStatus()
+        advanceUntilIdle()
+
+        // When
+        viewModel.syncNow()
+        viewModel.syncNow()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(remote.pulls).isEqualTo(1)
+        assertThat((viewModel.uiState.value as SyncSettingsUiState.Ready).isSyncing).isFalse()
+    }
+
+    @Test
     fun `given the synced data deleted, when deleting, then should be signed out without failure`() = runTest {
         // Given
         accounts.signedIn()

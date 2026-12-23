@@ -46,6 +46,7 @@ import kotlin.time.Instant
  */
 class FakeSyncRemote : SyncRemote {
     var failure: Exception? = null
+    var pulls = 0
     var remoteFormatVersion: Int? = null
     val days = mutableMapOf<LocalDate, SyncedDay>()
     var settings: SyncedSettings? = null
@@ -66,6 +67,7 @@ class FakeSyncRemote : SyncRemote {
     }
 
     override suspend fun pull(cursor: Long): PullResult {
+        pulls++
         checkAccess()
         val changedDays = days.filterKeys { changedAt.getOrElse(it) { 0L } > cursor }.values.toList()
         val changedSettings = settings.takeIf { settingsChangedAt > cursor }
