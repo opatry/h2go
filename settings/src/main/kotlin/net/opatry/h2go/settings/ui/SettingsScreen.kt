@@ -26,14 +26,11 @@ package net.opatry.h2go.settings.ui
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
@@ -106,11 +103,11 @@ import net.opatry.lucideicons.Copy
 import net.opatry.lucideicons.Copyright
 import net.opatry.lucideicons.ExternalLink
 import net.opatry.lucideicons.GlassWater
+import net.opatry.lucideicons.Grid2x2Plus
 import net.opatry.lucideicons.Info
 import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.Monitor
 import net.opatry.lucideicons.Moon
-import net.opatry.lucideicons.Plus
 import net.opatry.lucideicons.Ruler
 import net.opatry.lucideicons.Shield
 import net.opatry.lucideicons.Sun
@@ -350,24 +347,15 @@ private fun SettingsContent(
                     onClick = { onShowSheet(SettingsSheet.Theme) },
                 )
             }
-        }
-
-        // Leaves once the widget is placed: it has nothing left to offer.
-        AnimatedVisibility(
-            visible = ready.canAddWidget,
-            enter = fadeIn(tween(H2GoMotion.SHORT)) + expandVertically(tween(H2GoMotion.SHORT)),
-            exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkVertically(tween(H2GoMotion.SHORT)),
-        ) {
-            H2GoListGroup(title = stringResource(R.string.settings_home_screen)) {
-                row { shapes ->
-                    SettingsItem(
-                        icon = LucideIcons.Plus,
-                        title = stringResource(R.string.settings_widget_add),
-                        supporting = stringResource(R.string.settings_widget_missing),
-                        shapes = shapes,
-                        onClick = onAddWidget,
-                    )
-                }
+            // Leaves once the widget is placed: it has nothing left to offer.
+            row(visible = ready.canAddWidget) { shapes ->
+                SettingsItem(
+                    icon = LucideIcons.Grid2x2Plus,
+                    title = stringResource(R.string.settings_widget_add),
+                    supporting = stringResource(R.string.settings_widget_missing),
+                    shapes = shapes,
+                    onClick = onAddWidget,
+                )
             }
         }
 
