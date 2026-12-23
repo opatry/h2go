@@ -28,7 +28,7 @@ The data on your phone is not touched. You can also delete synced data from the 
 
 <div class="delete-account-actions">
   <button id="delete-sign-in" class="button" type="button" hidden><span class="button-icon">{% include lucide-icon-log-in.svg %}</span>Sign in with Google</button>
-  <button id="delete-confirm" class="button button-danger" type="button" hidden><span class="button-icon">{% include lucide-icon-trash-2.svg %}</span>Delete synced data and account</button>
+  <button id="delete-confirm" class="button button-danger" type="button" hidden><span class="button-icon">{% include lucide-icon-database-x.svg %}</span>Delete synced data and account</button>
   <button id="delete-sign-out" class="button button-secondary" type="button" hidden><span class="button-icon">{% include lucide-icon-log-out.svg %}</span>Sign out</button>
 </div>
 
