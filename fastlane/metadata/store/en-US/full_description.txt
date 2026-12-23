@@ -15,6 +15,9 @@ Gentle reminders
 If you haven’t logged a glass for a while, H₂Go! gives you a nudge. You choose how often, or turn reminders off.
 
 See how you’re doing
+Encouragement on the way
+A short, friendly message on Today keeps you going through the day.
+
 Simple charts show your consumption over the weeks and months, next to your goal. Forgot a glass yesterday? You can still add it.
 
 Simple by design

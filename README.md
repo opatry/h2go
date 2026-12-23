@@ -12,7 +12,7 @@
 
 **Your minimalist companion for daily water tracking.**
 
-Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, and supportive. Just one tap to log your water, right from the app or your home screen.
+Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, and supportive. One tap adds each glass you drink.
 
 <div align="center">
 <img src="fastlane/metadata/store/en-US/images/phoneScreenshots/1_today.png" width="19%" alt="Today: glasses logged, progress and the add button">
