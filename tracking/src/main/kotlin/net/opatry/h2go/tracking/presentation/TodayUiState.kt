@@ -43,6 +43,8 @@ sealed interface TodayUiState {
         val isFarInPast: Boolean = false,
         /** Encouragement under the progress, null for a past day or when there is nothing to say. */
         val motivation: TodayMotivation? = null,
+        /** The sheet offering the home screen widget is open. */
+        val isWidgetSuggested: Boolean = false,
     ) : TodayUiState {
         /** Progress towards the target, from 0 to 1. Stays at 1 past the target. */
         val waterLevel: Float get() = (consumedVolume.toFloat() / target).coerceAtMost(1f)

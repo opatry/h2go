@@ -26,6 +26,7 @@ import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import net.opatry.h2go.tracking.data.DailyRecordDao
 import net.opatry.h2go.tracking.data.DailyRecordRepositoryImpl
+import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import org.junit.jupiter.api.Test
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.test.verify.definition
@@ -38,7 +39,7 @@ class TrackingModuleTest {
     @Test
     fun `verify tracking module`() {
         trackingModule.verify(
-            extraTypes = listOf(UserPreferencesRepository::class, AppLogger::class),
+            extraTypes = listOf(UserPreferencesRepository::class, AppLogger::class, HomeScreenWidget::class),
             injections = injectedParameters(
                 definition<DailyRecordRepositoryImpl>(DailyRecordDao::class),
             )

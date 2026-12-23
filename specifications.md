@@ -130,6 +130,11 @@ Full reference: `design/brand.html`.
         *   The widget has a "Remove" button (-) to remove one glass of water.
         *   The widget UI updates immediately after a glass is added or removed, whether the action originated from the widget or the app.
 
+*   **FS-4.3: Discover Widget:** As a user, I want to learn that the widget exists.
+    *   **Acceptance Criteria:**
+        *   Settings has an "Add the widget" row, hidden when the launcher cannot pin widgets.
+        *   A bottom sheet offers it once, after a glass is added in the app, when glasses were logged on 3 distinct days and no widget is placed. It waits for a later glass when the added one reaches the target.
+
 ### Epic 5: Settings & Notifications
 
 *   **FS-5.1: Access Settings:** As a user, I want to easily access a settings screen from the main dashboard to change my preferences at any time.

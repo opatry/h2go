@@ -99,6 +99,7 @@ import net.opatry.h2go.tracking.ui.component.GlassGridState
 import net.opatry.h2go.tracking.ui.component.GlassIcon
 import net.opatry.h2go.tracking.ui.component.MotivationLine
 import net.opatry.h2go.tracking.ui.component.WaterBackground
+import net.opatry.h2go.tracking.ui.component.WidgetSuggestionSheet
 import net.opatry.h2go.tracking.ui.component.withDraining
 import net.opatry.lucideicons.ChartColumn
 import net.opatry.lucideicons.LucideIcons
@@ -139,6 +140,8 @@ fun TodayScreen(
         onOpenHistory = onOpenHistory,
         onOpenSettings = onOpenSettings,
         snackbarHostState = snackbarHostState,
+        onAddWidget = viewModel::addWidget,
+        onDismissWidgetSuggestion = viewModel::dismissWidgetSuggestion,
     )
 }
 
@@ -151,7 +154,12 @@ internal fun TodayScreen(
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onAddWidget: () -> Unit = {},
+    onDismissWidgetSuggestion: () -> Unit = {},
 ) {
+    if ((uiState as? TodayUiState.Ready)?.isWidgetSuggested == true) {
+        WidgetSuggestionSheet(onAdd = onAddWidget, onDismiss = onDismissWidgetSuggestion)
+    }
     DayScreen(
         uiState = uiState,
         showDate = true,

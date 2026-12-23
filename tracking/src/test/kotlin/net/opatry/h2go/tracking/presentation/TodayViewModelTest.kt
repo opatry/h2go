@@ -41,7 +41,9 @@ import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
+import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
+import net.opatry.h2go.tracking.fake.FakeHomeScreenWidget
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.tracking.fake.aUserPreferences
 import net.opatry.test.util.MainDispatcherExtension
@@ -54,6 +56,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 /** Following the date never ends, so tests use `runCurrent()` and stop it when done: the scheduler is never idle. */
@@ -64,6 +67,7 @@ class TodayViewModelTest {
     private val records = FakeDailyRecordRepository()
     private val logger = RecordingAppLogger()
     private var timeAsleep = Duration.ZERO
+    private val widget = FakeHomeScreenWidget()
     private val viewModels = mutableListOf<TodayViewModel>()
 
     private fun runViewModelTest(testBody: suspend TestScope.() -> Unit) = runTest {
@@ -94,6 +98,8 @@ class TodayViewModelTest {
             ),
             addGlassUseCase = AddGlassUseCase(records, preferences, clock),
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
+            suggestWidgetUseCase = SuggestWidgetUseCase(widget, records, preferences),
+            homeScreenWidget = widget,
             logger = logger,
         ).also(viewModels::add)
     }
@@ -474,5 +480,110 @@ class TodayViewModelTest {
         // Then
         assertThat(events).containsExactly(TodayEvent.EditedFarInPast)
         assertThat(viewModel.ready.consumedVolume).isEqualTo(0)
+    }
+
+    private suspend fun logOnTwoPastDays() = listOf(19, 20).forEach { day ->
+        records.addGlass(
+            LocalDate(2026, 12, day),
+            target = 2000,
+            unit = VolumeUnit.Milliliter,
+            glass = Glass("past-$day", 250, VolumeUnit.Milliliter, Instant.parse("2026-12-20T10:00:00Z")),
+        )
+    }
+
+    private fun TestScope.addGlassAndWait(viewModel: TodayViewModel) {
+        viewModel.addGlass()
+        advanceTimeBy(2.seconds)
+        runCurrent()
+    }
+
+    @Test
+    fun `given glasses on two past days, when adding one today, then should offer the widget after a moment`() =
+        runViewModelTest {
+            // Given
+            logOnTwoPastDays()
+            val viewModel = createViewModel()
+            viewModel.loadToday()
+            runCurrent()
+
+            // When
+            viewModel.addGlass()
+            runCurrent()
+            val beforeDelay = viewModel.ready.isWidgetSuggested
+            advanceTimeBy(2.seconds)
+            runCurrent()
+
+            // Then
+            assertThat(beforeDelay).isFalse()
+            assertThat(viewModel.ready.isWidgetSuggested).isTrue()
+            assertThat(logger.events.map { it.name }).contains("widget_suggested")
+        }
+
+    @Test
+    fun `given two glasses added in a row, when waiting, then should offer the widget`() = runViewModelTest {
+        // Given
+        logOnTwoPastDays()
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+
+        // When
+        viewModel.addGlass()
+        runCurrent()
+        addGlassAndWait(viewModel)
+
+        // Then
+        assertThat(viewModel.ready.isWidgetSuggested).isTrue()
+    }
+
+    @Test
+    fun `given the widget offered, when dismissing it, then should close the offer`() = runViewModelTest {
+        // Given
+        logOnTwoPastDays()
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+        addGlassAndWait(viewModel)
+
+        // When
+        viewModel.dismissWidgetSuggestion()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.isWidgetSuggested).isFalse()
+        assertThat(widget.pinRequests).isZero()
+    }
+
+    @Test
+    fun `given the widget offered, when accepting it, then should ask the launcher to pin it`() = runViewModelTest {
+        // Given
+        logOnTwoPastDays()
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+        addGlassAndWait(viewModel)
+
+        // When
+        viewModel.addWidget()
+        runCurrent()
+
+        // Then
+        assertThat(viewModel.ready.isWidgetSuggested).isFalse()
+        assertThat(widget.pinRequests).isEqualTo(1)
+    }
+
+    @Test
+    fun `given a past day shown, when adding a glass to it, then should not offer the widget`() = runViewModelTest {
+        // Given
+        logOnTwoPastDays()
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 18))
+        runCurrent()
+
+        // When
+        addGlassAndWait(viewModel)
+
+        // Then
+        assertThat(viewModel.ready.isWidgetSuggested).isFalse()
     }
 }

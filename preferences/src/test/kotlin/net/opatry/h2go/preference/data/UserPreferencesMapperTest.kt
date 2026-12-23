@@ -26,6 +26,7 @@ import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.VolumeUnit
 import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
@@ -99,5 +100,24 @@ class UserPreferencesMapperTest {
         assertThat(result.volumeUnit).isEqualTo(volumeUnitStr)
         assertThat(result.areNotificationsEnabled).isEqualTo(areNotificationsEnabled)
         assertThat(result.notificationFrequencyInHours).isEqualTo(3)
+    }
+
+    @Test
+    fun `given the widget already offered, when mapping both ways, then should keep it`() {
+        // Given
+        val entity = UserPreferencesEntity(
+            dailyTarget = 2000,
+            glassVolume = 250,
+            volumeUnit = "Milliliter",
+            areNotificationsEnabled = false,
+            notificationFrequencyInHours = 2,
+            isWidgetSuggestionDone = true,
+        )
+
+        // When
+        val result = mapper.toEntity(mapper.toDomain(entity))
+
+        // Then
+        assertThat(result).isEqualTo(entity)
     }
 }

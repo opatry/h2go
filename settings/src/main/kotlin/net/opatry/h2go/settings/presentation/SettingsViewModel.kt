@@ -25,8 +25,11 @@ package net.opatry.h2go.settings.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
@@ -39,6 +42,7 @@ import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.withVolumeUnit
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
+import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import kotlin.time.Duration.Companion.hours
 
 @Suppress("TooManyFunctions")
@@ -46,13 +50,20 @@ class SettingsViewModel(
     private val observeUserPreferencesUseCase: ObserveUserPreferencesUseCase,
     private val applyPreferencesUseCase: ApplyPreferencesUseCase,
     private val notificationPermission: NotificationPermission,
+    private val homeScreenWidget: HomeScreenWidget,
     private val logger: AppLogger,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SettingsUiState>(SettingsUiState.Idle)
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
+    private val _events = MutableSharedFlow<SettingsEvent>(extraBufferCapacity = 1)
+    val events: SharedFlow<SettingsEvent> = _events.asSharedFlow()
+
     private var observeJob: Job? = null
+
+    // The system dialog was opened: the widget showing up afterwards is worth telling.
+    private var isAddingWidget = false
 
     /** Starts following the stored preferences. Calling it again while following does nothing. */
     fun loadSettings() {
@@ -62,6 +73,7 @@ class SettingsViewModel(
                 _uiState.value = SettingsUiState.Ready(
                     preferences = preferences,
                     isReminderBlocked = isReminderBlocked(preferences),
+                    widget = widgetStatus(),
                 )
             }
         }
@@ -76,6 +88,24 @@ class SettingsViewModel(
                 state
             }
         }
+    }
+
+    /** Re-reads the home screen, for when the user comes back from the dialog or the launcher. */
+    fun refreshWidgetStatus() {
+        val status = widgetStatus()
+        _uiState.update { state ->
+            if (state is SettingsUiState.Ready) state.copy(widget = status) else state
+        }
+        if (isAddingWidget && status == WidgetStatus.Placed) {
+            isAddingWidget = false
+            viewModelScope.launch { _events.emit(SettingsEvent.WidgetAdded) }
+        }
+    }
+
+    fun addWidget() {
+        isAddingWidget = widgetStatus() == WidgetStatus.Missing
+        homeScreenWidget.requestPin()
+        logger.event("widget_pin_requested", mapOf("from" to "settings"))
     }
 
     fun updateVolumeUnit(choice: VolumeUnitChoice) = savePreferences { it.withVolumeUnit(choice.toDomain()) }
@@ -102,6 +132,12 @@ class SettingsViewModel(
 
     fun updateThemeMode(choice: ThemeChoice) = savePreferences {
         it.copy(themeMode = choice.toDomain())
+    }
+
+    private fun widgetStatus() = when {
+        !homeScreenWidget.isPinningSupported() -> WidgetStatus.Unsupported
+        homeScreenWidget.isPlaced() -> WidgetStatus.Placed
+        else -> WidgetStatus.Missing
     }
 
     private fun isReminderBlocked(preferences: UserPreferences) =
