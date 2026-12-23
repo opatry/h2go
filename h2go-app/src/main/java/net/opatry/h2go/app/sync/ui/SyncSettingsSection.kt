@@ -68,6 +68,7 @@ import net.opatry.h2go.designsystem.H2GoTheme
 import net.opatry.h2go.designsystem.component.H2GoBottomSheet
 import net.opatry.h2go.designsystem.component.H2GoListGroup
 import net.opatry.h2go.designsystem.component.h2goListItemColors
+import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.lucideicons.LogOut
 import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.RefreshCw
@@ -86,6 +87,7 @@ fun SyncSettingsSection(viewModel: SyncSettingsViewModel = koinViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val tokenProvider: GoogleIdTokenProvider = koinInject()
+    val logger: AppLogger = koinInject()
 
     LaunchedEffect(Unit) {
         viewModel.loadSyncStatus()
@@ -93,7 +95,10 @@ fun SyncSettingsSection(viewModel: SyncSettingsViewModel = koinViewModel()) {
 
     SyncSettingsContent(
         uiState = uiState,
-        onSignIn = { viewModel.signIn({ tokenProvider.requestIdToken(context) }) },
+        onSignIn = {
+            logger.event("sync_sign_in_tapped")
+            viewModel.signIn({ tokenProvider.requestIdToken(context) })
+        },
         onConfirmAccountChange = {
             viewModel.signIn({ tokenProvider.requestIdToken(context) }, confirmAccountChange = true)
         },
@@ -117,6 +122,10 @@ internal fun SyncSettingsContent(
 ) {
     var isDetailsOpen by rememberSaveable { mutableStateOf(false) }
     var isDeleteAsked by rememberSaveable { mutableStateOf(false) }
+    val logger: AppLogger = koinInject()
+    LaunchedEffect(isDetailsOpen) {
+        if (isDetailsOpen) logger.event("sync_details_shown")
+    }
     // Relative times ("il y a 1 minute") go stale on their own: the clock is read again while the screen is shown.
     var now by remember { mutableStateOf(Clock.System.now()) }
     LaunchedEffect(Unit) {
@@ -135,6 +144,7 @@ internal fun SyncSettingsContent(
                 onSignIn = onSignIn,
                 now = now,
                 onOpenDetails = {
+                    logger.event("sync_details_requested", mapOf("signed_in" to "true"))
                     now = Clock.System.now()
                     isDetailsOpen = true
                 },
@@ -161,6 +171,8 @@ internal fun SyncSettingsContent(
                 now = now,
                 onSignOut = {
                     close()
+                    // The sheet leaves the composition as soon as the account is gone, before it reports being dismissed.
+                    isDetailsOpen = false
                     onSignOut()
                 },
                 onDeleteSyncedData = {

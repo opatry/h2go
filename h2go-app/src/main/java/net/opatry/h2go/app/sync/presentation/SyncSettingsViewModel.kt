@@ -104,6 +104,10 @@ class SyncSettingsViewModel(
         if (observeJob != null) return
         observeJob = viewModelScope.launch {
             observeSyncStatus().collect { status ->
+                val wasSignedIn = (_uiState.value as? SyncSettingsUiState.Ready)?.signedInAs != null
+                if (wasSignedIn != (status.account != null)) {
+                    logger.event("sync_account_state", mapOf("signed_in" to (status.account != null).toString()))
+                }
                 _uiState.update { state ->
                     val current = state as? SyncSettingsUiState.Ready
                     SyncSettingsUiState.Ready(
@@ -126,9 +130,14 @@ class SyncSettingsViewModel(
      */
     fun signIn(requestIdToken: suspend () -> String?, confirmAccountChange: Boolean = false) {
         viewModelScope.launch {
+            logger.event("sync_sign_in_requested")
             try {
                 val idToken = requestIdToken()
-                if (idToken != null) signInWith(idToken, confirmAccountChange)
+                if (idToken == null) {
+                    logger.event("sync_sign_in_cancelled")
+                } else {
+                    signInWith(idToken, confirmAccountChange)
+                }
             } catch (exception: SyncException.NoAccountAvailable) {
                 logger.nonFatal(exception, "sync sign-in")
                 updateReady { it.copy(failure = SyncSettingsFailure.NoAccount) }
@@ -143,11 +152,13 @@ class SyncSettingsViewModel(
         updateReady { it.copy(isBusy = true, failure = null) }
         when (val result = signInToSync(idToken, confirmAccountChange)) {
             SignInResult.SignedIn -> {
+                logger.event("sync_sign_in_result", mapOf("result" to "signed_in"))
                 updateReady { it.copy(isBusy = false, isAccountChangePending = false, isSyncing = true) }
                 syncAndReport()
             }
 
             SignInResult.DifferentAccount -> {
+                logger.event("sync_sign_in_result", mapOf("result" to "different_account"))
                 updateReady { it.copy(isBusy = false, isAccountChangePending = true) }
             }
 
