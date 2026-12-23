@@ -18,6 +18,7 @@ const VERSION_LINE = /lucide-static v([\d.]+)/;
 // inside painted: the "on" state of a toggle. The other variants are weights of the same SVG, see STROKE_WIDTH.
 const ICONS = {
   "glass-water": "GlassWater",
+  "grid-2x2-plus": "Grid2x2Plus",
   droplet: "Droplet",
   plus: "Plus",
   minus: "Minus",

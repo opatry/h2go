@@ -47,7 +47,6 @@
     <string name="credits_title">Credits</string>
     <string name="settings_reminders_schedule">Schedule</string>
     <string name="settings_reminders_change">Change</string>
-    <string name="settings_home_screen">Home screen</string>
     <string name="settings_widget_add">Add the widget</string>
     <string name="settings_widget_missing">Log a glass without opening the app</string>
     <string name="settings_widget_added">Widget added to your home screen</string>
