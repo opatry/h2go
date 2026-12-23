@@ -14,7 +14,7 @@ Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, a
 - **Historical Insights:** Visualize your consistency with daily, weekly, and monthly charts.
 - **Full Personalization:** Customize your daily goals, glass size, and units (ml/oz).
 - **Smart Reminders:** Get gentle nudges when it's time to drink.
-- **Data Backup & Restore:** Never lose your progress (via Google Drive).
+- **Optional Cloud Sync:** Restore your progress on a new phone, with your Google account.
 
 ## 🛠️  Tech stack
 
