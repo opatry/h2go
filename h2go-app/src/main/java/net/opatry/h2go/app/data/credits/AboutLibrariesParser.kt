@@ -41,6 +41,7 @@ import net.opatry.h2go.settings.domain.License
 class AboutLibrariesParser {
 
     fun parse(json: String): List<Library> {
+        requireLicensesDeclared(json)
         val libs = Libs.Builder()
             .withJson(dropIncompleteLibraries(json))
             .build()
@@ -61,6 +62,21 @@ class AboutLibrariesParser {
             )
         }
         return generated + handCredited
+    }
+
+    // The core parser silently drops a library whose license is missing from the blob: fail instead, so the license gets listed.
+    private fun requireLicensesDeclared(json: String) {
+        val root = Json.parseToJsonElement(json).jsonObject
+        val declared = root["licenses"]?.let { it as? JsonObject }?.keys.orEmpty()
+        root["libraries"]?.jsonArray?.filterIsInstance<JsonObject>()?.forEach { library ->
+            val name = library.string("name") ?: library.string("uniqueId")
+            (library["licenses"] as? JsonArray).orEmpty().forEach { hash ->
+                val key = (hash as? JsonPrimitive)?.contentOrNull
+                check(key != null && key in declared) {
+                    "License '$key' of '$name' is not declared in aboutlibraries.json: add it to license_config"
+                }
+            }
+        }
     }
 
     // The core parser aborts the whole blob when one row lacks a name or an id, so incomplete rows are dropped first.

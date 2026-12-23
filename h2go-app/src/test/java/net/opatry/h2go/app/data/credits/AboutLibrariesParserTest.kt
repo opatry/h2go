@@ -75,7 +75,7 @@ class AboutLibrariesParserTest {
               "website": " ",
               "organization": { "name": " " },
               "developers": [{ "name": " " }, {}],
-              "licenses": ["Unknown-License", "Other"]
+              "licenses": ["Other"]
             }
           ],
           "licenses": {
@@ -141,7 +141,7 @@ class AboutLibrariesParserTest {
     }
 
     @Test
-    fun `given a bare row, when parsing, then should fall back to defaults and drop licenses missing from the blob`() {
+    fun `given a bare row, when parsing, then should fall back to defaults and keep the declared licenses`() {
         // Given
         val parser = AboutLibrariesParser()
 
@@ -234,6 +234,108 @@ class AboutLibrariesParserTest {
         // Then
         assertThat(names).contains("Ok")
         assertThat(names).doesNotContain("not a library")
+    }
+
+    @Test
+    fun `given a license missing from the blob, when parsing, then should fail naming the license`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:lib", "name": "Lib", "licenses": ["Unlisted-License"] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val error = runCatching { parser.parse(json) }.exceptionOrNull()
+
+        // Then
+        assertThat(error).isInstanceOf(IllegalStateException::class.java)
+        assertThat(error).hasMessageContaining("Unlisted-License")
+        assertThat(error).hasMessageContaining("Lib")
+    }
+
+    @Test
+    fun `given a blob without a licenses map, when a library names a license, then should fail naming the license`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:lib", "name": "Lib", "licenses": ["Apache-2.0"] }
+              ]
+            }
+        """.trimIndent()
+
+        // When
+        val error = runCatching { parser.parse(json) }.exceptionOrNull()
+
+        // Then
+        assertThat(error).isInstanceOf(IllegalStateException::class.java)
+        assertThat(error).hasMessageContaining("Apache-2.0")
+    }
+
+    @Test
+    fun `given a library without a name, when a license is missing, then should name it by its unique id`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:unnamed", "licenses": ["Unlisted-License"] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val error = runCatching { parser.parse(json) }.exceptionOrNull()
+
+        // Then
+        assertThat(error).hasMessageContaining("dev.example:unnamed")
+    }
+
+    @Test
+    fun `given a library without a licenses list, when parsing, then should keep it`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:bare", "name": "Bare" }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val names = parser.parse(json).map { it.name }
+
+        // Then
+        assertThat(names).contains("Bare")
+    }
+
+    @Test
+    fun `given a license entry that is not a hash, when parsing, then should fail`() {
+        // Given
+        val parser = AboutLibrariesParser()
+        val json = """
+            {
+              "libraries": [
+                { "uniqueId": "dev.example:lib", "name": "Lib", "licenses": [{ "name": "Apache" }] }
+              ],
+              "licenses": {}
+            }
+        """.trimIndent()
+
+        // When
+        val error = runCatching { parser.parse(json) }.exceptionOrNull()
+
+        // Then
+        assertThat(error).isInstanceOf(IllegalStateException::class.java)
     }
 
     @Test
