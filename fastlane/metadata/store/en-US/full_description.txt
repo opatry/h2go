@@ -18,7 +18,10 @@ See how you’re doing
 Simple charts show your consumption over the weeks and months, next to your goal. Forgot a glass yesterday? You can still add it.
 
 Simple by design
-No account to create. Light and dark themes.
+No account needed. Light and dark themes.
+
+Back up with your Google account (optional)
+Sign in to keep your history and settings in sync across your phones, and restore them on a new one. Logging a glass works offline; it syncs once you are back online.
 
 H₂Go! is open source. Read the code or share your ideas on GitHub:
 https://github.com/opatry/h2go
