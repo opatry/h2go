@@ -34,6 +34,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import net.opatry.h2go.app.di.appModule
+import net.opatry.h2go.app.di.firebaseModule
 import net.opatry.h2go.di.databaseTestModule
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
@@ -61,6 +62,7 @@ class MainNavigationTest {
             onboardingModule,
             trackingModule,
             settingsModule,
+            firebaseModule,
             appModule,
         )
     )
