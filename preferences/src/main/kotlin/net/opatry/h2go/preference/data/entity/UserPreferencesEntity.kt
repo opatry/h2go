@@ -40,4 +40,6 @@ data class UserPreferencesEntity(
     val reminderEndHour: Int = 22,
     @ColumnInfo(defaultValue = "'System'")
     val themeMode: String = "System",
+    @ColumnInfo(defaultValue = "0")
+    val isWidgetSuggestionDone: Boolean = false,
 )

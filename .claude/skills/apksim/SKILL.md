@@ -1,6 +1,6 @@
 ---
 name: apksim
-description: Reference for running the H2Go debug APK in apksim, a native emulator-free Android runtime installed with the android CLI. Covers what it can and cannot do, launch flags, driving a running instance (screenshot, tap, key, view dump, logcat), exposing it to adb, and running several instances in parallel without collisions.
+description: Reference for running the H2Go debug APK in apksim, a native emulator-free Android runtime installed with the android CLI. Covers what it can and cannot do, launch flags, driving a running instance (screenshot, tap, key, view dump, logcat), exposing it to adb, and running several instances in parallel without collisions. Use first whenever the app has to be looked at or driven, before any emulator or device.
 ---
 
 # apksim
@@ -11,9 +11,9 @@ Invoke through the `android` CLI as `android apksim`. Examples set `ANDROID_CLI_
 
 ## When to use it
 
-Good for a quick, device-free check of a debug build: onboarding, the Today screen, settings, and multi-step tap flows.
+The default for looking at the app (see "Checking the UI" in `CLAUDE.md`): onboarding, the Today screen, settings, and multi-step tap flows.
 
-Not tested on H2Go: the home screen widget, notifications, intents, the IME, and real-device performance. Use an emulator or a device for those.
+Not for: the home screen widget, notifications, intents, the IME, and real-device performance. Its launcher cannot pin widgets, so what offers the widget (the Settings row and the sheet on Today) is hidden there. Use a device or an existing emulator for those, as "Checking the UI" in `CLAUDE.md` says.
 
 ## Capabilities
 
@@ -21,10 +21,11 @@ Verified on H2Go with the debug build (`net.opatry.h2go.debug`):
 - Launches the app to its first screen in about 0.2 s after the launch (`activityIdle ... 230 ms`); a fresh run (`--fresh`) starts at onboarding.
 - Screenshots (`screenshot`), view-tree dump (`ctl dump-views`, JSON), and input state (`input state`).
 - Taps (`input tap X Y`) reach the app: the onboarding "Continue" button at (540, 2260) moved to the preferences screen. A tap reports `handled=3/3` when consumed.
+- A vertical `input swipe` scrolls Settings; the top bar settings icon opens it.
 - `ctl quit` ends the run cleanly (exit 0); `--timeout` ends it with exit 124.
 - `adbd --instance NAME --headless --no-register --port N` starts and listens; `--no-register` keeps it off the shared adb server.
 
-Not measured: more than one concurrent instance on H2Go, RAM/CPU per instance, `swipe`, `key`, `text`, `logcat`, and `adbd` attached to `adb`.
+Not measured: more than one concurrent instance on H2Go, RAM/CPU per instance, `key`, `text`, `logcat`, and `adbd` attached to `adb`.
 
 ## Build
 

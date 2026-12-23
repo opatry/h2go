@@ -26,6 +26,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -45,20 +46,28 @@ import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.DayProgress
 import net.opatry.h2go.tracking.domain.DrinkingAdvice
+import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
+import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.domain.isFarInThePast
 import net.opatry.h2go.tracking.domain.motivationFor
+import kotlin.time.Duration.Companion.seconds
+
+private val WidgetSuggestionDelay = 1.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LongParameterList", "TooManyFunctions") // one use case or port per action of the screen
 class TodayViewModel(
     private val observeCurrentDateUseCase: ObserveCurrentDateUseCase,
     private val observeDayUseCase: ObserveDayUseCase,
     private val observeDrinkingAdviceUseCase: ObserveDrinkingAdviceUseCase,
     private val addGlassUseCase: AddGlassUseCase,
     private val removeGlassUseCase: RemoveGlassUseCase,
+    private val suggestWidgetUseCase: SuggestWidgetUseCase,
+    private val homeScreenWidget: HomeScreenWidget,
     private val logger: AppLogger,
 ) : ViewModel() {
 
@@ -69,6 +78,8 @@ class TodayViewModel(
     val events: SharedFlow<TodayEvent> = _events.asSharedFlow()
 
     private var observeJob: Job? = null
+    private var suggestionJob: Job? = null
+    private val isWidgetSuggested = MutableStateFlow(false)
 
     /** Follows the current day. Call it each time the screen resumes: the date may have changed in between. */
     fun loadToday() {
@@ -96,7 +107,18 @@ class TodayViewModel(
             addGlassUseCase(state.date)
             logger.event("glass_added")
             if (state.isFarInPast) _events.emit(TodayEvent.EditedFarInPast)
+            if (!state.showsNavigation) suggestWidgetLater(state.date)
         }
+    }
+
+    fun addWidget() {
+        isWidgetSuggested.value = false
+        homeScreenWidget.requestPin()
+        logger.event("widget_pin_requested", mapOf("from" to "suggestion"))
+    }
+
+    fun dismissWidgetSuggestion() {
+        isWidgetSuggested.value = false
     }
 
     fun removeGlass(glassId: String) {
@@ -108,6 +130,18 @@ class TodayViewModel(
         }
     }
 
+    // Waits for the glass to fill, and for the last tap of a series.
+    private fun suggestWidgetLater(today: LocalDate) {
+        suggestionJob?.cancel()
+        suggestionJob = viewModelScope.launch {
+            delay(WidgetSuggestionDelay)
+            if (suggestWidgetUseCase(today)) {
+                isWidgetSuggested.value = true
+                logger.event("widget_suggested")
+            }
+        }
+    }
+
     private fun follow(fixedDate: LocalDate?) {
         observeJob?.cancel()
         observeJob = viewModelScope.launch {
@@ -115,8 +149,13 @@ class TodayViewModel(
                 .flatMapLatest { today ->
                     // A future day cannot be shown: it falls back to today.
                     val day = minOf(fixedDate ?: today, today)
-                    combine(observeDayUseCase(day), observeDrinkingAdviceUseCase(day)) { progress, advice ->
+                    combine(
+                        observeDayUseCase(day),
+                        observeDrinkingAdviceUseCase(day),
+                        isWidgetSuggested,
+                    ) { progress, advice, isSuggested ->
                         progress.toUiState(today, isFixed = fixedDate != null, advice = advice)
+                            .copy(isWidgetSuggested = isSuggested)
                     }
                 }
                 .collect { state -> _uiState.value = state }

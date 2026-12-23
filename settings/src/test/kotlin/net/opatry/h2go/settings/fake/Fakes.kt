@@ -33,6 +33,7 @@ import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.DailyRecord
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.Glass
+import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -101,3 +102,18 @@ fun aUserPreferences(
     notificationsFrequency = notificationsFrequency,
     themeMode = themeMode,
 )
+
+class FakeHomeScreenWidget(
+    var isSupported: Boolean = true,
+    var placed: Boolean = false,
+) : HomeScreenWidget {
+    var pinRequests = 0
+
+    override fun isPinningSupported(): Boolean = isSupported
+
+    override fun isPlaced(): Boolean = placed
+
+    override fun requestPin() {
+        pinRequests++
+    }
+}

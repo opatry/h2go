@@ -30,15 +30,27 @@ node tools/lucide/generate-lucide-icons.mjs --check     # list icons stale vs la
 node tools/store/generate.mjs                           # render store graphics and icons, see tools/store/README.md
 ```
 
+## Checking the UI
+
+Take the first of these that can show what changed, and load the `apksim` skill before the second:
+
+1. JVM tests, for logic and state.
+2. apksim, the default for looking at the app: screens, navigation, tap and scroll flows, rotation. No emulator, one command to launch.
+3. A device or an existing emulator, only for what apksim cannot show: the home screen widget and pinning it, notifications, system dialogs, splash, predictive back, animation timing, performance.
+
+**Never create an emulator (AVD) or download a system image. Ask first.** The same goes for a physical device: ask before using one. A running emulator may belong to another session: ask before installing on one you did not start.
+
+Say which one you used, and what was left unchecked.
+
 ## Android CLI
 
 Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of raw `adb` or ad hoc scripts:
 
 - Install and launch a debug build: build with `./gradlew :h2go-app:assembleDebug` (APK at `h2go-app/build/outputs/apk/debug/h2go-app-debug.apk`), then `android install --device=<serial> <apk>` and `android run --device=<serial> --apks=<apk>`. Several devices can be attached at once, so always pass `--device`.
+- The emulator and inspection commands below are for step 3 of "Checking the UI".
 - Emulators: `android emulator list`, then `android emulator start <name>`; it returns once the device is ready, as `emulator-5554`.
 - Inspect a running app: `android layout --device=<serial>` dumps the UI tree as JSON; `android screen capture --device=<serial> -o <file>` saves a PNG. Look at the PNG before acting on it. `--annotate` numbers the elements, and `android screen resolve --screenshot <png> --string "#<n>"` gives the coordinates of element n.
 - Docs: `android docs search "<keywords>"`, then `android docs fetch kb://...`. The first search downloads the knowledge base.
-- Device-free check of a debug build: the `apksim` skill in `.claude/skills/apksim/`. Verified for onboarding and taps; widget and system UI still need an emulator or device.
 - Keep captures out of the repository.
 
 ## Facts that bite

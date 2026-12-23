@@ -95,4 +95,20 @@ class H2GoDatabaseMigrationTest {
         // Then
         assertThat(connection.schema()).isEqualTo(newDatabaseAt(version = 3).schema())
     }
+
+    @Test
+    fun `given preferences in version 4, when migrating to version 5, then should not have offered the widget`() {
+        // Given
+        val connection = newDatabaseAt(version = 4)
+        connection.execSQL(
+            "INSERT INTO user_preferences VALUES (1, 2500, 300, 'Milliliter', 1, 4, 8, 22, 'Dark')"
+        )
+
+        // When
+        H2GoDatabase_AutoMigration_4_5_Impl().migrate(connection)
+
+        // Then
+        assertThat(connection.readAll("SELECT isWidgetSuggestionDone FROM user_preferences"))
+            .containsExactly(listOf("0"))
+    }
 }

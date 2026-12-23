@@ -64,4 +64,8 @@
     <string name="tracking_show_week">Voir cette semaine</string>
     <string name="tracking_advice_rising">Vous avez de l’avance. Rien ne presse, fiez-vous à votre soif.</string>
     <string name="tracking_advice_peak">C’est largement assez pour aujourd’hui. Fiez-vous à votre soif.</string>
+    <string name="tracking_widget_title">En un geste depuis l’écran d’accueil</string>
+    <string name="tracking_widget_body">Ajoutez le widget pour voir votre progression et noter un verre sans ouvrir l’application.</string>
+    <string name="tracking_widget_add">Ajouter le widget</string>
+    <string name="tracking_widget_later">Pas maintenant</string>
 </resources>

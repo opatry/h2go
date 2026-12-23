@@ -119,10 +119,10 @@ To aim a tap, find the target's pixels instead of eyeballing a screenshot: dump
 fingerprint), then tap the center of that band. `uiautomator dump` bounds identify a whole Compose text
 node, not a span inside it — that is how a tap "proving a link is broken" turns out to have missed it.
 
-No device? `small_phone`-style AVDs wedge as `offline` and hold their lock: `pkill -9 -f
-"qemu-system-aarch64 @<avd>"`, then `android emulator start <avd>`. And if adb itself won't start
-(`could not install *smartsocket* listener: Address already in use`), an IDE owns the server — stop
-fighting it and use the device that IDE already has, or wait.
+No device? Prove what apksim can show (see "Checking the UI" in `CLAUDE.md`) and say so; ask before using a
+device. Never create an emulator without asking. If adb will not start
+(`could not install *smartsocket* listener: Address already in use`), an IDE owns the server: use the device
+that IDE already has, or wait.
 
 ## 6. Teardown, and say so
 

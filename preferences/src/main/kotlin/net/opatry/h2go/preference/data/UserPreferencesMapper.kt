@@ -39,6 +39,7 @@ class UserPreferencesMapper {
         notificationsFrequency = entity.notificationFrequencyInHours.hours,
         reminderWindow = ReminderWindow(entity.reminderStartHour, entity.reminderEndHour),
         themeMode = ThemeMode.valueOf(entity.themeMode),
+        isWidgetSuggestionDone = entity.isWidgetSuggestionDone,
     )
 
     fun toEntity(preferences: UserPreferences) = UserPreferencesEntity(
@@ -50,5 +51,6 @@ class UserPreferencesMapper {
         reminderStartHour = preferences.reminderWindow.startHour,
         reminderEndHour = preferences.reminderWindow.endHour,
         themeMode = preferences.themeMode.name,
+        isWidgetSuggestionDone = preferences.isWidgetSuggestionDone,
     )
 }

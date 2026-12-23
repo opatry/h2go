@@ -26,11 +26,14 @@ package net.opatry.h2go.settings.ui
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
@@ -89,6 +92,7 @@ import net.opatry.h2go.designsystem.component.h2goListItemColors
 import net.opatry.h2go.designsystem.component.reminderScheduleText
 import net.opatry.h2go.designsystem.component.volumeText
 import net.opatry.h2go.settings.R
+import net.opatry.h2go.settings.presentation.SettingsEvent
 import net.opatry.h2go.settings.presentation.SettingsUiState
 import net.opatry.h2go.settings.presentation.SettingsViewModel
 import net.opatry.h2go.settings.presentation.ThemeChoice
@@ -106,6 +110,7 @@ import net.opatry.lucideicons.Info
 import net.opatry.lucideicons.LucideIcons
 import net.opatry.lucideicons.Monitor
 import net.opatry.lucideicons.Moon
+import net.opatry.lucideicons.Plus
 import net.opatry.lucideicons.Ruler
 import net.opatry.lucideicons.Shield
 import net.opatry.lucideicons.Sun
@@ -137,13 +142,26 @@ fun SettingsScreen(
     }
     LifecycleResumeEffect(Unit) {
         viewModel.refreshNotificationPermission()
+        viewModel.refreshWidgetStatus()
         onPauseOrDispose {}
+    }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val widgetAddedMessage = stringResource(R.string.settings_widget_added)
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                SettingsEvent.WidgetAdded -> snackbarHostState.showSnackbar(widgetAddedMessage)
+            }
+        }
     }
 
     SettingsScreen(
         uiState = uiState,
         appVersion = appVersion,
         onBack = onBack,
+        onAddWidget = viewModel::addWidget,
+        snackbarHostState = snackbarHostState,
         onDailyTargetStepped = viewModel::stepDailyTarget,
         onGlassVolumeStepped = viewModel::stepGlassVolume,
         onVolumeUnitSelected = viewModel::updateVolumeUnit,
@@ -180,8 +198,9 @@ internal fun SettingsScreen(
     onOpenNotificationSettings: () -> Unit,
     onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
+    onAddWidget: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copiedMessage = stringResource(R.string.settings_version_copied)
     var sheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
@@ -213,6 +232,7 @@ internal fun SettingsScreen(
                         scope.launch { snackbarHostState.showSnackbar(copiedMessage) }
                     },
                     onRemindersChanged = onRemindersChanged,
+                    onAddWidget = onAddWidget,
                     onOpenCredits = onOpenCredits,
                     onOpenPrivacyPolicy = onOpenPrivacyPolicy,
                     onOpenNotificationSettings = onOpenNotificationSettings,
@@ -255,6 +275,7 @@ private fun SettingsContent(
     onShowSheet: (SettingsSheet) -> Unit,
     onCopyVersion: () -> Unit,
     onRemindersChanged: (Boolean) -> Unit,
+    onAddWidget: () -> Unit,
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
@@ -328,6 +349,25 @@ private fun SettingsContent(
                     shapes = shapes,
                     onClick = { onShowSheet(SettingsSheet.Theme) },
                 )
+            }
+        }
+
+        // Leaves once the widget is placed: it has nothing left to offer.
+        AnimatedVisibility(
+            visible = ready.canAddWidget,
+            enter = fadeIn(tween(H2GoMotion.SHORT)) + expandVertically(tween(H2GoMotion.SHORT)),
+            exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkVertically(tween(H2GoMotion.SHORT)),
+        ) {
+            H2GoListGroup(title = stringResource(R.string.settings_home_screen)) {
+                row { shapes ->
+                    SettingsItem(
+                        icon = LucideIcons.Plus,
+                        title = stringResource(R.string.settings_widget_add),
+                        supporting = stringResource(R.string.settings_widget_missing),
+                        shapes = shapes,
+                        onClick = onAddWidget,
+                    )
+                }
             }
         }
 

@@ -32,4 +32,6 @@ data class UserPreferences(
     val notificationsFrequency: Duration,
     val reminderWindow: ReminderWindow = ReminderWindow.Default,
     val themeMode: ThemeMode = ThemeMode.System,
+    /** The home screen widget was offered, or found already placed: it is not offered again. */
+    val isWidgetSuggestionDone: Boolean = false,
 )

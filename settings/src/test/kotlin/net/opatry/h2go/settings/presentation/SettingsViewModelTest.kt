@@ -24,6 +24,9 @@ package net.opatry.h2go.settings.presentation
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -34,6 +37,7 @@ import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.ThemeMode
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.settings.fake.FakeDailyRecordRepository
+import net.opatry.h2go.settings.fake.FakeHomeScreenWidget
 import net.opatry.h2go.settings.fake.FakeNotificationPermission
 import net.opatry.h2go.settings.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.settings.fake.aUserPreferences
@@ -43,6 +47,8 @@ import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -56,6 +62,7 @@ class SettingsViewModelTest {
         permission: FakeNotificationPermission = FakeNotificationPermission(),
         dailyRecordRepository: FakeDailyRecordRepository = FakeDailyRecordRepository(),
         logger: RecordingAppLogger = RecordingAppLogger(),
+        widget: FakeHomeScreenWidget = FakeHomeScreenWidget(),
     ) = SettingsViewModel(
         observeUserPreferencesUseCase = ObserveUserPreferencesUseCase(repository),
         applyPreferencesUseCase = ApplyPreferencesUseCase(
@@ -67,6 +74,7 @@ class SettingsViewModelTest {
             timeZoneProvider = { TimeZone.UTC },
         ),
         notificationPermission = permission,
+        homeScreenWidget = widget,
         logger = logger,
     )
 
@@ -293,5 +301,75 @@ class SettingsViewModelTest {
 
         // Then
         assertThat(viewModel.readyState().preferences).isEqualTo(aUserPreferences())
+    }
+
+    private fun TestScope.eventsOf(viewModel: SettingsViewModel): List<SettingsEvent> {
+        val events = mutableListOf<SettingsEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.events.collect(events::add) }
+        return events
+    }
+
+    @ParameterizedTest
+    @CsvSource("false, false, false", "true, false, true", "true, true, false")
+    fun `given a launcher and a home screen, when loading, then should offer the widget only when it can be added`(
+        isSupported: Boolean,
+        isPlaced: Boolean,
+        expected: Boolean,
+    ) = runTest {
+        // Given
+        val viewModel = createViewModel(
+            FakeUserPreferencesRepository(aUserPreferences()),
+            widget = FakeHomeScreenWidget(isSupported, isPlaced),
+        )
+
+        // When
+        viewModel.loadSettings()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(viewModel.readyState().canAddWidget).isEqualTo(expected)
+    }
+
+    @Test
+    fun `given a widget requested, when coming back with it placed, then should tell it once`() = runTest {
+        // Given
+        val widget = FakeHomeScreenWidget()
+        val logger = RecordingAppLogger()
+        val viewModel = createViewModel(
+            FakeUserPreferencesRepository(aUserPreferences()),
+            widget = widget,
+            logger = logger,
+        )
+        val events = eventsOf(viewModel)
+        viewModel.loadSettings()
+        advanceUntilIdle()
+        viewModel.addWidget()
+
+        // When
+        widget.placed = true
+        viewModel.refreshWidgetStatus()
+        viewModel.refreshWidgetStatus()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(widget.pinRequests).isEqualTo(1)
+        assertThat(viewModel.readyState().canAddWidget).isFalse()
+        assertThat(events).containsExactly(SettingsEvent.WidgetAdded)
+        assertThat(logger.events.map { it.name }).containsExactly("widget_pin_requested")
+    }
+
+    @Test
+    fun `given a widget requested, when coming back without it, then should tell nothing`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository(aUserPreferences()))
+        val events = eventsOf(viewModel)
+        viewModel.addWidget()
+
+        // When
+        viewModel.refreshWidgetStatus()
+        advanceUntilIdle()
+
+        // Then
+        assertThat(events).isEmpty()
     }
 }
