@@ -75,7 +75,7 @@ class AboutLibrariesParserTest {
               "website": " ",
               "organization": { "name": " " },
               "developers": [{ "name": " " }, {}],
-              "licenses": ["Other"]
+              "licenses": ["Unknown-License", "Other"]
             }
           ],
           "licenses": {
@@ -141,7 +141,7 @@ class AboutLibrariesParserTest {
     }
 
     @Test
-    fun `given a bare row, when parsing, then should fall back to defaults and keep the declared licenses`() {
+    fun `given a bare row, when parsing, then should fall back to defaults and keep unknown licenses by hash`() {
         // Given
         val parser = AboutLibrariesParser()
 
@@ -154,6 +154,7 @@ class AboutLibrariesParserTest {
         assertThat(bareLibrary.provider).isNull()
         assertThat(bareLibrary.website).isEqualTo("https://search.maven.org/")
         assertThat(bareLibrary.licenses).containsExactly(
+            License("Unknown-License", null),
             License("Other License", "https://example.com/other"),
         )
     }
@@ -237,7 +238,7 @@ class AboutLibrariesParserTest {
     }
 
     @Test
-    fun `given a license missing from the blob, when parsing, then should fail naming the license`() {
+    fun `given a license missing from the blob, when parsing, then should keep the library with the hash as license`() {
         // Given
         val parser = AboutLibrariesParser()
         val json = """
@@ -250,16 +251,14 @@ class AboutLibrariesParserTest {
         """.trimIndent()
 
         // When
-        val error = runCatching { parser.parse(json) }.exceptionOrNull()
+        val lib = parser.parse(json).single { it.name == "Lib" }
 
         // Then
-        assertThat(error).isInstanceOf(IllegalStateException::class.java)
-        assertThat(error).hasMessageContaining("Unlisted-License")
-        assertThat(error).hasMessageContaining("Lib")
+        assertThat(lib.licenses).containsExactly(License("Unlisted-License", null))
     }
 
     @Test
-    fun `given a blob without a licenses map, when a library names a license, then should fail naming the license`() {
+    fun `given a blob without a licenses map, when a library names a license, then should keep the library`() {
         // Given
         val parser = AboutLibrariesParser()
         val json = """
@@ -271,31 +270,31 @@ class AboutLibrariesParserTest {
         """.trimIndent()
 
         // When
-        val error = runCatching { parser.parse(json) }.exceptionOrNull()
+        val lib = parser.parse(json).single { it.name == "Lib" }
 
         // Then
-        assertThat(error).isInstanceOf(IllegalStateException::class.java)
-        assertThat(error).hasMessageContaining("Apache-2.0")
+        assertThat(lib.licenses).containsExactly(License("Apache-2.0", null))
     }
 
     @Test
-    fun `given a library without a name, when a license is missing, then should name it by its unique id`() {
+    fun `given a license entry that is not a hash, when parsing, then should still load the other libraries`() {
         // Given
         val parser = AboutLibrariesParser()
         val json = """
             {
               "libraries": [
-                { "uniqueId": "dev.example:unnamed", "licenses": ["Unlisted-License"] }
+                { "uniqueId": "dev.example:odd", "name": "Odd", "licenses": [{ "name": "Apache" }] },
+                { "uniqueId": "dev.example:ok", "name": "Ok", "licenses": [] }
               ],
               "licenses": {}
             }
         """.trimIndent()
 
         // When
-        val error = runCatching { parser.parse(json) }.exceptionOrNull()
+        val names = parser.parse(json).map { it.name }
 
         // Then
-        assertThat(error).hasMessageContaining("dev.example:unnamed")
+        assertThat(names).contains("Odd", "Ok")
     }
 
     @Test
@@ -316,26 +315,6 @@ class AboutLibrariesParserTest {
 
         // Then
         assertThat(names).contains("Bare")
-    }
-
-    @Test
-    fun `given a license entry that is not a hash, when parsing, then should fail`() {
-        // Given
-        val parser = AboutLibrariesParser()
-        val json = """
-            {
-              "libraries": [
-                { "uniqueId": "dev.example:lib", "name": "Lib", "licenses": [{ "name": "Apache" }] }
-              ],
-              "licenses": {}
-            }
-        """.trimIndent()
-
-        // When
-        val error = runCatching { parser.parse(json) }.exceptionOrNull()
-
-        // Then
-        assertThat(error).isInstanceOf(IllegalStateException::class.java)
     }
 
     @Test

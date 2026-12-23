@@ -41,9 +41,8 @@ import net.opatry.h2go.settings.domain.License
 class AboutLibrariesParser {
 
     fun parse(json: String): List<Library> {
-        requireLicensesDeclared(json)
         val libs = Libs.Builder()
-            .withJson(dropIncompleteLibraries(json))
+            .withJson(normalizeBlob(json))
             .build()
         val generated = libs.libraries.map { library ->
             Library(
@@ -64,33 +63,33 @@ class AboutLibrariesParser {
         return generated + handCredited
     }
 
-    // The core parser silently drops a library whose license is missing from the blob: fail instead, so the license gets listed.
-    private fun requireLicensesDeclared(json: String) {
-        val root = Json.parseToJsonElement(json).jsonObject
-        val declared = root["licenses"]?.let { it as? JsonObject }?.keys.orEmpty()
-        root["libraries"]?.jsonArray?.filterIsInstance<JsonObject>()?.forEach { library ->
-            val name = library.string("name") ?: library.string("uniqueId")
-            (library["licenses"] as? JsonArray).orEmpty().forEach { hash ->
-                val key = (hash as? JsonPrimitive)?.contentOrNull
-                check(key != null && key in declared) {
-                    "License '$key' of '$name' is not declared in aboutlibraries.json: add it to license_config"
-                }
-            }
-        }
-    }
-
-    // The core parser aborts the whole blob when one row lacks a name or an id, so incomplete rows are dropped first.
-    private fun dropIncompleteLibraries(json: String): String {
+    // The core parser aborts the whole blob when one row lacks a name or an id, or when a license is not a string,
+    // so such rows are dropped or cleaned first. A license missing from the licenses map gets a placeholder named
+    // after its hash, so the library stays listed.
+    private fun normalizeBlob(json: String): String {
         val root = Json.parseToJsonElement(json).jsonObject
         val libraries = root["libraries"]?.jsonArray ?: return json
-        val complete = libraries.filterIsInstance<JsonObject>().filter { library ->
-            library.string("name")?.isNotBlank() == true && library.string("uniqueId") != null
+        val complete = libraries.filterIsInstance<JsonObject>()
+            .filter { library -> library.string("name")?.isNotBlank() == true && library.string("uniqueId") != null }
+            .map { library ->
+                val licenses = JsonArray(library.licenseHashes().map(::JsonPrimitive))
+                JsonObject(library + ("licenses" to licenses))
+            }
+        val declared = (root["licenses"] as? JsonObject).orEmpty()
+        val used = complete.flatMap { it.licenseHashes() }.toSet()
+        val placeholders = (used - declared.keys).associateWith { hash ->
+            JsonObject(mapOf("name" to JsonPrimitive(hash)))
         }
         return Json.encodeToString(
             JsonObject.serializer(),
-            JsonObject(root + ("libraries" to JsonArray(complete))),
+            JsonObject(
+                root + ("libraries" to JsonArray(complete)) + ("licenses" to JsonObject(declared + placeholders)),
+            ),
         )
     }
+
+    private fun JsonObject.licenseHashes(): List<String> = (this["licenses"] as? JsonArray).orEmpty()
+        .mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
