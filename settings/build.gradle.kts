@@ -85,22 +85,13 @@ dependencies {
     testImplementation(libs.koin.test)
 
     androidTestImplementation(libs.assertj.core)
-    androidTestImplementation("androidx.test.ext:junit:1.1.5")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
-    androidTestImplementation("org.jetbrains.compose.ui:ui-test:1.8.1")
-    androidTestImplementation("org.jetbrains.compose.ui:ui-test-junit4:1.8.1")
     androidTestImplementation(libs.androidx.ui.tooling)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
 //    testImplementation(compose.ui)
 //    @OptIn(ExperimentalComposeLibrary::class)
 //    testImplementation(compose.uiTest)
 //    testImplementation(compose.desktop.uiTestJUnit4)
 //    testImplementation(compose.desktop.currentOs)
-    testImplementation("org.jetbrains.compose.ui:ui:1.8.1")
-    testImplementation("org.jetbrains.compose.ui:ui-test:1.8.1")
-    testImplementation("org.jetbrains.compose.ui:ui-test-junit4:1.8.1")
-    testImplementation("org.jetbrains.compose.desktop:desktop-jvm-macos-arm64:1.8.1")
 }
 //configurations {
 //    testImplementation {

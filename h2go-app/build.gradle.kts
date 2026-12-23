@@ -203,7 +203,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.splashscreen)
 
     implementation(libs.kotlinx.serialization)
@@ -220,8 +219,6 @@ dependencies {
     implementation(libs.google.identity.googleid)
     implementation(libs.kotlinx.coroutines.play.services)
     releaseImplementation(libs.firebase.crashlytics)
-    debugImplementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.exifinterface)
 
     ksp(libs.androidx.room.compiler)
 
@@ -243,13 +240,19 @@ dependencies {
     testImplementation(projects.testUtil)
     testImplementation(testFixtures(projects.sync))
     testImplementation(libs.junit)
-    // AboutLibrariesCore parses with Android's org.json, a stub in JVM tests: this real one lets the parser run on the JVM
-    testImplementation(libs.org.json)
     testImplementation(libs.assertj.core)
     testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.koin.test)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.androidx.room.runtime.jvm)
     testRuntimeOnly(libs.androidx.sqlite.jvm)
-    testImplementation(libs.kotlinx.serialization)
+}
+
+// The Android variant of AboutLibrariesCore parses with org.json, which is a stub in JVM unit tests.
+// The JVM variant parses the same blob with kotlinx.serialization, so unit tests use it: the app keeps the Android one.
+configurations.matching { it.name.endsWith("UnitTestRuntimeClasspath") }.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("com.mikepenz:aboutlibraries-core-android"))
+            .using(module("com.mikepenz:aboutlibraries-core-jvm:${libs.versions.about.libraries.get()}"))
+    }
 }

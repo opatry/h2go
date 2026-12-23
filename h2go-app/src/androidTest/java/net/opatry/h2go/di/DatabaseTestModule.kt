@@ -39,4 +39,10 @@ val databaseTestModule = module {
     single {
         get<H2GoDatabase>().dailyRecordDao()
     }
+    single {
+        get<H2GoDatabase>().dailyRecordSyncDao()
+    }
+    single {
+        get<H2GoDatabase>().syncStateDao()
+    }
 }
