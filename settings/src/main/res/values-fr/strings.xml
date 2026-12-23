@@ -50,6 +50,5 @@
     <string name="settings_home_screen">Écran d’accueil</string>
     <string name="settings_widget_add">Ajouter le widget</string>
     <string name="settings_widget_missing">Notez un verre sans ouvrir l’application</string>
-    <string name="settings_widget_placed">Déjà sur votre écran d’accueil</string>
     <string name="settings_widget_added">Widget ajouté à votre écran d’accueil</string>
 </resources>

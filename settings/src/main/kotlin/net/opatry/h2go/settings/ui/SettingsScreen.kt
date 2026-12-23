@@ -26,11 +26,14 @@ package net.opatry.h2go.settings.ui
 
 import androidx.annotation.VisibleForTesting
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
@@ -93,7 +96,6 @@ import net.opatry.h2go.settings.presentation.SettingsEvent
 import net.opatry.h2go.settings.presentation.SettingsUiState
 import net.opatry.h2go.settings.presentation.SettingsViewModel
 import net.opatry.h2go.settings.presentation.ThemeChoice
-import net.opatry.h2go.settings.presentation.WidgetStatus
 import net.opatry.h2go.settings.presentation.previewSettingsState
 import net.opatry.h2go.settings.ui.SettingsScreenTestTag.REMINDERS_SWITCH
 import net.opatry.lucideicons.BellOff
@@ -350,19 +352,18 @@ private fun SettingsContent(
             }
         }
 
-        if (ready.widget != WidgetStatus.Unsupported) {
+        // Leaves once the widget is placed: it has nothing left to offer.
+        AnimatedVisibility(
+            visible = ready.canAddWidget,
+            enter = fadeIn(tween(H2GoMotion.SHORT)) + expandVertically(tween(H2GoMotion.SHORT)),
+            exit = fadeOut(tween(H2GoMotion.SHORT)) + shrinkVertically(tween(H2GoMotion.SHORT)),
+        ) {
             H2GoListGroup(title = stringResource(R.string.settings_home_screen)) {
                 row { shapes ->
                     SettingsItem(
                         icon = LucideIcons.Plus,
                         title = stringResource(R.string.settings_widget_add),
-                        supporting = stringResource(
-                            if (ready.widget == WidgetStatus.Placed) {
-                                R.string.settings_widget_placed
-                            } else {
-                                R.string.settings_widget_missing
-                            },
-                        ),
+                        supporting = stringResource(R.string.settings_widget_missing),
                         shapes = shapes,
                         onClick = onAddWidget,
                     )

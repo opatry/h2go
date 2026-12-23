@@ -310,11 +310,11 @@ class SettingsViewModelTest {
     }
 
     @ParameterizedTest
-    @CsvSource("false, false, Unsupported", "true, false, Missing", "true, true, Placed")
-    fun `given a launcher and a home screen, when loading, then should show the widget status`(
+    @CsvSource("false, false, false", "true, false, true", "true, true, false")
+    fun `given a launcher and a home screen, when loading, then should offer the widget only when it can be added`(
         isSupported: Boolean,
         isPlaced: Boolean,
-        expected: WidgetStatus,
+        expected: Boolean,
     ) = runTest {
         // Given
         val viewModel = createViewModel(
@@ -327,7 +327,7 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         // Then
-        assertThat(viewModel.readyState().widget).isEqualTo(expected)
+        assertThat(viewModel.readyState().canAddWidget).isEqualTo(expected)
     }
 
     @Test
@@ -353,7 +353,7 @@ class SettingsViewModelTest {
 
         // Then
         assertThat(widget.pinRequests).isEqualTo(1)
-        assertThat(viewModel.readyState().widget).isEqualTo(WidgetStatus.Placed)
+        assertThat(viewModel.readyState().canAddWidget).isFalse()
         assertThat(events).containsExactly(SettingsEvent.WidgetAdded)
         assertThat(logger.events.map { it.name }).containsExactly("widget_pin_requested")
     }
@@ -362,24 +362,6 @@ class SettingsViewModelTest {
     fun `given a widget requested, when coming back without it, then should tell nothing`() = runTest {
         // Given
         val viewModel = createViewModel(FakeUserPreferencesRepository(aUserPreferences()))
-        val events = eventsOf(viewModel)
-        viewModel.addWidget()
-
-        // When
-        viewModel.refreshWidgetStatus()
-        advanceUntilIdle()
-
-        // Then
-        assertThat(events).isEmpty()
-    }
-
-    @Test
-    fun `given a widget already placed, when adding another, then should tell nothing`() = runTest {
-        // Given
-        val viewModel = createViewModel(
-            FakeUserPreferencesRepository(aUserPreferences()),
-            widget = FakeHomeScreenWidget(placed = true),
-        )
         val events = eventsOf(viewModel)
         viewModel.addWidget()
 

@@ -132,7 +132,7 @@ Full reference: `design/brand.html`.
 
 *   **FS-4.3: Discover Widget:** As a user, I want to learn that the widget exists.
     *   **Acceptance Criteria:**
-        *   Settings has an "Add the widget" row, hidden when the launcher cannot pin widgets.
+        *   Settings has an "Add the widget" row, hidden once a widget is placed or when the launcher cannot pin widgets.
         *   A bottom sheet offers it once, after a glass is added in the app, when glasses were logged on 3 distinct days and no widget is placed. It waits for a later glass when the added one reaches the target.
 
 ### Epic 5: Settings & Notifications

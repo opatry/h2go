@@ -73,7 +73,7 @@ class SettingsViewModel(
                 _uiState.value = SettingsUiState.Ready(
                     preferences = preferences,
                     isReminderBlocked = isReminderBlocked(preferences),
-                    widget = widgetStatus(),
+                    canAddWidget = canAddWidget(),
                 )
             }
         }
@@ -92,18 +92,18 @@ class SettingsViewModel(
 
     /** Re-reads the home screen, for when the user comes back from the dialog or the launcher. */
     fun refreshWidgetStatus() {
-        val status = widgetStatus()
+        val canAdd = canAddWidget()
         _uiState.update { state ->
-            if (state is SettingsUiState.Ready) state.copy(widget = status) else state
+            if (state is SettingsUiState.Ready) state.copy(canAddWidget = canAdd) else state
         }
-        if (isAddingWidget && status == WidgetStatus.Placed) {
+        if (isAddingWidget && homeScreenWidget.isPlaced()) {
             isAddingWidget = false
             viewModelScope.launch { _events.emit(SettingsEvent.WidgetAdded) }
         }
     }
 
     fun addWidget() {
-        isAddingWidget = widgetStatus() == WidgetStatus.Missing
+        isAddingWidget = true
         homeScreenWidget.requestPin()
         logger.event("widget_pin_requested", mapOf("from" to "settings"))
     }
@@ -134,11 +134,7 @@ class SettingsViewModel(
         it.copy(themeMode = choice.toDomain())
     }
 
-    private fun widgetStatus() = when {
-        !homeScreenWidget.isPinningSupported() -> WidgetStatus.Unsupported
-        homeScreenWidget.isPlaced() -> WidgetStatus.Placed
-        else -> WidgetStatus.Missing
-    }
+    private fun canAddWidget() = homeScreenWidget.isPinningSupported() && !homeScreenWidget.isPlaced()
 
     private fun isReminderBlocked(preferences: UserPreferences) =
         preferences.areNotificationsEnabled && !notificationPermission.isAllowed()

@@ -34,7 +34,8 @@ sealed interface SettingsUiState {
         val preferences: UserPreferences,
         /** Reminders are on in the app, but Android does not let H2Go notify. */
         val isReminderBlocked: Boolean,
-        val widget: WidgetStatus = WidgetStatus.Unsupported,
+        /** No widget is placed yet, and the launcher can place one on request. */
+        val canAddWidget: Boolean = false,
     ) : SettingsUiState {
         val volumeUnit: VolumeUnitChoice get() = preferences.volumeUnit.toChoice()
         val isOunce: Boolean get() = preferences.volumeUnit == VolumeUnit.Oz
@@ -49,13 +50,6 @@ sealed interface SettingsUiState {
         val canIncreaseGlassVolume: Boolean
             get() = preferences.glassVolume < preferences.volumeUnit.glassVolumeRange.last
     }
-}
-
-enum class WidgetStatus {
-    /** The launcher cannot place a widget on request: nothing to offer. */
-    Unsupported,
-    Missing,
-    Placed,
 }
 
 sealed interface SettingsEvent {
