@@ -66,6 +66,9 @@ aboutLibraries {
             "BSD-3-Clause",
             "Android Software Development Kit License",
             "ASDKL",
+            "Go License",
+            "Play Integrity API Terms of Service",
+            "Play Core Software Development Kit Terms of Service",
         )
     }
 }
@@ -83,6 +86,7 @@ android {
         versionName = libs.versions.h2go.get()
 
         androidResources.localeFilters += listOf("en", "fr")
+
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -172,6 +176,7 @@ dependencies {
     implementation(projects.onboarding)
     implementation(projects.tracking)
     implementation(projects.settings)
+    implementation(projects.sync)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.work.runtime.ktx)
@@ -206,7 +211,13 @@ dependencies {
     implementation(libs.androidx.room.runtime)
 
     // release only: debug builds log to Logcat and never send reports
-    releaseImplementation(platform(libs.firebase.bom))
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.google.identity.googleid)
+    implementation(libs.kotlinx.coroutines.play.services)
     releaseImplementation(libs.firebase.crashlytics)
     debugImplementation(libs.androidx.room.ktx)
     implementation(libs.androidx.exifinterface)
@@ -229,6 +240,7 @@ dependencies {
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(projects.testUtil)
+    testImplementation(testFixtures(projects.sync))
     testImplementation(libs.junit)
     // AboutLibrariesCore parses with Android's org.json, a stub in JVM tests: this real one lets the parser run on the JVM
     testImplementation(libs.org.json)
@@ -236,5 +248,7 @@ dependencies {
     testImplementation(libs.androidx.glance.appwidget.testing)
     testImplementation(libs.koin.test)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
+    testImplementation(libs.androidx.room.runtime.jvm)
+    testRuntimeOnly(libs.androidx.sqlite.jvm)
     testImplementation(libs.kotlinx.serialization)
 }

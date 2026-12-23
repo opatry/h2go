@@ -44,12 +44,19 @@ import net.opatry.h2go.app.platform.rememberCopyToClipboard
 import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
 import net.opatry.h2go.app.platform.statusBarUsesDarkIcons
+import net.opatry.h2go.app.sync.ui.RestoreRecapDialog
+import net.opatry.h2go.app.sync.ui.SyncBackupRow
+import net.opatry.h2go.app.sync.ui.SyncSettingsSection
+import net.opatry.h2go.app.sync.ui.SyncSignInPurpose
+import net.opatry.h2go.app.sync.ui.SyncSignInSheet
+import net.opatry.h2go.app.sync.ui.WelcomeBackScreen
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
 import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
 import net.opatry.h2go.settings.navigation.SettingsRoutes
 import net.opatry.h2go.settings.navigation.settingsEntries
+import net.opatry.h2go.settings.presentation.LegalLinks
 import net.opatry.h2go.tracking.ui.HistoryScreen
 import net.opatry.h2go.tracking.ui.PastDayScreen
 import net.opatry.h2go.tracking.ui.TodayScreen
@@ -72,6 +79,12 @@ fun MainNavigation(
     val copyToClipboard = rememberCopyToClipboard()
     val logger = koinInject<AppLogger>()
     val preferencesViewModel = koinViewModel<PreferencesViewModel>()
+
+    val openPrivacyPolicy = { context.openInCustomTab(LegalLinks.PRIVACY_POLICY) }
+    val openWelcomeBack: () -> Unit = {
+        backStack.clear()
+        backStack.add(OnboardingRoutes.WelcomeBack)
+    }
 
     val topRoute = backStack.lastOrNull()
     LaunchedEffect(topRoute) {
@@ -96,23 +109,49 @@ fun MainNavigation(
         entryProvider = entryProvider {
             onboardingEntries(
                 preferencesViewModel = preferencesViewModel,
-                onContinueClicked = {
-                    // Welcome is replaced by Preferences, so back from Preferences leaves onboarding
-                    backStack.removeLastOrNull()
-                    backStack.add(OnboardingRoutes.Preferences)
-                },
+                onContinueClicked = { backStack.add(OnboardingRoutes.Preferences) },
                 onPreferencesContinueClicked = { backStack.add(OnboardingRoutes.Reminders) },
                 onNavigateToMain = {
                     backStack.clear()
                     backStack.add(MainRoutes.Today)
                 },
                 onRequestNotificationPermission = requestNotificationPermission,
+                restoreSheet = { isOpen, onDismiss ->
+                    SyncSignInSheet(
+                        isOpen = isOpen,
+                        purpose = SyncSignInPurpose.Restore,
+                        onDismiss = onDismiss,
+                        onDataRestored = openWelcomeBack,
+                        onBackupTurnedOn = {
+                            // Welcome is over: back must not offer again to restore
+                            backStack.removeLastOrNull()
+                            backStack.add(OnboardingRoutes.Preferences)
+                        },
+                        onOpenPrivacyPolicy = openPrivacyPolicy,
+                    )
+                },
+                backupRow = {
+                    SyncBackupRow(onDataRestored = openWelcomeBack, onOpenPrivacyPolicy = openPrivacyPolicy)
+                },
             )
+
+            entry<OnboardingRoutes.WelcomeBack>(metadata = peerTransitions()) {
+                WelcomeBackScreen(
+                    onContinue = {
+                        backStack.clear()
+                        backStack.add(MainRoutes.Today)
+                    },
+                )
+            }
 
             entry<MainRoutes.Today>(metadata = peerTransitions()) {
                 TodayScreen(
                     onOpenHistory = { backStack.add(MainRoutes.History) },
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
+                )
+                RestoreRecapDialog(
+                    onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
+                    onRequestNotificationPermission = requestNotificationPermission,
                 )
             }
 
@@ -143,6 +182,7 @@ fun MainNavigation(
                 onOpenNotificationSettings = openNotificationSettings,
                 onCopyText = copyToClipboard,
                 developerSection = devToolsSettingsSection(backStack),
+                syncSection = { SyncSettingsSection() },
             )
         },
     )

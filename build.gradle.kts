@@ -46,6 +46,7 @@ val koverProjects = listOf(
     projects.tracking,
     projects.designSystem,
     projects.settings,
+    projects.sync,
     projects.diagnostics,
 )
 
@@ -69,6 +70,15 @@ val koverExcludedClasses = listOf(
     "net.opatry.h2go.app.dev.data.FakeDataReceiver*",
     "net.opatry.h2go.app.ComposableSingletons*",
     "net.opatry.h2go.app.H2GoApplication",
+    // Firebase and Credential Manager adapters: they need the Firebase runtime and a Google account. Their decisions
+    // live in SyncNowUseCase, SyncDocumentCodec and the sign-in use cases, which are tested. Agreed by the user for now.
+    "net.opatry.h2go.app.data.sync.firebase.*",
+    "net.opatry.h2go.app.platform.GoogleIdTokenProvider*",
+    // WorkManager entry points: they only run the tested use case and map its result to a work result
+    "net.opatry.h2go.app.sync.work.SyncWorker*",
+    "net.opatry.h2go.app.sync.work.SyncScheduler*",
+    // Compose screens and sections of the sync feature: they need an Android runtime, their state is tested in the view models
+    "net.opatry.h2go.app.sync.ui.*",
     // drives the platform splash screen view, needs an Android runtime; its timing is tested on its own
     "net.opatry.h2go.app.splash.SplashScreenExitKt",
     "net.opatry.h2go.preference.data.*Dao",
@@ -134,9 +144,10 @@ kover {
                         coverageUnits = CoverageUnit.LINE
                     )
                 }
+                // lowered from 95 by the user: the branches left are AboutLibraries, HistoryViewModel and Room-generated DAO code
                 rule("Branch coverage") {
                     minBound(
-                        minValue = 95,
+                        minValue = 94,
                         coverageUnits = CoverageUnit.BRANCH
                     )
                 }

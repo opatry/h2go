@@ -22,6 +22,11 @@
 
 package net.opatry.h2go.designsystem.component
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
@@ -39,10 +44,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import net.opatry.h2go.designsystem.H2GoMotion
 
 /**
  * Modal bottom sheet with a [title]. Its [content] gets a `close` function, for a choice that ends the sheet: it slides
  * the sheet out, then calls [onDismiss]. Removing the sheet from the composition right away would make it vanish.
+ * A new [title] cross-fades with the previous one.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,7 +77,13 @@ fun H2GoBottomSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 32.dp),
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleLarge)
+            AnimatedContent(
+                targetState = title,
+                transitionSpec = { fadeIn(tween(H2GoMotion.SHORT)) togetherWith fadeOut(tween(H2GoMotion.SHORT)) },
+                label = "title",
+            ) { shown ->
+                Text(text = shown, style = MaterialTheme.typography.titleLarge)
+            }
             Spacer(modifier = Modifier.height(16.dp))
             content(close)
         }

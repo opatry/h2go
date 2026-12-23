@@ -42,7 +42,11 @@ class UserPreferencesMapper {
         isWidgetSuggestionDone = entity.isWidgetSuggestionDone,
     )
 
-    fun toEntity(preferences: UserPreferences) = UserPreferencesEntity(
+    fun toEntity(
+        preferences: UserPreferences,
+        updatedAt: Long = 0,
+        pendingSync: Boolean = true,
+    ) = UserPreferencesEntity(
         dailyTarget = preferences.dailyTarget,
         glassVolume = preferences.glassVolume,
         volumeUnit = preferences.volumeUnit.name,
@@ -52,5 +56,7 @@ class UserPreferencesMapper {
         reminderEndHour = preferences.reminderWindow.endHour,
         themeMode = preferences.themeMode.name,
         isWidgetSuggestionDone = preferences.isWidgetSuggestionDone,
+        updatedAt = updatedAt,
+        pendingSync = pendingSync,
     )
 }

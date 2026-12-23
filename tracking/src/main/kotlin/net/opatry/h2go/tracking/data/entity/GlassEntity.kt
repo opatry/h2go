@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.tracking.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -52,4 +53,7 @@ data class GlassEntity(
     val loggedAt: Long,
     val isRemoved: Boolean,
     val updatedAt: Long,
+    /** True until the change has been pushed by sync. */
+    @ColumnInfo(defaultValue = "1")
+    val pendingSync: Boolean = true,
 )

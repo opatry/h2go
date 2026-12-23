@@ -22,6 +22,11 @@
 
 package net.opatry.h2go.onboarding.navigation
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
@@ -29,23 +34,34 @@ import net.opatry.h2go.onboarding.ui.PreferencesScreen
 import net.opatry.h2go.onboarding.ui.RemindersScreen
 import net.opatry.h2go.onboarding.ui.WelcomeScreen
 
-/** The view model is shared by the preferences and the reminders steps, so the caller owns it. */
+/**
+ * The view model is shared by the preferences and the reminders steps, so the caller owns it. The caller also provides
+ * the optional sign-in: [restoreSheet], opened from Welcome, and [backupRow], the last one of the preferences step.
+ */
+@Suppress("LongParameterList")
 fun EntryProviderScope<NavKey>.onboardingEntries(
     preferencesViewModel: PreferencesViewModel,
     onContinueClicked: () -> Unit,
     onPreferencesContinueClicked: () -> Unit,
     onNavigateToMain: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
+    restoreSheet: @Composable (isOpen: Boolean, onDismiss: () -> Unit) -> Unit,
+    backupRow: @Composable () -> Unit,
 ) {
     entry<OnboardingRoutes.Welcome> {
+        var isRestoreOpen by rememberSaveable { mutableStateOf(false) }
         WelcomeScreen(
             onContinueClicked = onContinueClicked,
+            onRestoreClicked = { isRestoreOpen = true },
             onNavigateToMain = onNavigateToMain,
         )
+        // Outside the welcome screen, whose dark colors are not those of a sheet in light theme.
+        restoreSheet(isRestoreOpen) { isRestoreOpen = false }
     }
     entry<OnboardingRoutes.Preferences> {
         PreferencesScreen(
             onContinueClicked = onPreferencesContinueClicked,
+            backupRow = backupRow,
             viewModel = preferencesViewModel,
         )
     }

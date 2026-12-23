@@ -130,6 +130,7 @@ fun SettingsScreen(
     onOpenNotificationSettings: () -> Unit,
     onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
+    syncSection: (@Composable () -> Unit)? = null,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -174,6 +175,7 @@ fun SettingsScreen(
         onOpenNotificationSettings = onOpenNotificationSettings,
         onCopyText = onCopyText,
         developerSection = developerSection,
+        syncSection = syncSection,
     )
 }
 
@@ -195,6 +197,7 @@ internal fun SettingsScreen(
     onOpenNotificationSettings: () -> Unit,
     onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
+    syncSection: (@Composable () -> Unit)? = null,
     onAddWidget: () -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -234,6 +237,7 @@ internal fun SettingsScreen(
                     onOpenPrivacyPolicy = onOpenPrivacyPolicy,
                     onOpenNotificationSettings = onOpenNotificationSettings,
                     developerSection = developerSection,
+                    syncSection = syncSection,
                 )
             }
         }
@@ -277,6 +281,7 @@ private fun SettingsContent(
     onOpenPrivacyPolicy: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     developerSection: DeveloperSection?,
+    syncSection: (@Composable () -> Unit)?,
 ) {
     val preferences = ready.preferences
     Column(
@@ -359,6 +364,7 @@ private fun SettingsContent(
             }
         }
 
+        syncSection?.invoke()
         H2GoListGroup(title = stringResource(R.string.settings_about)) {
             row { shapes ->
                 SettingsItem(

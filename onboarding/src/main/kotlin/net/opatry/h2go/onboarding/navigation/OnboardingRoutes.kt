@@ -36,4 +36,8 @@ object OnboardingRoutes {
 
     @Serializable
     data object Reminders : NavKey
+
+    /** Replaces the other steps once the data of a returning user is restored. */
+    @Serializable
+    data object WelcomeBack : NavKey
 }

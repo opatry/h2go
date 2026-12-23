@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sync keeps the data in Firestore: Android backup would keep a second copy that competes with it.
+  allowBackup=false turns cloud backup off, and this file keeps the device-to-device transfer off too.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+    </device-transfer>
+</data-extraction-rules>

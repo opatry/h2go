@@ -70,9 +70,9 @@ class DevDataSets(private val context: Context) {
 
     // One transaction for the whole history: one per glass made seeding take seconds.
     private suspend fun seed(database: H2GoDatabase, data: FakeData) = database.withTransaction {
-        UserPreferencesRepositoryImpl(database.userPreferencesDao(), UserPreferencesMapper())
+        UserPreferencesRepositoryImpl(database.userPreferencesDao(), UserPreferencesMapper(), Clock.System)
             .updateUserPreferences(data.preferences)
-        val records = DailyRecordRepositoryImpl(database.dailyRecordDao(), DailyRecordMapper())
+        val records = DailyRecordRepositoryImpl(database.dailyRecordDao(), DailyRecordMapper(), Clock.System)
         data.glasses.forEach { item ->
             records.addGlass(
                 date = item.date,

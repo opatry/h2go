@@ -26,7 +26,10 @@ import android.app.Application
 import net.opatry.h2go.app.data.di.databaseModule
 import net.opatry.h2go.app.dev.devToolsModules
 import net.opatry.h2go.app.di.appModule
+import net.opatry.h2go.app.di.firebaseModule
 import net.opatry.h2go.app.reminders.ReminderSync
+import net.opatry.h2go.app.sync.work.SyncRequester
+import net.opatry.h2go.app.sync.work.SyncTrigger
 import net.opatry.h2go.app.widget.WidgetSync
 import net.opatry.h2go.onboarding.di.onboardingModule
 import net.opatry.h2go.preference.di.preferencesModule
@@ -43,11 +46,16 @@ import org.koin.dsl.koinConfiguration
 class H2GoApplication : Application(), KoinStartup, KoinComponent {
     private val widgetSync: WidgetSync by inject()
     private val reminderSync: ReminderSync by inject()
+    private val syncRequester: SyncRequester by inject()
+    private val syncTrigger: SyncTrigger by inject()
 
     override fun onCreate() {
         super.onCreate()
         widgetSync.start()
         reminderSync.start()
+        // Sends this device's changes and receives the other devices' ones, when signed in. Nothing happens otherwise.
+        syncRequester.requestSync()
+        syncTrigger.start()
     }
 
     override fun onKoinStartup() = koinConfiguration {
@@ -59,6 +67,7 @@ class H2GoApplication : Application(), KoinStartup, KoinComponent {
             onboardingModule,
             trackingModule,
             settingsModule,
+            firebaseModule,
             appModule,
         )
     }

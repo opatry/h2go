@@ -41,10 +41,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import net.opatry.h2go.designsystem.H2GoMotion
 
-/** Colors of the `ListItem`s of an [H2GoListGroup]. */
+/** Colors of the `ListItem`s of an [H2GoListGroup]. A [destructive] row, such as a delete, reads in the error color. */
 @Composable
-fun h2goListItemColors(): ListItemColors =
-    ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+fun h2goListItemColors(destructive: Boolean = false): ListItemColors {
+    val colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    if (!destructive) return colors
+    val error = MaterialTheme.colorScheme.error
+    return colors.copy(headlineColor = error, leadingIconColor = error)
+}
 
 private data class ListGroupRow(
     val visible: Boolean,

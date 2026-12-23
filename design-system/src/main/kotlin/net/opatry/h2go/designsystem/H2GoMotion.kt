@@ -33,6 +33,9 @@ object H2GoMotion {
     /** A level or a bar filling up: slow enough to be followed. */
     const val FILL = 600
 
+    /** One turn of an icon while work runs, such as a sync: the icon turns once, then stops upright. */
+    const val SPIN = 800
+
     /** Wait before a loading indicator appears, so that fast work does not flash it. */
     const val INDICATOR_DELAY = 200
 }

@@ -41,9 +41,10 @@ class WelcomeScreenTest {
         var continueButtonLabel = ""
         setContent {
             continueButtonLabel = stringResource(R.string.onboarding_welcome_continue_button)
-            WelcomeScreen {
-                continueClicked = true
-            }
+            WelcomeScreen(
+                onContinueClicked = { continueClicked = true },
+                onRestoreClicked = {},
+            )
         }
         onNodeWithText(continueButtonLabel)
             .assertIsDisplayed()

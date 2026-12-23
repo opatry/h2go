@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.settings.navigation
 
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import net.opatry.h2go.settings.presentation.LegalLinks
@@ -43,6 +44,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
     onOpenNotificationSettings: () -> Unit,
     onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
+    syncSection: (@Composable () -> Unit)? = null,
 ) {
     entry<SettingsRoutes.Settings> {
         SettingsScreen(
@@ -54,6 +56,7 @@ fun EntryProviderScope<NavKey>.settingsEntries(
             onOpenNotificationSettings = onOpenNotificationSettings,
             onCopyText = onCopyText,
             developerSection = developerSection,
+            syncSection = syncSection,
         )
     }
 

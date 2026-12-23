@@ -43,7 +43,6 @@ import net.opatry.h2go.tracking.presentation.HistoryViewModel
 import net.opatry.h2go.tracking.presentation.TodayViewModel
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
-import org.koin.dsl.bind
 import org.koin.dsl.module
 import java.time.temporal.WeekFields
 import java.util.Locale
@@ -52,9 +51,9 @@ import kotlin.time.Clock
 val trackingModule = module {
     singleOf(::DailyRecordMapper)
 
-    singleOf(::DailyRecordRepositoryImpl) bind DailyRecordRepository::class
-
     single<Clock> { Clock.System }
+
+    single<DailyRecordRepository> { DailyRecordRepositoryImpl(dao = get(), mapper = get(), clock = get()) }
     single { TimeZoneProvider(TimeZone::currentSystemDefault) }
 
     singleOf(::ObserveCurrentDateUseCase)

@@ -31,11 +31,13 @@ import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.domain.DailyRecord
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.Glass
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 class DailyRecordRepositoryImpl(
     private val dao: DailyRecordDao,
     private val mapper: DailyRecordMapper,
+    private val clock: Clock,
 ) : DailyRecordRepository {
 
     // Room emits again on any change to the tables, including a change to another day.
@@ -54,7 +56,13 @@ class DailyRecordRepositoryImpl(
 
     override suspend fun addGlass(date: LocalDate, target: Int, unit: VolumeUnit, glass: Glass) {
         dao.addGlass(
-            record = DailyRecordEntity(date = date.toString(), target = target, unit = unit.name),
+            record = DailyRecordEntity(
+                date = date.toString(),
+                target = target,
+                unit = unit.name,
+                // a day created by a glass starts with the time of that glass
+                updatedAt = glass.loggedAt.toEpochMilliseconds(),
+            ),
             glass = mapper.toEntity(date, glass),
         )
     }
@@ -63,6 +71,6 @@ class DailyRecordRepositoryImpl(
         dao.setGlassRemoved(glassId, isRemoved = true, updatedAt = removedAt.toEpochMilliseconds()) > 0
 
     override suspend fun updateTarget(date: LocalDate, target: Int, unit: VolumeUnit) {
-        dao.updateTarget(date.toString(), target, unit.name)
+        dao.updateTarget(date.toString(), target, unit.name, updatedAt = clock.now().toEpochMilliseconds())
     }
 }

@@ -24,6 +24,7 @@
     <string name="onboarding_welcome_title">Commencez votre parcours santé</string>
     <string name="onboarding_welcome_message">Suivez votre consommation d’eau au quotidien et installez une habitude durable, un verre après l’autre.</string>
     <string name="onboarding_welcome_continue_button">Commencer</string>
+    <string name="onboarding_welcome_restore_button">Retrouver mes données</string>
 
     <string name="onboarding_preferences_title">Fixez votre objectif quotidien</string>
     <string name="onboarding_preferences_message">Choisissez votre unité, un objectif quotidien et la taille de votre verre habituel. Vous pourrez tout modifier dans les réglages.</string>

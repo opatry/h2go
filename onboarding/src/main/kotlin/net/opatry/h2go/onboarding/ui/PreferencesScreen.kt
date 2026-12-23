@@ -67,6 +67,7 @@ object PreferencesScreenTestTag {
 @Composable
 fun PreferencesScreen(
     onContinueClicked: () -> Unit,
+    backupRow: @Composable () -> Unit,
     viewModel: PreferencesViewModel,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -81,9 +82,11 @@ fun PreferencesScreen(
         onDailyTargetStepped = viewModel::stepDailyTarget,
         onGlassVolumeStepped = viewModel::stepGlassVolume,
         onContinueClicked = onContinueClicked,
+        backupRow = backupRow,
     )
 }
 
+@Suppress("LongParameterList")
 @Composable
 internal fun PreferencesScreen(
     uiState: PreferencesUiState,
@@ -91,6 +94,7 @@ internal fun PreferencesScreen(
     onDailyTargetStepped: (direction: Int) -> Unit,
     onGlassVolumeStepped: (direction: Int) -> Unit,
     onContinueClicked: () -> Unit,
+    backupRow: @Composable () -> Unit,
 ) {
     when (uiState) {
         PreferencesUiState.Idle -> Unit
@@ -100,10 +104,12 @@ internal fun PreferencesScreen(
             onDailyTargetStepped = onDailyTargetStepped,
             onGlassVolumeStepped = onGlassVolumeStepped,
             onContinueClicked = onContinueClicked,
+            backupRow = backupRow,
         )
     }
 }
 
+@Suppress("LongParameterList")
 @Composable
 private fun PreferencesForm(
     state: PreferencesUiState.Ready,
@@ -111,6 +117,7 @@ private fun PreferencesForm(
     onDailyTargetStepped: (direction: Int) -> Unit,
     onGlassVolumeStepped: (direction: Int) -> Unit,
     onContinueClicked: () -> Unit,
+    backupRow: @Composable () -> Unit,
 ) {
     H2GoScaffold(
         bottomAction = {
@@ -185,6 +192,9 @@ private fun PreferencesForm(
                 onDecrease = { onGlassVolumeStepped(-1) },
                 onIncrease = { onGlassVolumeStepped(1) },
             )
+
+            Spacer(modifier = Modifier.height(32.dp))
+            backupRow()
         }
     }
 }
@@ -224,6 +234,7 @@ private fun PreferencesScreenPreview(
                 onDailyTargetStepped = {},
                 onGlassVolumeStepped = {},
                 onContinueClicked = {},
+                backupRow = {},
             )
         }
     }

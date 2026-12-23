@@ -1,26 +1,44 @@
 {
   "project_info": {
-    "project_number": "000000000000",
-    "project_id": "h2go-debug-dummy",
-    "storage_bucket": "h2go-debug-dummy.appspot.com"
+    "project_number": "723006300430",
+    "project_id": "h2go-dev",
+    "storage_bucket": "h2go-dev.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "mobilesdk_app_id": "1:723006300430:android:42ce61d4d86c5c50a4775f",
         "android_client_info": {
           "package_name": "net.opatry.h2go.debug"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "723006300430-crg46m26gtu5vvmbtv0aoke80j5d5dhb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "net.opatry.h2go.debug",
+            "certificate_hash": "1edb9e0b1fdbc27ef50e29a217e193e6ba3866a2"
+          }
+        },
+        {
+          "client_id": "723006300430-h0m9f78hcobimub3r68rjo01frgrc1dl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "DUMMY-DEBUG-KEY-NOT-A-REAL-KEY"
+          "current_key": "AIzaSyCCeJA3AKyCP63oNQxgP_Rv2hQjoCwcRAc"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "723006300430-h0m9f78hcobimub3r68rjo01frgrc1dl.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

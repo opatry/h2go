@@ -28,6 +28,7 @@ import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -58,6 +59,8 @@ fun H2GoSwitchItem(
         leadingContent = leadingContent,
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         supportingContent = supportingContent,
+        // By default a multi-line supporting text moves the icon to the top, away from the level of the switch.
+        verticalAlignment = Alignment.CenterVertically,
         // The switch alone shows that it is on: the row keeps its color and shape.
         shapes = shapes.copy(selectedShape = shapes.shape),
         colors = ListItemDefaults.segmentedColors(
