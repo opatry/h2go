@@ -35,13 +35,13 @@ class SyncTriggerTest {
 
     private val pendingCount = MutableStateFlow(0)
     private val accounts = FakeSyncAccounts()
-    private var requests = 0
+    private val requester = RecordingSyncRequester()
 
     @Test
     fun `given changes pending and an account signed in, when they settle, then a sync is requested`() = runTest {
         // Given
         accounts.signedIn()
-        val trigger = SyncTrigger(pendingCount, accounts, requester = { requests++ }, scope = backgroundScope)
+        val trigger = SyncTrigger(pendingCount, accounts, requester = requester, scope = backgroundScope)
         trigger.start()
 
         // When
@@ -50,13 +50,13 @@ class SyncTriggerTest {
         runCurrent()
 
         // Then
-        assertThat(requests).isEqualTo(1)
+        assertThat(requester.requests).isEqualTo(1)
     }
 
     @Test
     fun `given changes pending and no account, when they settle, then no sync is requested`() = runTest {
         // Given
-        val trigger = SyncTrigger(pendingCount, accounts, requester = { requests++ }, scope = backgroundScope)
+        val trigger = SyncTrigger(pendingCount, accounts, requester = requester, scope = backgroundScope)
         trigger.start()
 
         // When
@@ -65,14 +65,14 @@ class SyncTriggerTest {
         runCurrent()
 
         // Then
-        assertThat(requests).isZero()
+        assertThat(requester.requests).isZero()
     }
 
     @Test
     fun `given nothing pending, when time passes, then no sync is requested`() = runTest {
         // Given
         accounts.signedIn()
-        val trigger = SyncTrigger(pendingCount, accounts, requester = { requests++ }, scope = backgroundScope)
+        val trigger = SyncTrigger(pendingCount, accounts, requester = requester, scope = backgroundScope)
         trigger.start()
 
         // When
@@ -80,14 +80,14 @@ class SyncTriggerTest {
         runCurrent()
 
         // Then
-        assertThat(requests).isZero()
+        assertThat(requester.requests).isZero()
     }
 
     @Test
     fun `given a burst of changes, when they settle, then a single sync is requested`() = runTest {
         // Given
         accounts.signedIn()
-        val trigger = SyncTrigger(pendingCount, accounts, requester = { requests++ }, scope = backgroundScope)
+        val trigger = SyncTrigger(pendingCount, accounts, requester = requester, scope = backgroundScope)
         trigger.start()
 
         // When
@@ -98,11 +98,11 @@ class SyncTriggerTest {
         runCurrent()
 
         // Then: still settling, the burst is not over yet
-        assertThat(requests).isZero()
+        assertThat(requester.requests).isZero()
 
         advanceTimeBy(SETTLE_TIME)
         runCurrent()
-        assertThat(requests).isEqualTo(1)
+        assertThat(requester.requests).isEqualTo(1)
     }
 
     private companion object {

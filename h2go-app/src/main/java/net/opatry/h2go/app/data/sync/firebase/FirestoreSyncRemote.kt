@@ -34,6 +34,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.app.data.sync.SyncDocumentCodec
 import net.opatry.h2go.app.data.sync.SyncDocumentCodec.SERVER_UPDATED_AT_FIELD
+import net.opatry.h2go.app.data.sync.overlapStart
 import net.opatry.h2go.app.data.sync.syncExceptionOf
 import net.opatry.h2go.sync.domain.PullResult
 import net.opatry.h2go.sync.domain.SyncAccounts
@@ -64,10 +65,11 @@ internal class FirestoreSyncRemote(
     // Read from the server only: offline, the default source answers from its cache, and the sync would seem to succeed.
     override suspend fun pull(cursor: Long): PullResult = guarded {
         val user = userDocument()
+        val start = overlapStart(cursor)
         var newCursor = cursor
 
         val changedDays = user.collection(DAYS)
-            .whereGreaterThan(SERVER_UPDATED_AT_FIELD, cursorTimestamp(cursor))
+            .whereGreaterThan(SERVER_UPDATED_AT_FIELD, cursorTimestamp(start))
             .get(Source.SERVER)
             .await()
             .documents
@@ -79,7 +81,7 @@ internal class FirestoreSyncRemote(
         val settingsData = user.collection(SETTINGS).document(SETTINGS_DOCUMENT).get(Source.SERVER).await().data
         val changedSettings = settingsData?.let { data ->
             val updated = serverCursorOf(data)
-            if (updated > cursor) {
+            if (updated > start) {
                 newCursor = maxOf(newCursor, updated)
                 SyncDocumentCodec.decodeSettings(data)
             } else {

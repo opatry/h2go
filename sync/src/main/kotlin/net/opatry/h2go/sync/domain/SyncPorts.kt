@@ -31,7 +31,10 @@ interface SyncRemote {
     /** Sends [batch]. The remote merges it with what it holds: a change is never overwritten by an older one. */
     suspend fun push(batch: SyncBatch)
 
-    /** Returns what changed on the remote after [cursor]. The cursor only moves forward. */
+    /**
+     * Returns what changed on the remote after [cursor], and possibly some changes from shortly before, already received
+     * or not. The cursor only moves forward.
+     */
     suspend fun pull(cursor: Long): PullResult
 
     /** Deletes every day and the settings of the signed-in account on the remote. */

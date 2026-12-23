@@ -27,17 +27,26 @@ import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import kotlinx.coroutines.flow.first
 
 /** Queues a sync once a network is available. A request made while a sync runs is queued after it, not lost. */
 class SyncScheduler(context: Context) : SyncRequester {
     private val workManager = WorkManager.getInstance(context)
 
-    override fun requestSync() {
+    override fun requestSync() = enqueue(ExistingWorkPolicy.APPEND_OR_REPLACE)
+
+    override suspend fun requestSyncNow() {
+        val queued = workManager.getWorkInfosForUniqueWorkFlow(UNIQUE_NAME).first()
+        if (canReplaceQueuedSync(queued.map(WorkInfo::state))) enqueue(ExistingWorkPolicy.REPLACE)
+    }
+
+    private fun enqueue(policy: ExistingWorkPolicy) {
         val request = OneTimeWorkRequestBuilder<SyncWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        workManager.enqueueUniqueWork(UNIQUE_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        workManager.enqueueUniqueWork(UNIQUE_NAME, policy, request)
     }
 
     private companion object {

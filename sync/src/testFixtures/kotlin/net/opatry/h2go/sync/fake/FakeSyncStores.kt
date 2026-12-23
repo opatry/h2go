@@ -48,6 +48,9 @@ class FakeSyncRemote : SyncRemote {
     var failure: Exception? = null
     var pulls = 0
     var remoteFormatVersion: Int? = null
+
+    /** How far before the cursor a pull reads again, in server clock steps. */
+    var overlap = 0L
     val days = mutableMapOf<LocalDate, SyncedDay>()
     var settings: SyncedSettings? = null
     private var serverClock = 0L
@@ -69,8 +72,8 @@ class FakeSyncRemote : SyncRemote {
     override suspend fun pull(cursor: Long): PullResult {
         pulls++
         checkAccess()
-        val changedDays = days.filterKeys { changedAt.getOrElse(it) { 0L } > cursor }.values.toList()
-        val changedSettings = settings.takeIf { settingsChangedAt > cursor }
+        val changedDays = days.filterKeys { changedAt.getOrElse(it) { 0L } > cursor - overlap }.values.toList()
+        val changedSettings = settings.takeIf { settingsChangedAt > cursor - overlap }
         return PullResult(SyncBatch(changedDays, changedSettings), serverClock)
     }
 
@@ -126,6 +129,7 @@ class FakeSyncLocalStore(
     /** Dates or settings changed since their last push, as the Room store keeps them. */
     val pendingDates = mutableSetOf<LocalDate>()
     var isSettingsPending = false
+    var saves = 0
     private var syncState = SyncState()
     private val lastSyncedAt = MutableStateFlow<Instant?>(null)
     private val restoreRecapPending = MutableStateFlow(false)
@@ -159,6 +163,7 @@ class FakeSyncLocalStore(
     }
 
     override suspend fun save(batch: SyncBatch) {
+        saves++
         batch.days.forEach { days[it.date] = it }
         batch.settings?.let { settings = it }
     }
