@@ -76,6 +76,7 @@
     <string name="restore_recap_message">Here are your restored preferences. Your history is back too.</string>
     <string name="restore_recap_target">Daily target: %1$s</string>
     <string name="restore_recap_glass">Glass size: %1$s</string>
+    <string name="restore_recap_reminders">Reminders: %1$s</string>
     <string name="restore_recap_dismiss">Got it</string>
     <string name="restore_recap_settings">Settings</string>
     <string name="sync_state_not_connected">Not connected</string>

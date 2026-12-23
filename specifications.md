@@ -169,7 +169,7 @@ Sync is optional but encouraged during onboarding: the app stays fully usable of
         *   Two places open the same sign-in sheet: `Restore my data` on the Welcome screen, and an optional row at the end of the configuration screen. The text of the sheet follows the way in.
         *   The sheet says what is saved (preferences and history), that it can be done later in settings, and links to the privacy policy.
         *   `Not now` closes the sheet, without a warning or a second prompt.
-        *   If synced data exists, it is restored, sync is turned on, and a "Welcome back" screen leads to the main screen without the rest of the configuration. The main screen shows a recap of the restored preferences once, with a link to settings.
+        *   If synced data exists, it is restored, sync is turned on, and a "Welcome back" screen leads to the main screen without the rest of the configuration. The main screen shows a recap of the restored preferences once (daily target, glass size, and the reminder schedule when reminders are on), with a link to settings. Closing it asks for the notification permission when reminders are on and the phone does not allow notifications yet.
         *   If there is none, sync is turned on, the sheet says so, and onboarding goes on. The row of the configuration screen then shows that the backup is on.
         *   If sign-in is cancelled or fails, I can try again from the sheet or close it. Closing it leaves me signed out.
 *   **FS-6.3: Manage Sync in Settings:** As a user, I want to turn sync on or off at any time.

@@ -22,25 +22,46 @@
 
 package net.opatry.h2go.app.sync.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewParameter
+import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.R
 import net.opatry.h2go.app.sync.presentation.RestoreRecapUiState
 import net.opatry.h2go.app.sync.presentation.RestoreRecapViewModel
+import net.opatry.h2go.app.sync.presentation.RestoredReminders
 import net.opatry.h2go.designsystem.H2GoTheme
+import net.opatry.h2go.designsystem.component.reminderScheduleText
+import net.opatry.h2go.designsystem.component.volumeText
 import org.koin.androidx.compose.koinViewModel
 
-/** Shows the restored preferences once, over Today. Settings is one tap away. */
+/**
+ * Shows the restored preferences once, over Today. Settings is one tap away.
+ * Closing it asks for the notification permission when the restored reminders need it.
+ */
 @Composable
 fun RestoreRecapDialog(
     onOpenSettings: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     viewModel: RestoreRecapViewModel = koinViewModel(),
 ) {
     LaunchedEffect(viewModel) {
@@ -48,11 +69,15 @@ fun RestoreRecapDialog(
     }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val shown = uiState as? RestoreRecapUiState.Shown ?: return
+    val dismiss = {
+        viewModel.dismiss()
+        if (shown.reminders?.isPermissionMissing == true) onRequestNotificationPermission()
+    }
     RestoreRecapContent(
         state = shown,
-        onDismiss = viewModel::dismiss,
+        onDismiss = dismiss,
         onOpenSettings = {
-            viewModel.dismiss()
+            dismiss()
             onOpenSettings()
         },
     )
@@ -64,24 +89,23 @@ internal fun RestoreRecapContent(
     onDismiss: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    val unitFormat = if (state.isOunce) R.string.widget_volume_oz else R.string.widget_volume_ml
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.restore_recap_title)) },
         text = {
-            Text(
-                text = listOf(
-                    stringResource(R.string.restore_recap_message),
-                    stringResource(
-                        R.string.restore_recap_target,
-                        stringResource(unitFormat, state.dailyTarget.toString())
-                    ),
-                    stringResource(
-                        R.string.restore_recap_glass,
-                        stringResource(unitFormat, state.glassVolume.toString())
-                    ),
-                ).joinToString(separator = "\n\n"),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.restore_recap_message),
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                RecapItem(R.string.restore_recap_target, volumeText(state.dailyTarget, state.isOunce))
+                RecapItem(R.string.restore_recap_glass, volumeText(state.glassVolume, state.isOunce))
+                state.reminders?.let { reminders ->
+                    val schedule = reminderScheduleText(reminders.hours, reminders.startHour, reminders.endHour)
+                    // The schedule starts a sentence elsewhere, here it follows a colon.
+                    RecapItem(R.string.restore_recap_reminders, schedule.replaceFirstChar(Char::lowercase))
+                }
+            }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.restore_recap_dismiss)) }
@@ -92,16 +116,39 @@ internal fun RestoreRecapContent(
     )
 }
 
+@Composable
+private fun RecapItem(@StringRes label: Int, value: String) {
+    val text = stringResource(label, value)
+    val valueStart = text.lastIndexOf(value)
+    val emphasis = SpanStyle(color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = "•", modifier = Modifier.clearAndSetSemantics {})
+        Text(
+            text = buildAnnotatedString {
+                append(text)
+                addStyle(emphasis, start = valueStart, end = valueStart + value.length)
+            },
+        )
+    }
+}
+
+private class RestoreRecapPreviewProvider : PreviewParameterProvider<RestoreRecapUiState.Shown> {
+    private val withoutReminders = RestoreRecapUiState.Shown(dailyTarget = 2000, glassVolume = 250, isOunce = false)
+
+    override val values = sequenceOf(
+        withoutReminders,
+        withoutReminders.copy(reminders = RestoredReminders(hours = 2, startHour = 8, endHour = 22)),
+    )
+}
+
 @PreviewLightDark
 @Composable
-private fun RestoreRecapContentPreview() {
+private fun RestoreRecapContentPreview(
+    @PreviewParameter(RestoreRecapPreviewProvider::class) state: RestoreRecapUiState.Shown,
+) {
     H2GoTheme {
         RestoreRecapContent(
-            state = RestoreRecapUiState.Shown(
-                dailyTarget = 2000,
-                glassVolume = 250,
-                isOunce = false
-            ),
+            state = state,
             onDismiss = {},
             onOpenSettings = {},
         )

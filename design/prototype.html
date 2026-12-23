@@ -123,7 +123,7 @@ h3.s{font:700 14px/1.2 "Nunito Sans";color:var(--primary);padding:20px 4px 8px}
 .over{position:absolute;inset:0;z-index:5;display:flex;background:#0007}
 .sheet{align-self:end;width:100%;background:var(--card);border-radius:28px 28px 0 0;padding:24px 20px 28px}
 .sheet h2,.dlg h2{font:700 22px/1.2 var(--title);margin-bottom:14px}
-.dlg{margin:auto 24px;background:var(--cardHigh);border-radius:28px;padding:24px}.dlg div{display:flex;justify-content:flex-end;margin-top:16px}
+.dlg{margin:auto 24px;background:var(--cardHigh);border-radius:28px;padding:24px}.dlg ul{margin-top:12px;padding-left:20px;line-height:1.7}.dlg li b{color:var(--onSurface)}.dlg div{display:flex;justify-content:flex-end;margin-top:16px}
 .opt{display:flex;align-items:center;gap:16px;min-height:56px;width:100%;padding:0 6px}.opt[role=radio]::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--outline)}.opt[role=radio][aria-checked=true]::before{border:6px solid var(--primary)}
 .snack{position:absolute;left:14px;right:14px;bottom:124px;z-index:4;display:flex;align-items:center;min-height:52px;padding:4px 6px 4px 18px;border-radius:8px;background:var(--inv);color:var(--onInv)}
 .snack span{flex:1}.snack button{color:var(--invP);font-weight:700;min-height:44px;padding:0 14px}
@@ -265,7 +265,7 @@ const SIGN={restore:['Pick up where you left off','Sign in with the account you 
 const right='style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"';
 const dlg={
 sync:()=>S.backupOn?`<div class="sheet"><h2>Backup is on</h2><p>No data on this account yet. Your preferences and data will be saved to it automatically.</p><div ${right}><button class="btn text" style="margin:0" data-a="signDone">Continue</button></div></div>`:`<div class="sheet"><h2>${SIGN[S.sign][0]}</h2><p>${SIGN[S.sign][1]}</p>${S.syncErr?'<p class="small" role="alert">Sign-in did not work. Check your connection and try again.</p>':''}<div ${right}><button class="link" data-a="go:privacy">Privacy policy</button></div><div ${right}><button class="btn text" style="margin:0" data-a="close">Not now</button><button class="btn text" style="margin:0" data-a="signin">Sign in</button></div></div>`,
-recap:()=>`<div class="dlg"><h2>You’re all set</h2><p>Here are your restored preferences. Your history is back too.</p><p>Daily target: ${vol(S.target)}<br>Glass size: ${vol(S.glass)}</p><div><button class="btn text" data-a="recap:settings">Settings</button><button class="btn text" data-a="recap:close">Got it</button></div></div>`,
+recap:()=>`<div class="dlg"><h2>You’re all set</h2><p>Here are your restored preferences. Your history is back too.</p><ul><li>Daily target: <b>${vol(S.target)}</b></li><li>Glass size: <b>${vol(S.glass)}</b></li>${S.rem?'<li>Reminders: <b>${hrs().toLowerCase()}, 08:00–22:00</b></li>':''}</ul><div><button class="btn text" data-a="recap:settings">Settings</button><button class="btn text" data-a="recap:close">Got it</button></div></div>`,
 target:()=>`<div class="sheet"><h2>Daily target</h2>${stepper('target',S.target)}<p class="small" style="margin-top:14px">Applies from today. Past days keep the target they had.</p></div>`,
 glass:()=>`<div class="sheet"><h2>Glass size</h2>${stepper('glass',S.glass)}<p class="small" style="margin-top:14px">Used for the next glasses. The ones you logged keep their size.</p></div>`,
 unit:()=>`<div class="sheet"><h2>Volume unit</h2>${radio('unit',S.unit,[['ml','Millilitres'],['oz','Ounces']])}</div>`,
@@ -282,7 +282,7 @@ reminder:['Reminder',['Comes only when nothing is logged for the chosen time.','
 welcome:['Welcome',['Shown only when no preferences are saved, decided before the first screen.','Full-screen brand gradient, with the glass from the icon running off the bottom edge. It looks the same in light and dark.'],'Is this screen needed, or could Preferences greet people directly?'],
 sync:['Sign-in sheet',['Optional: it opens from "Restore my data" on Welcome, for returning users, or from the last row of Preferences, for anyone. The words follow the way in.','"Not now" just closes it. A cancelled account picker leaves it open, and a failure is told in place.','An account without data turns the backup on, and the sheet says so. An account with data leads to Welcome back.'],'Is it easy to find for a returning user, and quiet enough for a new one?'],
 back:['Welcome back',['Shown when the account had data. The other steps are skipped, and Today recaps the preferences once.'],'Is this screen worth it, or should Today open directly with the recap?'],
-recap:['Restored data',['Shown once after Welcome back, with the target and glass size that came back.','Dismissing it keeps the data as it is. Settings is one tap away.'],'Should it also say how many days came back?'],
+recap:['Restored data',['Shown once after Welcome back, with the target and glass size that came back, and the reminder schedule when reminders are on.','Dismissing it keeps the data as it is. Settings is one tap away.','Closing it brings up the Android question when reminders are on and notifications are not allowed yet.'],'Should it also say how many days came back?'],
 setup:['Preferences',['Adds the daily target and glass size that the current app lacks.','Unit follows the phone region. Reminders start off, and Android asks for permission only when they are turned on.'],'Should weight and gender suggest a target here (issue 13)?'],
 today:['Today',['The screen fills with water as you drink.','Tap an empty glass to fill one, a full glass to drain one, with Undo. The spec asks for a confirmation dialog. The bottom button stays, as the obvious way in.','The arrows reach yesterday without opening History.'],'Try both layout options below: which add control and navigation feel right?'],
 'past-day':['Past day',['The same screen as Today with another date, so there is nothing new to learn.','Each day keeps the target it had at the time.'],'How far back should editing go?'],
@@ -379,7 +379,7 @@ signSheet(k){S.sign=k;S.syncErr=null;S.dlg='sync'},
 signin(){S.syncErr=null;if(S.acct==='fail'){S.syncErr=true;return}if(S.acct==='data'){S.dlg=null;S.stack=[{s:'home'},{s:'back'}];return}S.backupOn=true},
 signDone(){S.dlg=null;if(top().s==='welcome')S.stack=[{s:'home'},{s:'setup'}]},
 welcomeBack(){S.ob=true;app([]);S.dlg='recap'},
-recap(x){S.dlg=null;if(x==='settings')S.stack.push({s:'settings'})},
+recap(x){S.dlg=null;if(x==='settings')S.stack.push({s:'settings'});if(S.rem&&S.perm==='ask')S.dlg='perm'},
 scen(x){const{nav,add,theme}=S;S=Object.assign(fresh(),{nav,add,theme,scen:x});clearTimeout(timer);
  if(x==='new')Object.assign(S,{ob:false,log:{[T]:[]},tgt:{},rem:false,perm:'ask',due:null,stack:[{s:'home'},{s:'welcome'}]});
  if(x==='last')S.log[T]=Array(7).fill(250);

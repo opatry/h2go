@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
+import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import net.opatry.h2go.preference.domain.VolumeUnit
@@ -54,10 +55,11 @@ class RestoreRecapViewModelTest {
         ),
     )
 
-    private fun viewModel() = RestoreRecapViewModel(
+    private fun viewModel(isPermissionAllowed: Boolean = true) = RestoreRecapViewModel(
         observeRestoreRecap = ObserveRestoreRecapUseCase(store),
         dismissRestoreRecap = DismissRestoreRecapUseCase(store),
         observeUserPreferences = ObserveUserPreferencesUseCase(preferences),
+        notificationPermission = { isPermissionAllowed },
     )
 
     @Test
@@ -88,6 +90,58 @@ class RestoreRecapViewModelTest {
             RestoreRecapUiState.Shown(dailyTarget = 2000, glassVolume = 250, isOunce = false),
         )
     }
+
+    @Test
+    fun `given restored reminders are on, when loading the recap, then their schedule is shown`() = runTest {
+        // Given
+        store.setRestoreRecapPending(true)
+        preferences.current.value = preferences.current.value?.copy(
+            areNotificationsEnabled = true,
+            notificationsFrequency = 2.hours,
+            reminderWindow = ReminderWindow(startHour = 9, endHour = 21),
+        )
+        val viewModel = viewModel()
+
+        // When
+        viewModel.loadRestoreRecap()
+        advanceUntilIdle()
+
+        // Then
+        assertThat((viewModel.uiState.value as? RestoreRecapUiState.Shown)?.reminders)
+            .isEqualTo(RestoredReminders(hours = 2, startHour = 9, endHour = 21))
+    }
+
+    @Test
+    fun `given restored reminders and no permission, when loading the recap, then the permission is missing`() =
+        runTest {
+            // Given
+            store.setRestoreRecapPending(true)
+            preferences.current.value = preferences.current.value?.copy(areNotificationsEnabled = true)
+            val viewModel = viewModel(isPermissionAllowed = false)
+
+            // When
+            viewModel.loadRestoreRecap()
+            advanceUntilIdle()
+
+            // Then
+            assertThat((viewModel.uiState.value as? RestoreRecapUiState.Shown)?.reminders?.isPermissionMissing)
+                .isTrue()
+        }
+
+    @Test
+    fun `given reminders are off and no permission, when loading the recap, then no permission is needed`() =
+        runTest {
+            // Given
+            store.setRestoreRecapPending(true)
+            val viewModel = viewModel(isPermissionAllowed = false)
+
+            // When
+            viewModel.loadRestoreRecap()
+            advanceUntilIdle()
+
+            // Then
+            assertThat((viewModel.uiState.value as? RestoreRecapUiState.Shown)?.reminders).isNull()
+        }
 
     @Test
     fun `given a restore is pending and no preferences yet, when loading the recap, then nothing is shown`() =

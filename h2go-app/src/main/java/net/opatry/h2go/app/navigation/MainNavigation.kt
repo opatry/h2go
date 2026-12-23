@@ -149,7 +149,10 @@ fun MainNavigation(
                     onOpenHistory = { backStack.add(MainRoutes.History) },
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
                 )
-                RestoreRecapDialog(onOpenSettings = { backStack.add(SettingsRoutes.Settings) })
+                RestoreRecapDialog(
+                    onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
+                    onRequestNotificationPermission = requestNotificationPermission,
+                )
             }
 
             // History and PastDay are steps of a path (pushed from Today, then from History): they slide in and

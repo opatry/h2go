@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.sync.domain.DismissRestoreRecapUseCase
@@ -39,6 +40,7 @@ class RestoreRecapViewModel(
     private val observeRestoreRecap: ObserveRestoreRecapUseCase,
     private val dismissRestoreRecap: DismissRestoreRecapUseCase,
     private val observeUserPreferences: ObserveUserPreferencesUseCase,
+    private val notificationPermission: NotificationPermission,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<RestoreRecapUiState>(RestoreRecapUiState.Idle)
@@ -53,6 +55,14 @@ class RestoreRecapViewModel(
                         dailyTarget = preferences.dailyTarget,
                         glassVolume = preferences.glassVolume,
                         isOunce = preferences.volumeUnit == VolumeUnit.Oz,
+                        reminders = preferences.takeIf { it.areNotificationsEnabled }?.let {
+                            RestoredReminders(
+                                hours = it.notificationsFrequency.inWholeHours.toInt(),
+                                startHour = it.reminderWindow.startHour,
+                                endHour = it.reminderWindow.endHour,
+                                isPermissionMissing = !notificationPermission.isAllowed(),
+                            )
+                        },
                     )
                 } else {
                     RestoreRecapUiState.Idle
@@ -76,5 +86,15 @@ sealed interface RestoreRecapUiState {
         val glassVolume: Int,
         /** Volumes are shown in ounces when true, in milliliters otherwise. */
         val isOunce: Boolean,
+        /** Null when the reminders are off. */
+        val reminders: RestoredReminders? = null,
     ) : RestoreRecapUiState
 }
+
+data class RestoredReminders(
+    val hours: Int,
+    val startHour: Int,
+    val endHour: Int,
+    /** The permission of the phone is not restored: it has to be asked again for the reminders to come. */
+    val isPermissionMissing: Boolean = false,
+)
