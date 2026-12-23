@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "723006300430-kvo09bet90mk1egbsr9tcurlcs6fof6t.apps.googleusercontent.com",
+          "client_id": "723006300430-crg46m26gtu5vvmbtv0aoke80j5d5dhb.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "net.opatry.h2go.debug",
-            "certificate_hash": "60f9cb37d0f18fdf85a55bdc77fee408010e9f49"
+            "certificate_hash": "1edb9e0b1fdbc27ef50e29a217e193e6ba3866a2"
           }
         },
         {
