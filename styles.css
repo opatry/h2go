@@ -227,3 +227,61 @@ td {
     box-sizing: border-box;
   }
 }
+/* Delete synced data page: buttons follow the app (12 dp corners, Material roles) */
+.delete-account .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: light-dark(#0d47a1, #40c4ff);
+  color: light-dark(#ffffff, #00324a);
+}
+
+.delete-account .button-secondary {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--link);
+}
+
+.delete-account .button-danger {
+  background: light-dark(#ba1a1a, #ffb4ab);
+  color: light-dark(#ffffff, #690005);
+}
+
+.delete-account .button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.delete-account .button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.delete-account .button-icon svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.delete-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0 24px;
+}
+
+.delete-account-status {
+  font-weight: 700;
+}
+
+.delete-account [hidden] {
+  display: none !important;
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Delete your synced data</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0D47A1">
+  <link rel="manifest" href="/h2go/manifest.json">
+  <meta name="description" content="Your minimalist companion for daily water tracking. Built with a modern Android stack, H₂Go! is designed to be simple, fast, and supportive. Just one tap to log your water, right from the app or your home screen.">
+  <link rel="canonical" href="https://opatry.github.io/h2go/delete-account/">
+  <link rel="stylesheet" href="/h2go/styles.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+  <link rel="icon" href="/h2go/icon.png" type="image/png" sizes="512x512">
+  <link rel="icon" href="/h2go/favicon.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/h2go/apple-touch-icon.png">
+</head>
+
+<body>
+  <div class="container"><header class="site-header">
+      <a class="site-title" href="/h2go/"><img src="/h2go/favicon.svg" alt="" width="40" height="40"> H₂Go!</a>
+    </header><main class="page-content">
+      <article class="page">
+
+  <header class="page-header">
+    <h1 class="page-title">Delete your synced data
+    </h1>
+  </header>
+
+  <div class="page-content">
+    <p>This page deletes the data that <strong>H₂Go!</strong> keeps in the cloud when sync is on, then the Google sign-in account it is stored under. You don’t need the app installed.</p>
+
+<p>The data on your phone is not touched. You can also delete synced data from the app, in the sync settings.</p>
+
+<p><strong>What gets deleted</strong></p>
+
+<ul>
+  <li>Your daily records and settings stored in the cloud.</li>
+  <li>Your sign-in account for H₂Go! sync.</li>
+</ul>
+
+<p><strong>What doesn’t</strong></p>
+
+<ul>
+  <li>The data on your phones and other devices.</li>
+</ul>
+
+<div class="delete-account">
+
+  <h2 id="delete-steps">How it works</h2>
+
+  <ol>
+    <li>Sign in with the Google account you used for sync.</li>
+    <li>Check what will be deleted, then confirm.</li>
+  </ol>
+
+  <p id="delete-account-email" hidden=""></p>
+
+  <div class="delete-account-actions">
+  <button id="delete-sign-in" class="button" type="button" hidden=""><span class="button-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-in-icon lucide-log-in"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><polyline points="10 17 15 12 10 7" /><line x1="15" x2="3" y1="12" y2="12" /></svg>
+</span>Sign in with Google</button>
+  <button id="delete-confirm" class="button button-danger" type="button" hidden=""><span class="button-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-database-x-icon lucide-database-x"><path d="m17 17 5 5" /><path d="M19.323 13.744A9 3 0 0 0 21 12" /><path d="M21 13.127V5" /><path d="m22 17-5 5" /><path d="M3 12a9 3 0 0 0 10.563 2.954" /><path d="M3 5v14a9 3 0 0 0 10 2.981" /><ellipse cx="12" cy="5" rx="9" ry="3" /></svg>
+</span>Delete synced data and account</button>
+  <button id="delete-sign-out" class="button button-secondary" type="button" hidden=""><span class="button-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out-icon lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" x2="9" y1="12" y2="12" /></svg>
+</span>Sign out</button>
+</div>
+
+  <p id="delete-status" class="delete-account-status" role="status" aria-live="polite"></p>
+
+</div>
+
+<h2>Can’t sign in?</h2>
+
+<p>If you can no longer sign in with the Google account you used for sync, write to <a href="mailto:olivier.patry@gmail.com">olivier.patry@gmail.com</a>, and say which app and which Google account it is.</p>
+
+<script type="module" src="/h2go/assets/delete-account.js"></script>
+
+
+  </div>
+
+</article>
+
+    </main>
+    
+    <footer class="site-footer">
+      <p>&copy; 2026 H₂Go!</p>
+    </footer>
+  </div>
+</body>
+</html>
