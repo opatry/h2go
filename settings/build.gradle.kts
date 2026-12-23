@@ -85,8 +85,6 @@ dependencies {
     testImplementation(libs.koin.test)
 
     androidTestImplementation(libs.assertj.core)
-    androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.jetbrains.compose.ui.test)
     androidTestImplementation(libs.jetbrains.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.ui.tooling)

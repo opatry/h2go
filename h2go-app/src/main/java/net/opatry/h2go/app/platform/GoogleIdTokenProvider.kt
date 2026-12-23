@@ -46,7 +46,7 @@ class GoogleIdTokenProvider(private val webClientId: String) {
         val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
         return try {
             idTokenOf(CredentialManager.create(context).getCredential(context, request).credential)
-        } catch (@Suppress("SwallowedException") exception: GetCredentialCancellationException) {
+        } catch (_: GetCredentialCancellationException) {
             null
         } catch (exception: NoCredentialException) {
             throw SyncException.NoAccountAvailable(exception)
