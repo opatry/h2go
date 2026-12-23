@@ -18,7 +18,10 @@ Suivez vos progrès
 Des graphiques simples montrent votre consommation au fil des semaines et des mois, à côté de votre objectif. Un verre oublié hier ? Vous pouvez encore l’ajouter.
 
 Simple, tout simplement
-Aucun compte à créer. Thèmes clair et sombre.
+Aucun compte requis. Thèmes clair et sombre.
+
+Sauvegarde avec votre compte Google (facultatif)
+Connectez-vous pour garder votre historique et vos réglages synchronisés sur vos téléphones, et les retrouver sur un nouveau. Ajouter un verre fonctionne hors connexion : la synchronisation se fait ensuite.
 
 H₂Go! est open source. Consultez le code ou partagez vos idées sur GitHub :
 https://github.com/opatry/h2go

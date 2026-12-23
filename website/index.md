@@ -14,7 +14,7 @@ Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, a
 - **Historical Insights:** Visualize your consistency with daily, weekly, and monthly charts.
 - **Full Personalization:** Customize your daily goals, glass size, and units (ml/oz).
 - **Smart Reminders:** Get gentle nudges when it's time to drink.
-- **Data Backup & Restore:** Never lose your progress (via Google Drive).
+- **Optional Cloud Sync:** Restore your progress on a new phone, with your Google account.
 
 ## 🛠️  Tech stack
 
@@ -22,10 +22,11 @@ Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, a
 - [Kotlin coroutines](https://kotlinlang.org/docs/reference/coroutines/coroutines-guide.html)
 - [Room](https://developer.android.com/training/data-storage/room) for local persistence
 - [Koin](https://insert-koin.io/) for dependency injection
+- [Firebase](https://firebase.google.com/) for optional cloud sync (Authentication, Cloud Firestore) and crash reports (Crashlytics)
 - [Material Design 3 Components](https://developer.android.com/develop/ui/compose/designsystems/material3)
 - [Jetpack Compose](https://developer.android.com/jetpack/compose)
 - [GitHub Actions](https://docs.github.com/en/actions) for CI
-  - build Android & Desktop apps
+  - build the Android app
   - run tests
   - compute code coverage & check threshold
   - publish app on Play Store
