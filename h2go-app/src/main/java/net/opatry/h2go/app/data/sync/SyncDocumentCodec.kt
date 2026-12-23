@@ -40,6 +40,8 @@ import kotlin.time.Instant
  *
  * Decoding throws [IllegalArgumentException] for a malformed document, and [SyncException.FormatTooRecent] for a
  * document written by a newer format.
+ *
+ * Released versions read and write these documents: read `firebase/FORMAT.md` before changing anything here.
  */
 internal object SyncDocumentCodec {
     const val SCHEMA_VERSION = 1
