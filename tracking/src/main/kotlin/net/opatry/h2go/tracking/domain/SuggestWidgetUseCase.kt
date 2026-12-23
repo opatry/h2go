@@ -29,7 +29,7 @@ import net.opatry.h2go.preference.domain.UserPreferencesRepository
 private const val DAYS_BEFORE_SUGGESTION = 3
 
 /**
- * Decides, after a glass was added on [today], whether to offer the home screen widget. It answers true only once:
+ * Decides, after a glass was added today, whether to offer the home screen widget. It answers true only once:
  * the offer counts as made from then on.
  */
 class SuggestWidgetUseCase(
