@@ -3,6 +3,6 @@ email: olivier.patry@gmail.com
 description: >-
   Your minimalist companion for daily water tracking.
   Built with a modern Android stack, H₂Go! is designed to be simple, fast, and supportive.
-  One tap adds each glass you drink.
+  Just one tap to log your water, right from the app or your home screen.
 baseurl: '/h2go'
 url: 'https://opatry.github.io'
