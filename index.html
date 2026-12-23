@@ -48,7 +48,7 @@
   <li><strong>Historical Insights:</strong> Visualize your consistency with daily, weekly, and monthly charts.</li>
   <li><strong>Full Personalization:</strong> Customize your daily goals, glass size, and units (ml/oz).</li>
   <li><strong>Smart Reminders:</strong> Get gentle nudges when it’s time to drink.</li>
-  <li><strong>Data Backup &amp; Restore:</strong> Never lose your progress (via Google Drive).</li>
+  <li><strong>Optional Cloud Sync:</strong> Restore your progress on a new phone, with your Google account.</li>
 </ul>
 
 <h2 id="️--tech-stack">🛠️  Tech stack</h2>
@@ -58,11 +58,12 @@
   <li><a href="https://kotlinlang.org/docs/reference/coroutines/coroutines-guide.html">Kotlin coroutines</a></li>
   <li><a href="https://developer.android.com/training/data-storage/room">Room</a> for local persistence</li>
   <li><a href="https://insert-koin.io/">Koin</a> for dependency injection</li>
+  <li><a href="https://firebase.google.com/">Firebase</a> for optional cloud sync (Authentication, Cloud Firestore) and crash reports (Crashlytics)</li>
   <li><a href="https://developer.android.com/develop/ui/compose/designsystems/material3">Material Design 3 Components</a></li>
   <li><a href="https://developer.android.com/jetpack/compose">Jetpack Compose</a></li>
   <li><a href="https://docs.github.com/en/actions">GitHub Actions</a> for CI
     <ul>
-      <li>build Android &amp; Desktop apps</li>
+      <li>build the Android app</li>
       <li>run tests</li>
       <li>compute code coverage &amp; check threshold</li>
       <li>publish app on Play Store</li>
