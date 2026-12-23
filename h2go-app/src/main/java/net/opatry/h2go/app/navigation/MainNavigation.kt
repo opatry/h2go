@@ -35,6 +35,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import net.opatry.h2go.app.dev.devToolsEntries
 import net.opatry.h2go.app.dev.devToolsSettingsSection
 import net.opatry.h2go.app.platform.SystemBarIcons
@@ -71,6 +73,7 @@ private val immersiveRoutes: Set<NavKey> = setOf(OnboardingRoutes.Welcome)
 @Composable
 fun MainNavigation(
     backStack: NavBackStack<NavKey> = rememberNavBackStack(OnboardingRoutes.Welcome),
+    relaunches: Flow<Unit> = emptyFlow(),
 ) {
     val context = LocalContext.current
     val appVersion = remember(context) { context.appVersionName() }
@@ -84,6 +87,10 @@ fun MainNavigation(
     val openWelcomeBack: () -> Unit = {
         backStack.clear()
         backStack.add(OnboardingRoutes.WelcomeBack)
+    }
+
+    LaunchedEffect(relaunches) {
+        relaunches.collect { backStack.resetToTodayIfPastOnboarding() }
     }
 
     val topRoute = backStack.lastOrNull()

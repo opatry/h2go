@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -35,6 +36,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import net.opatry.h2go.app.navigation.MainNavigation
 import net.opatry.h2go.app.platform.openInCustomTab
 import net.opatry.h2go.app.presentation.AppViewModel
@@ -45,6 +48,15 @@ import net.opatry.h2go.preference.domain.ThemeMode
 import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
+    // Launches while the app runs (widget, reminder) reuse this activity, see singleTask in the manifest.
+    private val relaunches =
+        MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        relaunches.tryEmit(Unit)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().leaveWhenIconAnimationEnds()
         super.onCreate(savedInstanceState)
@@ -66,7 +78,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     CompositionLocalProvider(LocalOpenUrl provides { url -> openInCustomTab(url) }) {
-                        MainNavigation()
+                        MainNavigation(relaunches = relaunches)
                     }
                 }
             }
