@@ -22,12 +22,15 @@
 
 package net.opatry.h2go.designsystem.component
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -55,7 +58,12 @@ fun H2GoSwitchItem(
         onCheckedChange = onCheckedChange,
         modifier = modifier.semantics { role = Role.Switch },
         enabled = enabled,
-        leadingContent = leadingContent,
+        // A multi-line supporting text makes ListItem align the leading slot to the top: centering it keeps the icon level with the switch.
+        leadingContent = leadingContent?.let { icon ->
+            {
+                Box(modifier = Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { icon() }
+            }
+        },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         supportingContent = supportingContent,
         // The switch alone shows that it is on: the row keeps its color and shape.
