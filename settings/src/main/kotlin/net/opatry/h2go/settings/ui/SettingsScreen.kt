@@ -736,7 +736,7 @@ private fun SettingsScreenPreview(
     H2GoTheme {
         SettingsScreen(
             uiState = uiState,
-            appVersion = "0.3.0",
+            appVersion = "1.0.0",
             onBack = {},
             onDailyTargetStepped = {},
             onGlassVolumeStepped = {},
