@@ -251,5 +251,4 @@ dependencies {
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.androidx.room.runtime.jvm)
     testRuntimeOnly(libs.androidx.sqlite.jvm)
-    testImplementation(libs.kotlinx.serialization)
 }
