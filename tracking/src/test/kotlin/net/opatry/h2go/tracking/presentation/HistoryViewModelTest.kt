@@ -93,6 +93,25 @@ class HistoryViewModelTest {
     private val HistoryViewModel.ready get() = uiState.value as HistoryUiState.Ready
 
     @Test
+    fun `given a day whose glasses were all removed, when loading this week, then should show the empty state`() =
+        runViewModelTest {
+            // Given
+            val viewModel = createViewModel(
+                records = FakeDailyRecordRepository(
+                    DailyRecord(LocalDate(2026, 12, 21), target = 500, unit = VolumeUnit.Milliliter),
+                ),
+            )
+
+            // When
+            viewModel.loadHistory()
+            runCurrent()
+
+            // Then
+            assertThat(viewModel.ready.bars.single { it.date == LocalDate(2026, 12, 21) }.consumedVolume).isEqualTo(0)
+            assertThat(viewModel.ready.hasData).isFalse()
+        }
+
+    @Test
     fun `given days logged, when loading this week, then should show its seven bars`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()

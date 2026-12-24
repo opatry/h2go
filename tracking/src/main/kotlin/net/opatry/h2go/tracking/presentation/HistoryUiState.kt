@@ -41,7 +41,8 @@ sealed interface HistoryUiState {
         val canGoNext: Boolean,
         val selectedBar: HistoryBar?,
     ) : HistoryUiState {
-        val hasData: Boolean get() = bars.any { it.consumedVolume != null }
+        // A day with no glass, even with a record, draws no bar: it does not make the period one with data.
+        val hasData: Boolean get() = bars.any { it.consumedVolume ?: 0 > 0 }
     }
 }
 
