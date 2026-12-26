@@ -106,4 +106,7 @@
         <item quantity="one">il y a %d jour</item>
         <item quantity="other">il y a %d jours</item>
     </plurals>
+
+    <string name="app_update_downloaded">Mise à jour téléchargée.</string>
+    <string name="app_update_restart">Redémarrer</string>
 </resources>

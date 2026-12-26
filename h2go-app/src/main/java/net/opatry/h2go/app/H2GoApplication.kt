@@ -27,6 +27,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import net.opatry.h2go.app.data.di.databaseModule
 import net.opatry.h2go.app.dev.devToolsModules
 import net.opatry.h2go.app.di.appModule
+import net.opatry.h2go.app.di.appUpdateModule
 import net.opatry.h2go.app.di.firebaseModule
 import net.opatry.h2go.app.reminders.ReminderSync
 import net.opatry.h2go.app.sync.work.ForegroundSync
@@ -73,6 +74,7 @@ class H2GoApplication : Application(), KoinStartup, KoinComponent {
             settingsModule,
             firebaseModule,
             appModule,
+            appUpdateModule,
         )
     }
 }
