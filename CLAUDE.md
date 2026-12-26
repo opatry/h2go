@@ -58,6 +58,7 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Dependency versions live in `gradle/libs.versions.toml`.
 - Koin 4 is the DI container.
 - There is no remote API: business logic lives in the app's own domain layer (use cases), not in a backend.
+- In-app updates are offered on Today only, by the level chosen in the publish workflow: feature and bugfix are flexible, hotfix is immediate, none is not offered. Play counts the priority of every version between the installed one and the latest, on any track: a hotfix published on internal as a test also reaches the production users who skip it.
 - A new module with tests is added to `koverProjects` in the root `build.gradle.kts`, or its coverage is not checked.
 - After changing a rule in `:detekt-rules`, run `./gradlew --stop` first: a running daemon keeps the old rules and reports nothing.
 - Build and coverage checks run in CI (`.github/workflows/`); keep them green.

@@ -23,6 +23,7 @@
 package net.opatry.h2go.app.navigation
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -52,6 +53,7 @@ import net.opatry.h2go.app.sync.ui.SyncSettingsSection
 import net.opatry.h2go.app.sync.ui.SyncSignInPurpose
 import net.opatry.h2go.app.sync.ui.SyncSignInSheet
 import net.opatry.h2go.app.sync.ui.WelcomeBackScreen
+import net.opatry.h2go.app.ui.AppUpdatePrompt
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
@@ -152,10 +154,13 @@ fun MainNavigation(
             }
 
             entry<MainRoutes.Today>(metadata = peerTransitions()) {
+                val snackbarHostState = remember { SnackbarHostState() }
                 TodayScreen(
                     onOpenHistory = { backStack.add(MainRoutes.History) },
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
+                    snackbarHostState = snackbarHostState,
                 )
+                AppUpdatePrompt(snackbarHostState)
                 RestoreRecapDialog(
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
                     onRequestNotificationPermission = requestNotificationPermission,

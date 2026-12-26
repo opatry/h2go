@@ -102,6 +102,19 @@ jobs:
             sudo apt -y install libxml2-utils
             ./_ci/playstore.sh "${{ inputs.track }}" ${{ inputs.upload_binary }} ${{ inputs.upload_assets }} "${{ inputs.in_app_update_level }}"
 
+    - name: 🔔 Summarize in-app update
+      if: ${{ success() && inputs.in_app_update_level != 'none' }}
+      env:
+        IN_APP_UPDATE_LEVEL: ${{ inputs.in_app_update_level }}
+      run: |
+        # The publish step already refused a level without a binary, so a successful run always carries the priority.
+        case "${IN_APP_UPDATE_LEVEL}" in
+          feature) priority=1 ;;
+          bugfix) priority=3 ;;
+          hotfix) priority=5 ;;
+        esac
+        echo "### 🔔 In-app update: \`${IN_APP_UPDATE_LEVEL}\` (priority ${priority}) on track \`${{ inputs.track }}\`" >> "$GITHUB_STEP_SUMMARY"
+
     - name: 📌 Tag Release
       if:  ${{ inputs.tag_repository }} 
       run: |

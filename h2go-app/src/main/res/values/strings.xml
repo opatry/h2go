@@ -106,4 +106,7 @@
         <item quantity="one">%d day ago</item>
         <item quantity="other">%d days ago</item>
     </plurals>
+
+    <string name="app_update_downloaded">Update downloaded.</string>
+    <string name="app_update_restart">Restart</string>
 </resources>

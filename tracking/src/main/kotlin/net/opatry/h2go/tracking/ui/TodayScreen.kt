@@ -121,10 +121,10 @@ private val GlassCellMinHeight = 96.dp
 fun TodayScreen(
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     viewModel: TodayViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
     ShowDayEvents(events = viewModel.events, snackbarHostState = snackbarHostState)
 
     LifecycleResumeEffect(Unit) {

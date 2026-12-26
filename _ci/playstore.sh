@@ -164,6 +164,11 @@ else
   check_in_app_level "${update_level}"
 fi
 
+# The priority is a property of the release being uploaded: without a binary there is no release to carry it.
+if [ "${update_level}" != "${default_in_app_update_level}" ] && [ "${upload_binary}" != true ]; then
+  step_error "In-app update level '${YELLOW}${update_level}${RESET}' needs the App Bundle (AAB) to be published: the priority is set on the uploaded release"
+fi
+
 aab="${origin}/../h2go-app/build/outputs/bundle/${build_type}/h2go-app-${build_type}.aab"
 
 if [ -z "${CI:-}" ] && [ "${upload_binary}" = true ]; then
