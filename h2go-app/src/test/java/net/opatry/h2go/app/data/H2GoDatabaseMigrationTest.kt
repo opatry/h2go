@@ -142,4 +142,16 @@ class H2GoDatabaseMigrationTest {
         // Then
         assertThat(connection.schema()).isEqualTo(newDatabaseAt(version = 6).schema())
     }
+
+    @Test
+    fun `given version 6, when migrating to version 7, then should have the tables of a new installation`() {
+        // Given
+        val connection = newDatabaseAt(version = 6)
+
+        // When
+        H2GoDatabase_AutoMigration_6_7_Impl().migrate(connection)
+
+        // Then
+        assertThat(connection.schema()).isEqualTo(newDatabaseAt(version = 7).schema())
+    }
 }

@@ -27,6 +27,8 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import net.opatry.h2go.app.data.sync.SyncStateDao
 import net.opatry.h2go.app.data.sync.SyncStateEntity
+import net.opatry.h2go.app.review.data.ReviewStateDao
+import net.opatry.h2go.app.review.data.ReviewStateEntity
 import net.opatry.h2go.preference.data.UserPreferencesDao
 import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
 import net.opatry.h2go.tracking.data.DailyRecordDao
@@ -43,14 +45,16 @@ const val DATABASE_NAME = "database"
         DailyRecordEntity::class,
         GlassEntity::class,
         SyncStateEntity::class,
+        ReviewStateEntity::class,
     ],
-    version = 6,
+    version = 7,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class H2GoDatabase : RoomDatabase() {
@@ -61,4 +65,6 @@ abstract class H2GoDatabase : RoomDatabase() {
     abstract fun dailyRecordSyncDao(): DailyRecordSyncDao
 
     abstract fun syncStateDao(): SyncStateDao
+
+    abstract fun reviewStateDao(): ReviewStateDao
 }

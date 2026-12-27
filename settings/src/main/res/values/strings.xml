@@ -41,6 +41,7 @@
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_version_copied">Version copied</string>
+    <string name="settings_rate">Rate H₂Go!</string>
     <string name="settings_privacy_policy">Privacy policy</string>
     <string name="settings_credits">Credits</string>
     <string name="settings_credits_subtitle">Open source libraries</string>

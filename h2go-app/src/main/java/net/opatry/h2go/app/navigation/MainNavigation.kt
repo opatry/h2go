@@ -43,6 +43,7 @@ import net.opatry.h2go.app.dev.devToolsSettingsSection
 import net.opatry.h2go.app.platform.SystemBarIcons
 import net.opatry.h2go.app.platform.appVersionName
 import net.opatry.h2go.app.platform.openInCustomTab
+import net.opatry.h2go.app.platform.openStoreListing
 import net.opatry.h2go.app.platform.rememberCopyToClipboard
 import net.opatry.h2go.app.platform.rememberNotificationSettings
 import net.opatry.h2go.app.platform.rememberPermissionRequest
@@ -54,6 +55,7 @@ import net.opatry.h2go.app.sync.ui.SyncSignInPurpose
 import net.opatry.h2go.app.sync.ui.SyncSignInSheet
 import net.opatry.h2go.app.sync.ui.WelcomeBackScreen
 import net.opatry.h2go.app.ui.AppUpdatePrompt
+import net.opatry.h2go.app.ui.ReviewPrompt
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
@@ -161,6 +163,7 @@ fun MainNavigation(
                     snackbarHostState = snackbarHostState,
                 )
                 AppUpdatePrompt(snackbarHostState)
+                ReviewPrompt()
                 RestoreRecapDialog(
                     onOpenSettings = { backStack.add(SettingsRoutes.Settings) },
                     onRequestNotificationPermission = requestNotificationPermission,
@@ -190,6 +193,7 @@ fun MainNavigation(
                 onBack = { backStack.removeLastOrNull() },
                 onOpenCredits = { backStack.add(SettingsRoutes.Credits) },
                 onOpenUrl = { url -> context.openInCustomTab(url) },
+                onOpenStoreListing = { context.openStoreListing() },
                 onRequestNotificationPermission = requestNotificationPermission,
                 onOpenNotificationSettings = openNotificationSettings,
                 onCopyText = copyToClipboard,

@@ -41,6 +41,7 @@ const ICONS = {
   "bell-ring": "BellRing",
   copyright: "Copyright",
   shield: "Shield",
+  star: "Star",
   "external-link": "ExternalLink",
   copy: "Copy",
   sun: "Sun",

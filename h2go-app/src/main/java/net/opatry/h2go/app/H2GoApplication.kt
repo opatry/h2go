@@ -29,6 +29,7 @@ import net.opatry.h2go.app.dev.devToolsModules
 import net.opatry.h2go.app.di.appModule
 import net.opatry.h2go.app.di.appUpdateModule
 import net.opatry.h2go.app.di.firebaseModule
+import net.opatry.h2go.app.di.reviewModule
 import net.opatry.h2go.app.reminders.ReminderSync
 import net.opatry.h2go.app.sync.work.ForegroundSync
 import net.opatry.h2go.app.sync.work.SyncRequester
@@ -75,6 +76,7 @@ class H2GoApplication : Application(), KoinStartup, KoinComponent {
             firebaseModule,
             appModule,
             appUpdateModule,
+            reviewModule,
         )
     }
 }

@@ -23,6 +23,8 @@
 package net.opatry.h2go.tracking.presentation
 
 import kotlinx.datetime.LocalDate
+import net.opatry.h2go.tracking.presentation.TodayMotivation.AdvicePeak
+import net.opatry.h2go.tracking.presentation.TodayMotivation.AdviceRising
 
 sealed interface TodayUiState {
     data object Idle : TodayUiState
@@ -48,6 +50,10 @@ sealed interface TodayUiState {
     ) : TodayUiState {
         /** Progress towards the target, from 0 to 1. Stays at 1 past the target. */
         val waterLevel: Float get() = (consumedVolume.toFloat() / target).coerceAtMost(1f)
+
+        /** Nothing on screen asks for attention: neither the widget offer nor the advice against drinking too much. */
+        val hasRoomForPrompt: Boolean
+            get() = !isWidgetSuggested && motivation != AdviceRising && motivation != AdvicePeak
     }
 }
 

@@ -51,6 +51,7 @@ class H2GoDITest {
                 settingsModule,
                 appModule,
                 appUpdateModule,
+                reviewModule,
             )
         }
         // The Firebase services come from firebaseModule, which the app adds at startup: they are checked on their own
