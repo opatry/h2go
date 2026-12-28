@@ -108,6 +108,7 @@ class TodayViewModelTest {
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
             suggestWidgetUseCase = SuggestWidgetUseCase(widget, records, preferences),
             homeScreenWidget = widget,
+            analytics = analytics,
             sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
             sendGlassAnalytics = SendGlassAnalyticsUseCase(
                 sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
@@ -136,6 +137,21 @@ class TodayViewModelTest {
         // Then
         assertThat(analytics.events).containsExactly(
             AnalyticsEvent.GlassLogged(AnalyticsEvent.GlassLogged.Source.App),
+        )
+    }
+
+    @Test
+    fun `given today loaded, when pinning the widget, then should send widget_pin_requested`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.addWidget()
+        runCurrent()
+
+        // Then
+        assertThat(analytics.events).containsExactly(
+            AnalyticsEvent.WidgetPinRequested(AnalyticsEvent.WidgetPinRequested.From.Suggestion),
         )
     }
 

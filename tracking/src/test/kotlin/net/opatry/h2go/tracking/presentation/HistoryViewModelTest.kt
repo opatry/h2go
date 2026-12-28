@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.DailyRecord
 import net.opatry.h2go.tracking.domain.Glass
@@ -41,6 +42,7 @@ import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.tracking.fake.aUserPreferences
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAnalytics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
@@ -65,6 +67,7 @@ class HistoryViewModelTest {
         ),
     )
     private val viewModels = mutableListOf<HistoryViewModel>()
+    private val analytics = RecordingAnalytics()
 
     private fun glass(id: String, volume: Int) =
         Glass(id, volume, VolumeUnit.Milliliter, Instant.parse("2026-12-14T10:00:00Z"))
@@ -87,6 +90,7 @@ class HistoryViewModelTest {
         return HistoryViewModel(
             observeCurrentDateUseCase = ObserveCurrentDateUseCase(clock) { TimeZone.UTC },
             observeHistoryUseCase = ObserveHistoryUseCase(records, preferences, firstDayOfWeek),
+            analytics = analytics,
         ).also(viewModels::add)
     }
 
@@ -224,6 +228,24 @@ class HistoryViewModelTest {
 
             // Then
             assertThat(viewModel.ready.periodStart).isEqualTo(LocalDate(2026, 11, 1))
+        }
+
+    @Test
+    fun `given the history, when choosing the month period, then should send history_period_shown`() =
+        runViewModelTest {
+            // Given
+            val viewModel = createViewModel()
+            viewModel.loadHistory()
+            runCurrent()
+
+            // When
+            viewModel.selectRange(HistoryRangeOption.Month)
+            runCurrent()
+
+            // Then
+            assertThat(analytics.events).containsExactly(
+                AnalyticsEvent.HistoryPeriodShown(AnalyticsEvent.HistoryPeriodShown.Period.Month),
+            )
         }
 
     @Test

@@ -40,6 +40,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.VolumeUnit
@@ -74,6 +75,7 @@ class TodayViewModel(
     private val sendGlassAnalytics: SendGlassAnalyticsUseCase,
     private val sendOncePerDay: SendOncePerDayUseCase,
     private val sendDaySummary: SendDaySummaryUseCase,
+    private val analytics: Analytics,
     private val logger: AppLogger,
 ) : ViewModel() {
 
@@ -127,6 +129,7 @@ class TodayViewModel(
         isWidgetSuggested.value = false
         homeScreenWidget.requestPin()
         logger.event("widget_pin_requested", mapOf("from" to "suggestion"))
+        analytics.send(AnalyticsEvent.WidgetPinRequested(AnalyticsEvent.WidgetPinRequested.From.Suggestion))
     }
 
     fun dismissWidgetSuggestion() {
@@ -157,6 +160,7 @@ class TodayViewModel(
             if (suggestWidgetUseCase(today)) {
                 isWidgetSuggested.value = true
                 logger.event("widget_suggested")
+                analytics.send(AnalyticsEvent.WidgetSuggested)
             }
         }
     }

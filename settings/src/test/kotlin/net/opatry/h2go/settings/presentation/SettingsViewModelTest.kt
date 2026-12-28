@@ -78,6 +78,7 @@ class SettingsViewModelTest {
         notificationPermission = permission,
         homeScreenWidget = widget,
         recordSettingChanges = RecordSettingChangesUseCase(RecordingAnalytics()),
+        analytics = RecordingAnalytics(),
         logger = logger,
     )
 
