@@ -222,6 +222,7 @@ dependencies {
     implementation(libs.google.play.review)
     implementation(libs.kotlinx.coroutines.play.services)
     releaseImplementation(libs.firebase.crashlytics)
+    releaseImplementation(libs.firebase.analytics)
 
     ksp(libs.androidx.room.compiler)
 

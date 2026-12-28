@@ -20,7 +20,7 @@ Cloud sync is optional. You turn it on in the Application's settings, after sign
 - **Settings:** daily target, glass volume, volume unit, reminder settings (on or off, frequency, and reminder hours), and theme.
 - **Account:** an identifier assigned by Firebase Authentication to your Google account, and the email address of that account.
 
-When sync is off, nothing is sent to the cloud, and the data stays on your device.
+When sync is off, your daily records and settings stay on your device.
 
 ## Why and Where Data Is Stored
 
@@ -46,8 +46,9 @@ Please note that the Application utilizes third-party services that have their o
 - [Google Play Services](https://policies.google.com/terms)
 - [Firebase Authentication and Cloud Firestore](https://firebase.google.com/terms)
 - [Firebase Crashlytics](https://firebase.google.com/terms/crashlytics)
+- [Google Analytics for Firebase](https://firebase.google.com/terms/analytics)
 
-Crashlytics sends crash reports to help fix bugs. The Application does not use Google Analytics.
+The Application sends usage statistics and crash reports to Google (Google Analytics for Firebase and Firebase Crashlytics). They are used only to understand how the Application is used and to improve its quality. They do not include your name, your email address, or the volumes you log, and they are not used for advertising.
 
 Please be aware that the Service Provider does not assume responsibility for certain aspects. Some functions of the Application require an active internet connection, which can be Wi-Fi or provided by your mobile network provider. The Service Provider cannot be held responsible if the Application does not function at full capacity due to lack of access to Wi-Fi or if you have exhausted your data allowance.
 
@@ -71,7 +72,7 @@ These Services do not address anyone under the age of 13. I do not knowingly col
 
 The Service Provider may periodically update its Privacy Policy. Therefore, you are advised to review this page regularly for any changes. The Service Provider will notify you of any changes by posting the new Privacy Policy on this page.
 
-This policy is effective as of 2026-12-23
+This policy is effective as of 2026-12-28
 
 ## Contact Us
 
