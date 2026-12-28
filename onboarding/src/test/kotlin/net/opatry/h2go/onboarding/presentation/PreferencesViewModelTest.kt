@@ -121,10 +121,10 @@ class PreferencesViewModelTest {
         advanceUntilIdle()
         assertThat(analytics.events).containsExactly(
             AnalyticsEvent.OnboardingCompleted(
-                targetChanged = false,
-                glassChanged = false,
-                unitChanged = false,
-                remindersOn = false,
+                isTargetChanged = false,
+                isGlassChanged = false,
+                isUnitChanged = false,
+                areRemindersOn = false,
             ),
         )
         assertThat(marks.read("onboarding_completed")).isEqualTo("2026-12-21T10:00:00Z")
@@ -145,10 +145,10 @@ class PreferencesViewModelTest {
         advanceUntilIdle()
         assertThat(analytics.events).containsExactly(
             AnalyticsEvent.OnboardingCompleted(
-                targetChanged = true,
-                glassChanged = false,
-                unitChanged = false,
-                remindersOn = true,
+                isTargetChanged = true,
+                isGlassChanged = false,
+                isUnitChanged = false,
+                areRemindersOn = true,
             ),
         )
     }

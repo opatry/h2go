@@ -101,10 +101,10 @@ class AnalyticsEventTest {
     fun `given an onboarding completed, when reading its attributes, then should send each change as a boolean`() {
         // Given
         val event = OnboardingCompleted(
-            targetChanged = true,
-            glassChanged = false,
-            unitChanged = false,
-            remindersOn = true,
+            isTargetChanged = true,
+            isGlassChanged = false,
+            isUnitChanged = false,
+            areRemindersOn = true,
         )
 
         // When
@@ -172,7 +172,12 @@ class AnalyticsEventTest {
             GlassLogged(GlassLogged.Source.Reminder),
             ReminderShown,
             ScreenView("Onboarding"),
-            OnboardingCompleted(targetChanged = false, glassChanged = true, unitChanged = true, remindersOn = false),
+            OnboardingCompleted(
+                isTargetChanged = false,
+                isGlassChanged = true,
+                isUnitChanged = true,
+                areRemindersOn = false,
+            ),
             FirstGlass(FirstGlass.Delay.SameDay),
             GlassRemoved(GlassRemoved.Source.App),
             SettingChanged(SettingChanged.Setting.Theme),

@@ -79,17 +79,17 @@ sealed interface AnalyticsEvent {
 
     /** Preferences saved at the end of onboarding. Not sent when data is restored from an account. */
     data class OnboardingCompleted(
-        val targetChanged: Boolean,
-        val glassChanged: Boolean,
-        val unitChanged: Boolean,
-        val remindersOn: Boolean,
+        val isTargetChanged: Boolean,
+        val isGlassChanged: Boolean,
+        val isUnitChanged: Boolean,
+        val areRemindersOn: Boolean,
     ) : AnalyticsEvent {
         override val name = "onboarding_completed"
         override val attributes = mapOf(
-            "target_changed" to targetChanged.toString(),
-            "glass_changed" to glassChanged.toString(),
-            "unit_changed" to unitChanged.toString(),
-            "reminders_on" to remindersOn.toString(),
+            "target_changed" to isTargetChanged.toString(),
+            "glass_changed" to isGlassChanged.toString(),
+            "unit_changed" to isUnitChanged.toString(),
+            "reminders_on" to areRemindersOn.toString(),
         )
     }
 
