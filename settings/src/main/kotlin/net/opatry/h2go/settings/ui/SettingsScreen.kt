@@ -110,6 +110,7 @@ import net.opatry.lucideicons.Monitor
 import net.opatry.lucideicons.Moon
 import net.opatry.lucideicons.Ruler
 import net.opatry.lucideicons.Shield
+import net.opatry.lucideicons.Star
 import net.opatry.lucideicons.Sun
 import net.opatry.lucideicons.Target
 import org.koin.androidx.compose.koinViewModel
@@ -126,6 +127,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    onOpenStoreListing: () -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onCopyText: (String) -> Unit,
@@ -172,6 +174,7 @@ fun SettingsScreen(
         onThemeSelected = viewModel::updateThemeMode,
         onOpenCredits = onOpenCredits,
         onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+        onOpenStoreListing = onOpenStoreListing,
         onOpenNotificationSettings = onOpenNotificationSettings,
         onCopyText = onCopyText,
         developerSection = developerSection,
@@ -194,6 +197,7 @@ internal fun SettingsScreen(
     onThemeSelected: (ThemeChoice) -> Unit,
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    onOpenStoreListing: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onCopyText: (String) -> Unit,
     developerSection: DeveloperSection? = null,
@@ -235,6 +239,7 @@ internal fun SettingsScreen(
                     onAddWidget = onAddWidget,
                     onOpenCredits = onOpenCredits,
                     onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+                    onOpenStoreListing = onOpenStoreListing,
                     onOpenNotificationSettings = onOpenNotificationSettings,
                     developerSection = developerSection,
                     syncSection = syncSection,
@@ -279,6 +284,7 @@ private fun SettingsContent(
     onAddWidget: () -> Unit,
     onOpenCredits: () -> Unit,
     onOpenPrivacyPolicy: () -> Unit,
+    onOpenStoreListing: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     developerSection: DeveloperSection?,
     syncSection: (@Composable () -> Unit)?,
@@ -374,6 +380,15 @@ private fun SettingsContent(
                     trailing = LucideIcons.Copy,
                     shapes = shapes,
                     onClick = onCopyVersion,
+                )
+            }
+            row { shapes ->
+                SettingsItem(
+                    icon = LucideIcons.Star,
+                    title = stringResource(R.string.settings_rate),
+                    trailing = LucideIcons.ExternalLink,
+                    shapes = shapes,
+                    onClick = onOpenStoreListing,
                 )
             }
             row { shapes ->
@@ -747,6 +762,7 @@ private fun SettingsScreenPreview(
             onThemeSelected = {},
             onOpenCredits = {},
             onOpenPrivacyPolicy = {},
+            onOpenStoreListing = {},
             onOpenNotificationSettings = {},
             onCopyText = {},
         )

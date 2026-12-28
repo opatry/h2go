@@ -36,6 +36,7 @@ firebaseCrashlyticsGradle = "3.0.8"
 firebaseBom = "35.3.0"
 credentials = "1.6.0"
 play-app-update = "2.1.0"
+play-review = "2.0.2"
 googleid = "1.2.1"
 
 [libraries]
@@ -83,6 +84,7 @@ androidx-credentials = { module = "androidx.credentials:credentials", version.re
 androidx-credentials-play-services = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
 google-identity-googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 google-play-app-update = { module = "com.google.android.play:app-update", version.ref = "play-app-update" }
+google-play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 
 about-libraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "about-libraries" }

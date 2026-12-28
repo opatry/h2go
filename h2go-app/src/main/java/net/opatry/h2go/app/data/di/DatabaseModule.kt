@@ -40,4 +40,6 @@ val databaseModule = module {
     single { get<H2GoDatabase>().dailyRecordSyncDao() }
 
     single { get<H2GoDatabase>().syncStateDao() }
+
+    single { get<H2GoDatabase>().reviewStateDao() }
 }
