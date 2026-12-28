@@ -24,12 +24,18 @@ package net.opatry.test.util
 
 import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AnalyticsEvent
+import net.opatry.h2go.diagnostics.UserProperty
 
 /** Keeps the analytics events sent, in order, for tests to assert on. */
 class RecordingAnalytics : Analytics {
     val events = mutableListOf<AnalyticsEvent>()
+    val userProperties = mutableMapOf<UserProperty, Boolean>()
 
     override fun send(event: AnalyticsEvent) {
         events += event
+    }
+
+    override fun setUserProperty(property: UserProperty, enabled: Boolean) {
+        userProperties[property] = enabled
     }
 }

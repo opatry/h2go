@@ -27,6 +27,7 @@ import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AnalyticsEvent
+import net.opatry.h2go.diagnostics.UserProperty
 
 /** Store builds: the events of [AnalyticsEvent] go to Google Analytics for Firebase. */
 internal class FirebaseAnalyticsAnalytics(private val firebaseAnalytics: FirebaseAnalytics) : Analytics {
@@ -35,6 +36,10 @@ internal class FirebaseAnalyticsAnalytics(private val firebaseAnalytics: Firebas
             event.attributes.forEach { (key, value) -> putString(key, value) }
         }
         firebaseAnalytics.logEvent(event.name, params)
+    }
+
+    override fun setUserProperty(property: UserProperty, enabled: Boolean) {
+        firebaseAnalytics.setUserProperty(property.value, enabled.toString())
     }
 }
 

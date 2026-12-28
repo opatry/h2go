@@ -26,12 +26,17 @@ import android.content.Context
 import android.util.Log
 import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AnalyticsEvent
+import net.opatry.h2go.diagnostics.UserProperty
 import net.opatry.h2go.diagnostics.formatEvent
 
 /** Debug builds: analytics events go to Logcat only, nothing is sent. */
 internal class LogcatAnalytics : Analytics {
     override fun send(event: AnalyticsEvent) {
         Log.i(TAG, "analytics " + formatEvent(event.name, event.attributes))
+    }
+
+    override fun setUserProperty(property: UserProperty, enabled: Boolean) {
+        Log.i(TAG, "analytics user property " + property.value + "=" + enabled)
     }
 
     private companion object {

@@ -26,6 +26,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import net.opatry.h2go.R
+import net.opatry.h2go.app.analytics.domain.ReportUserPropertiesUseCase
+import net.opatry.h2go.app.analytics.presentation.UserPropertiesViewModel
 import net.opatry.h2go.app.data.credits.AboutLibrariesParser
 import net.opatry.h2go.app.data.credits.ResourceLibrariesRepository
 import net.opatry.h2go.app.data.sync.RoomSyncLocalStore
@@ -74,6 +76,8 @@ import org.koin.dsl.module
 val appModule = module {
     single<AppLogger> { buildAppLogger() }
     single<Analytics> { buildAnalytics(androidContext()) }
+    factory { ReportUserPropertiesUseCase(get(), get(), get(), get()) }
+    viewModelOf(::UserPropertiesViewModel)
     single<HomeScreenWidget> { AndroidHomeScreenWidget(androidContext()) }
     single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
     single<LibrariesRepository> { ResourceLibrariesRepository(androidContext(), AboutLibrariesParser()) }

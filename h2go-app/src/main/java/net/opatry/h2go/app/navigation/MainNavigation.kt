@@ -38,6 +38,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import net.opatry.h2go.app.analytics.presentation.UserPropertiesViewModel
 import net.opatry.h2go.app.dev.devToolsEntries
 import net.opatry.h2go.app.dev.devToolsSettingsSection
 import net.opatry.h2go.app.platform.SystemBarIcons
@@ -88,6 +89,7 @@ fun MainNavigation(
     val copyToClipboard = rememberCopyToClipboard()
     val logger = koinInject<AppLogger>()
     val analytics = koinInject<Analytics>()
+    val userProperties = koinViewModel<UserPropertiesViewModel>()
     val preferencesViewModel = koinViewModel<PreferencesViewModel>()
 
     val openPrivacyPolicy = { context.openInCustomTab(LegalLinks.PRIVACY_POLICY) }
@@ -105,6 +107,7 @@ fun MainNavigation(
         topRoute?.let { route ->
             logger.screen(route::class.simpleName.orEmpty())
             route.analyticsScreenName()?.let { analytics.send(AnalyticsEvent.ScreenView(it)) }
+            if (route == MainRoutes.Today) userProperties.reportUserProperties()
         }
     }
 

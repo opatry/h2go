@@ -28,6 +28,16 @@ package net.opatry.h2go.diagnostics
  */
 interface Analytics {
     fun send(event: AnalyticsEvent)
+
+    /** Sets [property] for the user from now on: it stays until it is set again. */
+    fun setUserProperty(property: UserProperty, enabled: Boolean)
+}
+
+/** The user properties the app sets, each one a yes or no. */
+enum class UserProperty(val value: String) {
+    RemindersOn("reminders_on"),
+    WidgetPlaced("widget_placed"),
+    SyncOn("sync_on"),
 }
 
 /**
