@@ -43,13 +43,14 @@ import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
+import net.opatry.h2go.tracking.domain.SendGlassAnalyticsUseCase
 import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
-import net.opatry.h2go.tracking.fake.FakeAnalyticsMarks
 import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
 import net.opatry.h2go.tracking.fake.FakeHomeScreenWidget
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.tracking.fake.aUserPreferences
+import net.opatry.test.util.InMemoryAnalyticsMarks
 import net.opatry.test.util.MainDispatcherExtension
 import net.opatry.test.util.RecordingAnalytics
 import net.opatry.test.util.RecordingAppLogger
@@ -72,7 +73,7 @@ class TodayViewModelTest {
     private val records = FakeDailyRecordRepository()
     private val logger = RecordingAppLogger()
     private val analytics = RecordingAnalytics()
-    private val marks = FakeAnalyticsMarks()
+    private val marks = InMemoryAnalyticsMarks()
     private var timeAsleep = Duration.ZERO
     private val widget = FakeHomeScreenWidget()
     private val viewModels = mutableListOf<TodayViewModel>()
@@ -107,7 +108,13 @@ class TodayViewModelTest {
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
             suggestWidgetUseCase = SuggestWidgetUseCase(widget, records, preferences),
             homeScreenWidget = widget,
-            sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
+            sendGlassAnalytics = SendGlassAnalyticsUseCase(
+                sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
+                marks = marks,
+                analytics = analytics,
+                clock = clock,
+                timeZoneProvider = { TimeZone.UTC },
+            ),
             sendDaySummary = SendDaySummaryUseCase(records, marks, analytics, clock) { TimeZone.UTC },
             logger = logger,
         ).also(viewModels::add)

@@ -56,6 +56,8 @@ import net.opatry.h2go.app.sync.ui.SyncSignInSheet
 import net.opatry.h2go.app.sync.ui.WelcomeBackScreen
 import net.opatry.h2go.app.ui.AppUpdatePrompt
 import net.opatry.h2go.app.ui.ReviewPrompt
+import net.opatry.h2go.diagnostics.Analytics
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
@@ -85,6 +87,7 @@ fun MainNavigation(
     val openNotificationSettings = rememberNotificationSettings()
     val copyToClipboard = rememberCopyToClipboard()
     val logger = koinInject<AppLogger>()
+    val analytics = koinInject<Analytics>()
     val preferencesViewModel = koinViewModel<PreferencesViewModel>()
 
     val openPrivacyPolicy = { context.openInCustomTab(LegalLinks.PRIVACY_POLICY) }
@@ -99,7 +102,10 @@ fun MainNavigation(
 
     val topRoute = backStack.lastOrNull()
     LaunchedEffect(topRoute) {
-        topRoute?.let { logger.screen(it::class.simpleName.orEmpty()) }
+        topRoute?.let { route ->
+            logger.screen(route::class.simpleName.orEmpty())
+            route.analyticsScreenName()?.let { analytics.send(AnalyticsEvent.ScreenView(it)) }
+        }
     }
 
     val isImmersive = backStack.lastOrNull() in immersiveRoutes

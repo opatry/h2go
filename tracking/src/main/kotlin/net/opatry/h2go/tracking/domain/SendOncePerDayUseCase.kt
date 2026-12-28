@@ -24,6 +24,7 @@ package net.opatry.h2go.tracking.domain
 
 import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AnalyticsEvent
+import net.opatry.h2go.diagnostics.AnalyticsMarks
 import kotlin.time.Clock
 
 /**

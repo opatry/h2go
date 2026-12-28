@@ -25,15 +25,15 @@ package net.opatry.h2go.tracking.domain
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
 import net.opatry.h2go.diagnostics.AnalyticsEvent
-import net.opatry.h2go.tracking.fake.FakeAnalyticsMarks
 import net.opatry.h2go.tracking.fake.FakeClock
+import net.opatry.test.util.InMemoryAnalyticsMarks
 import net.opatry.test.util.RecordingAnalytics
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import kotlin.time.Instant
 
 class SendOncePerDayUseCaseTest {
-    private val marks = FakeAnalyticsMarks()
+    private val marks = InMemoryAnalyticsMarks()
     private val analytics = RecordingAnalytics()
     private val clock = FakeClock(Instant.parse("2026-12-21T10:00:00Z"))
     private val useCase = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC }

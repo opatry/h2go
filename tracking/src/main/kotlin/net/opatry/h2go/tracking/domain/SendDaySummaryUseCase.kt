@@ -28,6 +28,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AnalyticsEvent.DaySummary
+import net.opatry.h2go.diagnostics.AnalyticsMarkKeys
+import net.opatry.h2go.diagnostics.AnalyticsMarks
 import kotlin.time.Clock
 
 /**
@@ -44,13 +46,13 @@ class SendDaySummaryUseCase(
     suspend operator fun invoke(): Boolean {
         val (day, activeDays) = unsentDayWithActiveDays() ?: return false
         analytics.send(daySummaryOf(day, activeDays))
-        marks.write(KEY, day.date.toString())
+        marks.write(AnalyticsMarkKeys.DAY_SUMMARY, day.date.toString())
         return true
     }
 
     private suspend fun unsentDayWithActiveDays(): Pair<DailyRecord, Int>? {
         val today = clock.currentDate(timeZoneProvider)
-        val lastSent = marks.read(KEY)?.let(LocalDate::parse)
+        val lastSent = marks.read(AnalyticsMarkKeys.DAY_SUMMARY)?.let(LocalDate::parse)
         val from = today.minus(LOOKBACK_DAYS + ACTIVE_WINDOW_DAYS - 1, DateTimeUnit.DAY)
         val records = dailyRecordRepository.observeRecords(from, today.minus(1, DateTimeUnit.DAY)).first()
         val day = records.lastOrNull { it.glasses.isNotEmpty() }
@@ -63,7 +65,6 @@ class SendDaySummaryUseCase(
     }
 
     private companion object {
-        const val KEY = "day_summary"
         const val ACTIVE_WINDOW_DAYS = 7
 
         /** How far back a finished day is looked for: a day with a glass logged is found within a year. */

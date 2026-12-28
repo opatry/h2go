@@ -31,7 +31,6 @@ import kotlinx.datetime.LocalDate
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import net.opatry.h2go.preference.domain.VolumeUnit
-import net.opatry.h2go.tracking.domain.AnalyticsMarks
 import net.opatry.h2go.tracking.domain.DailyRecord
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.Glass
@@ -91,16 +90,6 @@ class FakeDailyRecordRepository(
             val record = records[date] ?: return
             records + (date to record.copy(target = target, unit = unit))
         }
-    }
-}
-
-class FakeAnalyticsMarks : AnalyticsMarks {
-    private val storage = mutableMapOf<String, String>()
-
-    override suspend fun read(key: String): String? = storage[key]
-
-    override suspend fun write(key: String, value: String) {
-        storage[key] = value
     }
 }
 

@@ -22,8 +22,8 @@
 
 package net.opatry.h2go.tracking.data
 
+import net.opatry.h2go.diagnostics.AnalyticsMarks
 import net.opatry.h2go.tracking.data.entity.AnalyticsMarkEntity
-import net.opatry.h2go.tracking.domain.AnalyticsMarks
 
 class RoomAnalyticsMarks(private val dao: AnalyticsMarkDao) : AnalyticsMarks {
     override suspend fun read(key: String): String? = dao.read(key)

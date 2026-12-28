@@ -31,12 +31,16 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.diagnostics.AnalyticsEvent
+import net.opatry.h2go.onboarding.domain.RecordOnboardingCompletedUseCase
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.onboarding.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.onboarding.fake.aUserPreferences
 import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.test.util.InMemoryAnalyticsMarks
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAnalytics
 import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -44,7 +48,9 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @ExtendWith(MainDispatcherExtension::class)
@@ -61,9 +67,15 @@ class PreferencesViewModelTest {
     }
 
     private val logger = RecordingAppLogger()
+    private val analytics = RecordingAnalytics()
+    private val marks = InMemoryAnalyticsMarks()
+    private val clock = object : Clock {
+        override fun now() = Instant.parse("2026-12-21T10:00:00Z")
+    }
 
     private fun createViewModel(repository: FakeUserPreferencesRepository) = PreferencesViewModel(
         saveInitialUserPreferencesUseCase = SaveInitialUserPreferencesUseCase(repository),
+        recordOnboardingCompleted = RecordOnboardingCompletedUseCase(analytics, marks, clock),
         logger = logger,
     )
 
@@ -94,6 +106,51 @@ class PreferencesViewModelTest {
         // Then
         advanceUntilIdle()
         assertThat(logger.nonFatals).containsExactly(RecordingAppLogger.NonFatal(error, "onboarding.save"))
+    }
+
+    @Test
+    fun `given suggestions kept, when saving, then should send onboarding_completed unchanged`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "FR")
+
+        // When
+        viewModel.savePreferences()
+
+        // Then
+        advanceUntilIdle()
+        assertThat(analytics.events).containsExactly(
+            AnalyticsEvent.OnboardingCompleted(
+                targetChanged = false,
+                glassChanged = false,
+                unitChanged = false,
+                remindersOn = false,
+            ),
+        )
+        assertThat(marks.read("onboarding_completed")).isEqualTo("2026-12-21T10:00:00Z")
+    }
+
+    @Test
+    fun `given a target and reminders changed, when save preferences succeeds, then should report them`() = runTest {
+        // Given
+        val viewModel = createViewModel(FakeUserPreferencesRepository())
+        viewModel.loadPreferences(countryCode = "FR")
+        viewModel.stepDailyTarget(direction = 1)
+        viewModel.enableNotifications(enabled = true)
+
+        // When
+        viewModel.savePreferences()
+
+        // Then
+        advanceUntilIdle()
+        assertThat(analytics.events).containsExactly(
+            AnalyticsEvent.OnboardingCompleted(
+                targetChanged = true,
+                glassChanged = false,
+                unitChanged = false,
+                remindersOn = true,
+            ),
+        )
     }
 
     private fun readyStateOf(viewModel: PreferencesViewModel) =

@@ -20,14 +20,25 @@
  * OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.h2go.tracking.domain
+package net.opatry.h2go.app.navigation
+
+import androidx.navigation3.runtime.NavKey
+import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
+import net.opatry.h2go.settings.navigation.SettingsRoutes
 
 /**
- * Small values remembered on this device so that analytics events are sent once, such as the last day already
- * summarized. They are never synced, and never sent to analytics.
+ * The name of a screen in analytics. Fixed here rather than taken from the class name, which R8 may shorten in
+ * release builds. Null for a screen that is not reported.
  */
-interface AnalyticsMarks {
-    suspend fun read(key: String): String?
-
-    suspend fun write(key: String, value: String)
+internal fun NavKey.analyticsScreenName(): String? = when (this) {
+    MainRoutes.Today -> "Today"
+    MainRoutes.History -> "History"
+    is MainRoutes.PastDay -> "PastDay"
+    OnboardingRoutes.Welcome -> "Welcome"
+    OnboardingRoutes.Preferences -> "Preferences"
+    OnboardingRoutes.Reminders -> "Reminders"
+    OnboardingRoutes.WelcomeBack -> "WelcomeBack"
+    SettingsRoutes.Settings -> "Settings"
+    SettingsRoutes.Credits -> "Credits"
+    else -> null
 }

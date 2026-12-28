@@ -52,7 +52,7 @@ import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
-import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
+import net.opatry.h2go.tracking.domain.SendGlassAnalyticsUseCase
 import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.domain.isFarInThePast
 import net.opatry.h2go.tracking.domain.motivationFor
@@ -70,7 +70,7 @@ class TodayViewModel(
     private val removeGlassUseCase: RemoveGlassUseCase,
     private val suggestWidgetUseCase: SuggestWidgetUseCase,
     private val homeScreenWidget: HomeScreenWidget,
-    private val sendOncePerDay: SendOncePerDayUseCase,
+    private val sendGlassAnalytics: SendGlassAnalyticsUseCase,
     private val sendDaySummary: SendDaySummaryUseCase,
     private val logger: AppLogger,
 ) : ViewModel() {
@@ -112,9 +112,7 @@ class TodayViewModel(
             addGlassUseCase(state.date)
             logger.event("glass_added")
             if (!state.showsNavigation) {
-                sendOncePerDay(
-                    AnalyticsEvent.GlassLogged(AnalyticsEvent.GlassLogged.Source.App)
-                )
+                sendGlassAnalytics(AnalyticsEvent.GlassLogged.Source.App)
             }
             if (state.isFarInPast) _events.emit(TodayEvent.EditedFarInPast)
             if (!state.showsNavigation) suggestWidgetLater(state.date)
