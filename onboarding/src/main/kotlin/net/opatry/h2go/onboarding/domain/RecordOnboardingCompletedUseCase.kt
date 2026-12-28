@@ -44,10 +44,10 @@ class RecordOnboardingCompletedUseCase(
         val suggested = defaults.withVolumeUnit(chosen.volumeUnit)
         analytics.send(
             AnalyticsEvent.OnboardingCompleted(
-                targetChanged = chosen.dailyTarget != suggested.dailyTarget,
-                glassChanged = chosen.glassVolume != suggested.glassVolume,
-                unitChanged = chosen.volumeUnit != defaults.volumeUnit,
-                remindersOn = chosen.areNotificationsEnabled,
+                isTargetChanged = chosen.dailyTarget != suggested.dailyTarget,
+                isGlassChanged = chosen.glassVolume != suggested.glassVolume,
+                isUnitChanged = chosen.volumeUnit != defaults.volumeUnit,
+                areRemindersOn = chosen.areNotificationsEnabled,
             ),
         )
         marks.write(AnalyticsMarkKeys.ONBOARDING_COMPLETED, clock.now().toString())
