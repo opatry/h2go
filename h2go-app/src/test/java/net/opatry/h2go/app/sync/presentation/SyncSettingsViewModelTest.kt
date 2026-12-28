@@ -26,6 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.sync.domain.DeleteSyncedDataUseCase
 import net.opatry.h2go.sync.domain.ObserveSyncStatusUseCase
@@ -39,6 +40,7 @@ import net.opatry.h2go.sync.fake.FakeSyncAccounts
 import net.opatry.h2go.sync.fake.FakeSyncLocalStore
 import net.opatry.h2go.sync.fake.FakeSyncRemote
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAnalytics
 import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -57,12 +59,30 @@ class SyncSettingsViewModelTest {
     private val store = FakeSyncLocalStore()
     private val logger = RecordingAppLogger()
 
+    private val analytics = RecordingAnalytics()
+
+    @Test
+    fun `given the account picker cancelled, when signing in, then should report cancelled`() = runTest {
+        // Given
+        val viewModel = viewModel()
+
+        // When
+        viewModel.signIn(requestIdToken = { null })
+        advanceUntilIdle()
+
+        // Then
+        assertThat(analytics.events).containsExactly(
+            AnalyticsEvent.SyncSignInResult(AnalyticsEvent.SyncSignInResult.Result.Cancelled),
+        )
+    }
+
     private fun viewModel() = SyncSettingsViewModel(
         observeSyncStatus = ObserveSyncStatusUseCase(accounts, store),
         signInToSync = SignInToSyncUseCase(accounts, store),
         signOutOfSync = SignOutOfSyncUseCase(accounts),
         deleteSynced = DeleteSyncedDataUseCase(remote, accounts, store),
         runSync = SyncNowUseCase(remote, store, accounts, Clock.System),
+        analytics = analytics,
         logger = logger,
     )
 

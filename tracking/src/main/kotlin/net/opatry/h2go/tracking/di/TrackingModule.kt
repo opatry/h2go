@@ -25,8 +25,10 @@ package net.opatry.h2go.tracking.di
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
+import net.opatry.h2go.diagnostics.AnalyticsMarks
 import net.opatry.h2go.tracking.data.DailyRecordMapper
 import net.opatry.h2go.tracking.data.DailyRecordRepositoryImpl
+import net.opatry.h2go.tracking.data.RoomAnalyticsMarks
 import net.opatry.h2go.tracking.data.RoomReminderLog
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
@@ -39,6 +41,9 @@ import net.opatry.h2go.tracking.domain.ObserveReminderStateUseCase
 import net.opatry.h2go.tracking.domain.ObserveTodayProgressUseCase
 import net.opatry.h2go.tracking.domain.ReminderLog
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
+import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
+import net.opatry.h2go.tracking.domain.SendGlassAnalyticsUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
 import net.opatry.h2go.tracking.presentation.HistoryViewModel
@@ -57,6 +62,7 @@ val trackingModule = module {
 
     single<DailyRecordRepository> { DailyRecordRepositoryImpl(dao = get(), mapper = get(), clock = get()) }
     single<ReminderLog> { RoomReminderLog(dao = get()) }
+    single<AnalyticsMarks> { RoomAnalyticsMarks(dao = get()) }
     single { TimeZoneProvider(TimeZone::currentSystemDefault) }
 
     singleOf(::ObserveCurrentDateUseCase)
@@ -73,6 +79,9 @@ val trackingModule = module {
     singleOf(::ObserveReminderStateUseCase)
     singleOf(::ObserveDrinkingAdviceUseCase)
     singleOf(::SuggestWidgetUseCase)
+    singleOf(::SendOncePerDayUseCase)
+    singleOf(::SendDaySummaryUseCase)
+    singleOf(::SendGlassAnalyticsUseCase)
 
     viewModelOf(::TodayViewModel)
     viewModelOf(::HistoryViewModel)

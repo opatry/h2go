@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import net.opatry.h2go.app.review.FakeDailyRecordRepository
 import net.opatry.h2go.app.review.FakeReviewRequests
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -43,7 +44,7 @@ class IsReviewDueUseCaseTest {
     @Test
     fun `given nothing logged, when checking, then should not be due`() = runTest {
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isFalse()
@@ -56,7 +57,7 @@ class IsReviewDueUseCaseTest {
         records.removeGlass(glass, Instant.fromEpochMilliseconds(0))
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isFalse()
@@ -69,7 +70,7 @@ class IsReviewDueUseCaseTest {
         records.log(today, volume = 2000)
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isFalse()
@@ -81,7 +82,7 @@ class IsReviewDueUseCaseTest {
         records.log(december(10), today, volume = 2000)
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isTrue()
@@ -94,7 +95,7 @@ class IsReviewDueUseCaseTest {
         records.log(today)
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isFalse()
@@ -110,7 +111,7 @@ class IsReviewDueUseCaseTest {
         repeat(dayCount) { records.log(december(today.day - it)) }
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isEqualTo(expected)
@@ -127,7 +128,7 @@ class IsReviewDueUseCaseTest {
         records.log(december(10), today, volume = 2000)
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isEqualTo(expected)
@@ -139,7 +140,7 @@ class IsReviewDueUseCaseTest {
         records.log(december(10), december(20), volume = 2000)
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isTrue()
@@ -152,9 +153,33 @@ class IsReviewDueUseCaseTest {
         records.log(december(10), december(20), volume = 2000)
 
         // When
-        val isDue = isReviewDue(today)
+        val isDue = isReviewDue(today) != null
 
         // Then
         assertThat(isDue).isFalse()
+    }
+
+    @Test
+    fun `given the goal reached for the second day, when checking, then the rule should be the goal`() = runTest {
+        // Given
+        records.log(december(10), today, volume = 2000)
+
+        // When
+        val rule = isReviewDue(today)
+
+        // Then
+        assertThat(rule).isEqualTo(AnalyticsEvent.RatingDue.Rule.GoalReached)
+    }
+
+    @Test
+    fun `given five days of use without the goal, when checking, then the rule should be the days of use`() = runTest {
+        // Given
+        repeat(5) { records.log(december(today.day - it)) }
+
+        // When
+        val rule = isReviewDue(today)
+
+        // Then
+        assertThat(rule).isEqualTo(AnalyticsEvent.RatingDue.Rule.DaysOfUse)
     }
 }

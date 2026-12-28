@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import net.opatry.h2go.diagnostics.Analytics
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.History
 import net.opatry.h2go.tracking.domain.HistoryRange
@@ -47,6 +49,7 @@ import net.opatry.h2go.tracking.domain.previous
 class HistoryViewModel(
     private val observeCurrentDateUseCase: ObserveCurrentDateUseCase,
     private val observeHistoryUseCase: ObserveHistoryUseCase,
+    private val analytics: Analytics,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HistoryUiState>(HistoryUiState.Idle)
@@ -92,6 +95,7 @@ class HistoryViewModel(
             history.period.start
         }
         selection.update { Selection(range.toDomain(), start = anchor) }
+        analytics.send(AnalyticsEvent.HistoryPeriodShown(range.toPeriod()))
     }
 
     fun showPrevious() {
@@ -138,6 +142,12 @@ class HistoryViewModel(
             canGoNext = canGoNext,
             selectedBar = bars.find { it.date == selectedDate && it.consumedVolume != null },
         )
+    }
+
+    private fun HistoryRangeOption.toPeriod(): AnalyticsEvent.HistoryPeriodShown.Period = when (this) {
+        HistoryRangeOption.Week -> AnalyticsEvent.HistoryPeriodShown.Period.Week
+        HistoryRangeOption.Month -> AnalyticsEvent.HistoryPeriodShown.Period.Month
+        HistoryRangeOption.Year -> AnalyticsEvent.HistoryPeriodShown.Period.Year
     }
 
     private fun HistoryRangeOption.toDomain(): HistoryRange = when (this) {

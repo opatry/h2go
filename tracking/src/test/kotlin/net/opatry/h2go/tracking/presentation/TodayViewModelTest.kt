@@ -34,6 +34,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.Glass
@@ -41,12 +42,17 @@ import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
+import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
+import net.opatry.h2go.tracking.domain.SendGlassAnalyticsUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
 import net.opatry.h2go.tracking.fake.FakeHomeScreenWidget
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.tracking.fake.aUserPreferences
+import net.opatry.test.util.InMemoryAnalyticsMarks
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAnalytics
 import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -66,6 +72,8 @@ class TodayViewModelTest {
     private val preferences = FakeUserPreferencesRepository()
     private val records = FakeDailyRecordRepository()
     private val logger = RecordingAppLogger()
+    private val analytics = RecordingAnalytics()
+    private val marks = InMemoryAnalyticsMarks()
     private var timeAsleep = Duration.ZERO
     private val widget = FakeHomeScreenWidget()
     private val viewModels = mutableListOf<TodayViewModel>()
@@ -100,9 +108,105 @@ class TodayViewModelTest {
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
             suggestWidgetUseCase = SuggestWidgetUseCase(widget, records, preferences),
             homeScreenWidget = widget,
+            analytics = analytics,
+            sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
+            sendGlassAnalytics = SendGlassAnalyticsUseCase(
+                sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
+                marks = marks,
+                analytics = analytics,
+                clock = clock,
+                timeZoneProvider = { TimeZone.UTC },
+            ),
+            sendDaySummary = SendDaySummaryUseCase(records, marks, analytics, clock) { TimeZone.UTC },
             logger = logger,
         ).also(viewModels::add)
     }
+
+    @Test
+    fun `given today loaded, when adding glasses, then should send glass_logged once`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadToday()
+        runCurrent()
+
+        // When
+        viewModel.addGlass()
+        viewModel.addGlass()
+        runCurrent()
+
+        // Then
+        assertThat(analytics.events).containsExactly(
+            AnalyticsEvent.GlassLogged(AnalyticsEvent.GlassLogged.Source.App),
+        )
+    }
+
+    @Test
+    fun `given today loaded, when pinning the widget, then should send widget_pin_requested`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+
+        // When
+        viewModel.addWidget()
+        runCurrent()
+
+        // Then
+        assertThat(analytics.events).containsExactly(
+            AnalyticsEvent.WidgetPinRequested(AnalyticsEvent.WidgetPinRequested.From.Suggestion),
+        )
+    }
+
+    @Test
+    fun `given a past day loaded, when adding a glass, then should send past_day_edited instead of glass_logged`() =
+        runViewModelTest {
+            // Given
+            val viewModel = createViewModel()
+            viewModel.loadDay(LocalDate(2026, 12, 20))
+            runCurrent()
+
+            // When
+            viewModel.addGlass()
+            runCurrent()
+
+            // Then
+            assertThat(analytics.events).containsExactly(AnalyticsEvent.PastDayEdited)
+        }
+
+    @Test
+    fun `given a past day loaded, when editing it twice, then should send past_day_edited once`() = runViewModelTest {
+        // Given
+        val viewModel = createViewModel()
+        viewModel.loadDay(LocalDate(2026, 12, 20))
+        runCurrent()
+
+        // When
+        viewModel.addGlass()
+        viewModel.addGlass()
+        runCurrent()
+
+        // Then
+        assertThat(analytics.events).containsExactly(AnalyticsEvent.PastDayEdited)
+    }
+
+    @Test
+    fun `given a glass added today, when removing it, then should send glass_removed from the app once`() =
+        runViewModelTest {
+            // Given
+            val viewModel = createViewModel()
+            viewModel.loadToday()
+            runCurrent()
+            viewModel.addGlass()
+            runCurrent()
+            val glassId = viewModel.ready.glasses.single().id
+
+            // When
+            viewModel.removeGlass(glassId)
+            runCurrent()
+
+            // Then
+            assertThat(analytics.events).contains(
+                AnalyticsEvent.GlassRemoved(AnalyticsEvent.GlassRemoved.Source.App),
+            )
+        }
 
     private val TodayViewModel.ready get() = uiState.value as TodayUiState.Ready
 

@@ -23,6 +23,7 @@
 package net.opatry.h2go.onboarding.di
 
 import net.opatry.h2go.onboarding.domain.CheckUserPreferencesExistUseCase
+import net.opatry.h2go.onboarding.domain.RecordOnboardingCompletedUseCase
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.onboarding.presentation.PreferencesViewModel
 import net.opatry.h2go.onboarding.presentation.WelcomeViewModel
@@ -35,5 +36,6 @@ val onboardingModule = module {
     viewModelOf(::WelcomeViewModel)
 
     singleOf(::SaveInitialUserPreferencesUseCase)
+    singleOf(::RecordOnboardingCompletedUseCase)
     viewModelOf(::PreferencesViewModel)
 }

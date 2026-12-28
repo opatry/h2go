@@ -26,12 +26,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import net.opatry.h2go.R
+import net.opatry.h2go.app.analytics.domain.ReportUserPropertiesUseCase
+import net.opatry.h2go.app.analytics.presentation.UserPropertiesViewModel
 import net.opatry.h2go.app.data.credits.AboutLibrariesParser
 import net.opatry.h2go.app.data.credits.ResourceLibrariesRepository
 import net.opatry.h2go.app.data.sync.RoomSyncLocalStore
 import net.opatry.h2go.app.data.sync.SyncMapping
 import net.opatry.h2go.app.data.sync.firebase.FirebaseSyncAccounts
 import net.opatry.h2go.app.data.sync.firebase.FirestoreSyncRemote
+import net.opatry.h2go.app.diagnostics.buildAnalytics
 import net.opatry.h2go.app.diagnostics.buildAppLogger
 import net.opatry.h2go.app.platform.AndroidHomeScreenWidget
 import net.opatry.h2go.app.platform.AndroidNotificationPermission
@@ -49,6 +52,7 @@ import net.opatry.h2go.app.sync.work.SyncScheduler
 import net.opatry.h2go.app.sync.work.SyncTrigger
 import net.opatry.h2go.app.widget.WidgetDayScheduler
 import net.opatry.h2go.app.widget.WidgetSync
+import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.settings.domain.LibrariesRepository
@@ -71,6 +75,9 @@ import org.koin.dsl.module
 
 val appModule = module {
     single<AppLogger> { buildAppLogger() }
+    single<Analytics> { buildAnalytics(androidContext()) }
+    factory { ReportUserPropertiesUseCase(get(), get(), get(), get()) }
+    viewModelOf(::UserPropertiesViewModel)
     single<HomeScreenWidget> { AndroidHomeScreenWidget(androidContext()) }
     single<NotificationPermission> { AndroidNotificationPermission(androidContext()) }
     single<LibrariesRepository> { ResourceLibrariesRepository(androidContext(), AboutLibrariesParser()) }

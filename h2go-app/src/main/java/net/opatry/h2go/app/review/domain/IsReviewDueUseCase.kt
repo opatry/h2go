@@ -25,6 +25,7 @@ package net.opatry.h2go.app.review.domain
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.tracking.domain.DailyRecord
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.consumedVolumeIn
@@ -43,10 +44,12 @@ class IsReviewDueUseCase(
     private val dailyRecordRepository: DailyRecordRepository,
     private val reviewRequests: ReviewRequests,
 ) {
-    suspend operator fun invoke(today: LocalDate): Boolean {
+    /** The rule that makes the card due, or null when it is not. */
+    suspend operator fun invoke(today: LocalDate): AnalyticsEvent.RatingDue.Rule? {
         val days = daysWithGlass(today)
-        val lastDay = days.lastOrNull()
-        return lastDay != null && knowsTheApp(days, lastDay) && isLastRequestFarFrom(lastDay.date)
+        val lastDay = days.lastOrNull() ?: return null
+        val rule = ruleOf(days, lastDay)
+        return if (rule != null && isLastRequestFarFrom(lastDay.date)) rule else null
     }
 
     private suspend fun daysWithGlass(today: LocalDate): List<DailyRecord> {
@@ -54,9 +57,12 @@ class IsReviewDueUseCase(
         return dailyRecordRepository.observeRecords(firstDate, today).first().filter { it.glasses.isNotEmpty() }
     }
 
-    private fun knowsTheApp(days: List<DailyRecord>, lastDay: DailyRecord): Boolean {
-        val isTargetReachedAgain = lastDay.isOnTarget() && days.count { it.isOnTarget() } >= MIN_DAYS_ON_TARGET
-        return isTargetReachedAgain || days.size >= MIN_DAYS_WITH_GLASS
+    private fun ruleOf(days: List<DailyRecord>, lastDay: DailyRecord): AnalyticsEvent.RatingDue.Rule? = when {
+        lastDay.isOnTarget() && days.count { it.isOnTarget() } >= MIN_DAYS_ON_TARGET ->
+            AnalyticsEvent.RatingDue.Rule.GoalReached
+
+        days.size >= MIN_DAYS_WITH_GLASS -> AnalyticsEvent.RatingDue.Rule.DaysOfUse
+        else -> null
     }
 
     private suspend fun isLastRequestFarFrom(date: LocalDate): Boolean {

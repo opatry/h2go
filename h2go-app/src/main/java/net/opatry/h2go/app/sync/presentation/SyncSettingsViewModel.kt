@@ -30,6 +30,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import net.opatry.h2go.diagnostics.Analytics
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.sync.domain.DeleteSyncedDataResult
 import net.opatry.h2go.sync.domain.DeleteSyncedDataUseCase
@@ -102,12 +104,14 @@ private fun SyncException.toSyncFailure(): SyncSettingsFailure = when (this) {
     -> SyncSettingsFailure.Sync
 }
 
+@Suppress("LongParameterList") // one use case per action of the section, plus analytics and logging
 class SyncSettingsViewModel(
     private val observeSyncStatus: ObserveSyncStatusUseCase,
     private val signInToSync: SignInToSyncUseCase,
     private val signOutOfSync: SignOutOfSyncUseCase,
     private val deleteSynced: DeleteSyncedDataUseCase,
     private val runSync: SyncNowUseCase,
+    private val analytics: Analytics,
     private val logger: AppLogger,
 ) : ViewModel() {
 
@@ -154,14 +158,17 @@ class SyncSettingsViewModel(
                 val idToken = requestIdToken()
                 if (idToken == null) {
                     logger.event("sync_sign_in_cancelled")
+                    reportSignInResult(AnalyticsEvent.SyncSignInResult.Result.Cancelled)
                 } else {
                     signInWith(idToken, confirmAccountChange)
                 }
             } catch (exception: SyncException.NoAccountAvailable) {
                 logger.nonFatal(exception, "sync sign-in")
+                reportSignInResult(AnalyticsEvent.SyncSignInResult.Result.Failed)
                 updateReady { it.copy(failure = SyncSettingsFailure.NoAccount) }
             } catch (exception: SyncException) {
                 logger.nonFatal(exception, "sync sign-in")
+                reportSignInResult(AnalyticsEvent.SyncSignInResult.Result.Failed)
                 updateReady { it.copy(failure = SyncSettingsFailure.SignIn) }
             }
         }
@@ -172,20 +179,27 @@ class SyncSettingsViewModel(
         when (val result = signInToSync(idToken, confirmAccountChange)) {
             SignInResult.SignedIn -> {
                 logger.event("sync_sign_in_result", mapOf("result" to "signed_in"))
+                reportSignInResult(AnalyticsEvent.SyncSignInResult.Result.SignedIn)
                 updateReady { it.copy(isBusy = false, isAccountChangePending = false, isSyncing = true) }
                 syncAndReport()
             }
 
             SignInResult.DifferentAccount -> {
                 logger.event("sync_sign_in_result", mapOf("result" to "different_account"))
+                reportSignInResult(AnalyticsEvent.SyncSignInResult.Result.DifferentAccount)
                 updateReady { it.copy(isBusy = false, isAccountChangePending = true) }
             }
 
             is SignInResult.Failed -> {
                 logger.nonFatal(result.exception, "sync sign-in")
+                reportSignInResult(AnalyticsEvent.SyncSignInResult.Result.Failed)
                 updateReady { it.copy(isBusy = false, failure = SyncSettingsFailure.SignIn) }
             }
         }
+    }
+
+    private fun reportSignInResult(result: AnalyticsEvent.SyncSignInResult.Result) {
+        analytics.send(AnalyticsEvent.SyncSignInResult(result))
     }
 
     fun dismissAccountChange() {

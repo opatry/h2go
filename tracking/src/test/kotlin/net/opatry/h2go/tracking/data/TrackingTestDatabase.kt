@@ -24,12 +24,13 @@ package net.opatry.h2go.tracking.data
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import net.opatry.h2go.tracking.data.entity.AnalyticsMarkEntity
 import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.GlassEntity
 import net.opatry.h2go.tracking.data.entity.ReminderLogEntity
 
 @Database(
-    entities = [DailyRecordEntity::class, GlassEntity::class, ReminderLogEntity::class],
+    entities = [DailyRecordEntity::class, GlassEntity::class, ReminderLogEntity::class, AnalyticsMarkEntity::class],
     version = 1,
     exportSchema = false,
 )
@@ -39,4 +40,6 @@ abstract class TrackingTestDatabase : RoomDatabase() {
     abstract fun dailyRecordSyncDao(): DailyRecordSyncDao
 
     abstract fun reminderLogDao(): ReminderLogDao
+
+    abstract fun analyticsMarkDao(): AnalyticsMarkDao
 }

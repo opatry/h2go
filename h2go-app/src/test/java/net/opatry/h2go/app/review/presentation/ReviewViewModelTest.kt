@@ -39,8 +39,12 @@ import net.opatry.h2go.app.review.FakeStoreReviews
 import net.opatry.h2go.app.review.domain.IsReviewDueUseCase
 import net.opatry.h2go.app.review.domain.ObserveReviewMomentsUseCase
 import net.opatry.h2go.app.review.domain.RecordReviewRequestUseCase
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
+import net.opatry.test.util.InMemoryAnalyticsMarks
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAnalytics
 import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -64,6 +68,8 @@ class ReviewViewModelTest {
     private val requests = FakeReviewRequests()
     private val store = FakeStoreReviews()
     private val logger = RecordingAppLogger()
+    private val analytics = RecordingAnalytics()
+    private val marks = InMemoryAnalyticsMarks()
     private val events = mutableListOf<ReviewEvent>()
 
     private val viewModel by lazy {
@@ -75,6 +81,7 @@ class ReviewViewModelTest {
             isReviewDue = IsReviewDueUseCase(records, requests),
             recordReviewRequest = RecordReviewRequestUseCase(requests),
             storeReviews = store,
+            sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
             logger = logger,
         )
     }
@@ -167,12 +174,12 @@ class ReviewViewModelTest {
         runReviewTest {
             // Given
             openTodayAfterOneDayOnTarget()
-            viewModel.holdBack(true)
+            viewModel.holdBack(ReviewHold.Prompt)
             records.log(today, volume = 2000)
             settle()
 
             // When
-            viewModel.holdBack(false)
+            viewModel.holdBack(null)
             settle()
             val onceClosed = events.toList()
             records.log(today)
@@ -187,7 +194,7 @@ class ReviewViewModelTest {
     fun `given another prompt coming while the store answers, then the request should not count`() = runReviewTest {
         // Given
         openTodayAfterOneDayOnTarget()
-        store.answer = { viewModel.holdBack(true) }
+        store.answer = { viewModel.holdBack(ReviewHold.Prompt) }
 
         // When
         records.log(today, volume = 2000)
@@ -204,10 +211,10 @@ class ReviewViewModelTest {
         records.log(firstDayOnTarget, volume = 2000)
         records.log(today, volume = 2000)
         val extraGlass = records.log(today)
-        viewModel.holdBack(true)
+        viewModel.holdBack(ReviewHold.Prompt)
         viewModel.loadMoments()
         settle()
-        viewModel.holdBack(false)
+        viewModel.holdBack(null)
 
         // When
         records.removeGlass(extraGlass, clock.now())
@@ -285,4 +292,87 @@ class ReviewViewModelTest {
         // Then
         assertThat(events).isEmpty()
     }
+
+    @Test
+    fun `given the goal reached the day before, when a glass fills it, then should send rating_due as requested`() =
+        runReviewTest {
+            // Given
+            openTodayAfterOneDayOnTarget()
+
+            // When
+            records.log(today, volume = 2000)
+            settle()
+
+            // Then
+            assertThat(analytics.events).containsExactly(
+                AnalyticsEvent.RatingDue(
+                    rule = AnalyticsEvent.RatingDue.Rule.GoalReached,
+                    trigger = AnalyticsEvent.RatingDue.Trigger.GlassAdded,
+                    outcome = AnalyticsEvent.RatingDue.Outcome.Requested,
+                ),
+            )
+        }
+
+    @Test
+    fun `given the goal reached and a glass today, when opening the app, then should send rating_due at opening`() =
+        runReviewTest {
+            // Given
+            records.log(firstDayOnTarget, volume = 2000)
+            records.log(today, volume = 2000)
+
+            // When
+            viewModel.loadMoments()
+            settle()
+
+            // Then
+            assertThat(analytics.events).containsExactly(
+                AnalyticsEvent.RatingDue(
+                    rule = AnalyticsEvent.RatingDue.Rule.GoalReached,
+                    trigger = AnalyticsEvent.RatingDue.Trigger.TodayOpened,
+                    outcome = AnalyticsEvent.RatingDue.Outcome.Requested,
+                ),
+            )
+        }
+
+    @Test
+    fun `given Today holds the card back, when a glass fills the goal, then should send rating_due as blocked`() =
+        runReviewTest {
+            // Given
+            openTodayAfterOneDayOnTarget()
+            viewModel.holdBack(ReviewHold.Advice)
+
+            // When
+            records.log(today, volume = 2000)
+            settle()
+
+            // Then
+            assertThat(analytics.events).containsExactly(
+                AnalyticsEvent.RatingDue(
+                    rule = AnalyticsEvent.RatingDue.Rule.GoalReached,
+                    trigger = AnalyticsEvent.RatingDue.Trigger.GlassAdded,
+                    outcome = AnalyticsEvent.RatingDue.Outcome.BlockedByAdvice,
+                ),
+            )
+        }
+
+    @Test
+    fun `given the store out of reach, when a glass fills the goal, then should send rating_due as unavailable`() =
+        runReviewTest {
+            // Given
+            store.answer = { throw IOException("offline") }
+            openTodayAfterOneDayOnTarget()
+
+            // When
+            records.log(today, volume = 2000)
+            settle()
+
+            // Then
+            assertThat(analytics.events).containsExactly(
+                AnalyticsEvent.RatingDue(
+                    rule = AnalyticsEvent.RatingDue.Rule.GoalReached,
+                    trigger = AnalyticsEvent.RatingDue.Trigger.GlassAdded,
+                    outcome = AnalyticsEvent.RatingDue.Outcome.StoreUnavailable,
+                ),
+            )
+        }
 }

@@ -35,22 +35,27 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
+import net.opatry.h2go.diagnostics.Analytics
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.NotificationPermission
 import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.withVolumeUnit
+import net.opatry.h2go.settings.domain.RecordSettingChangesUseCase
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import kotlin.time.Duration.Companion.hours
 
-@Suppress("TooManyFunctions")
+@Suppress("LongParameterList", "TooManyFunctions")
 class SettingsViewModel(
     private val observeUserPreferencesUseCase: ObserveUserPreferencesUseCase,
     private val applyPreferencesUseCase: ApplyPreferencesUseCase,
     private val notificationPermission: NotificationPermission,
     private val homeScreenWidget: HomeScreenWidget,
+    private val recordSettingChanges: RecordSettingChangesUseCase,
+    private val analytics: Analytics,
     private val logger: AppLogger,
 ) : ViewModel() {
 
@@ -106,6 +111,7 @@ class SettingsViewModel(
         isAddingWidget = true
         homeScreenWidget.requestPin()
         logger.event("widget_pin_requested", mapOf("from" to "settings"))
+        analytics.send(AnalyticsEvent.WidgetPinRequested(AnalyticsEvent.WidgetPinRequested.From.Settings))
     }
 
     fun updateVolumeUnit(choice: VolumeUnitChoice) = savePreferences { it.withVolumeUnit(choice.toDomain()) }
@@ -141,7 +147,8 @@ class SettingsViewModel(
 
     private fun savePreferences(transform: (UserPreferences) -> UserPreferences) {
         val readyState = _uiState.value as? SettingsUiState.Ready ?: return
-        val preferences = transform(readyState.preferences)
+        val before = readyState.preferences
+        val preferences = transform(before)
         // Shown at once, so a second change made before storage answers builds on the first one.
         _uiState.value = readyState.copy(
             preferences = preferences,
@@ -149,6 +156,7 @@ class SettingsViewModel(
         )
         viewModelScope.launch {
             applyPreferencesUseCase(preferences)
+            recordSettingChanges(before, preferences)
             logger.event("preferences_changed")
         }
     }

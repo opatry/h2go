@@ -38,6 +38,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import net.opatry.h2go.app.analytics.presentation.UserPropertiesViewModel
 import net.opatry.h2go.app.dev.devToolsEntries
 import net.opatry.h2go.app.dev.devToolsSettingsSection
 import net.opatry.h2go.app.platform.SystemBarIcons
@@ -56,6 +57,8 @@ import net.opatry.h2go.app.sync.ui.SyncSignInSheet
 import net.opatry.h2go.app.sync.ui.WelcomeBackScreen
 import net.opatry.h2go.app.ui.AppUpdatePrompt
 import net.opatry.h2go.app.ui.ReviewPrompt
+import net.opatry.h2go.diagnostics.Analytics
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.navigation.OnboardingRoutes
 import net.opatry.h2go.onboarding.navigation.onboardingEntries
@@ -85,6 +88,8 @@ fun MainNavigation(
     val openNotificationSettings = rememberNotificationSettings()
     val copyToClipboard = rememberCopyToClipboard()
     val logger = koinInject<AppLogger>()
+    val analytics = koinInject<Analytics>()
+    val userProperties = koinViewModel<UserPropertiesViewModel>()
     val preferencesViewModel = koinViewModel<PreferencesViewModel>()
 
     val openPrivacyPolicy = { context.openInCustomTab(LegalLinks.PRIVACY_POLICY) }
@@ -99,7 +104,11 @@ fun MainNavigation(
 
     val topRoute = backStack.lastOrNull()
     LaunchedEffect(topRoute) {
-        topRoute?.let { logger.screen(it::class.simpleName.orEmpty()) }
+        topRoute?.let { route ->
+            logger.screen(route::class.simpleName.orEmpty())
+            route.analyticsScreenName()?.let { analytics.send(AnalyticsEvent.ScreenView(it)) }
+            if (route == MainRoutes.Today) userProperties.reportUserProperties()
+        }
     }
 
     val isImmersive = backStack.lastOrNull() in immersiveRoutes
@@ -193,7 +202,10 @@ fun MainNavigation(
                 onBack = { backStack.removeLastOrNull() },
                 onOpenCredits = { backStack.add(SettingsRoutes.Credits) },
                 onOpenUrl = { url -> context.openInCustomTab(url) },
-                onOpenStoreListing = { context.openStoreListing() },
+                onOpenStoreListing = {
+                    analytics.send(AnalyticsEvent.StoreListingOpened)
+                    context.openStoreListing()
+                },
                 onRequestNotificationPermission = requestNotificationPermission,
                 onOpenNotificationSettings = openNotificationSettings,
                 onCopyText = copyToClipboard,

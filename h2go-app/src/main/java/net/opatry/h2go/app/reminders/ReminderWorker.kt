@@ -26,9 +26,12 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.tracking.domain.ObserveReminderStateUseCase
 import net.opatry.h2go.tracking.domain.ReminderLog
 import net.opatry.h2go.tracking.domain.ReminderState
+import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
 import net.opatry.h2go.tracking.domain.nextReminderPlan
 import org.koin.core.component.KoinComponent
@@ -47,8 +50,11 @@ class ReminderWorker(
     private val reminderLog: ReminderLog by inject()
     private val notifier: ReminderNotifier by inject()
     private val scheduler: ReminderScheduler by inject()
+    private val sendOncePerDay: SendOncePerDayUseCase by inject()
+    private val sendDaySummary: SendDaySummaryUseCase by inject()
 
     override suspend fun doWork(): Result {
+        sendDaySummary()
         val state = observeReminderState().first()
         val now = clock.now()
         when {
@@ -65,6 +71,7 @@ class ReminderWorker(
         val plan = nextReminderPlan(now, zone, state)
         if (plan.remind && plan.at <= now) {
             notifier.show()
+            sendOncePerDay(AnalyticsEvent.ReminderShown)
             // The reminder starts the clock: the next one comes a frequency later, also after a restart.
             reminderLog.record(now)
             val next = nextReminderPlan(now, zone, state.copy(lastReminderAt = now))

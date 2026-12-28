@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.h2go.app.platform.PlayReviews
 import net.opatry.h2go.app.review.presentation.ReviewEvent
+import net.opatry.h2go.app.review.presentation.ReviewHold
 import net.opatry.h2go.app.review.presentation.ReviewViewModel
 import net.opatry.h2go.app.sync.presentation.RestoreRecapUiState
 import net.opatry.h2go.app.sync.presentation.RestoreRecapViewModel
@@ -55,11 +56,16 @@ fun ReviewPrompt(
     val todayState by todayViewModel.uiState.collectAsStateWithLifecycle()
     val appUpdateState by appUpdateViewModel.uiState.collectAsStateWithLifecycle()
     val restoreRecapState by restoreRecapViewModel.uiState.collectAsStateWithLifecycle()
-    val hasRoom = (todayState as? TodayUiState.Ready)?.hasRoomForPrompt == true &&
-        appUpdateState == AppUpdateUiState.Idle &&
-        restoreRecapState == RestoreRecapUiState.Idle
-    LaunchedEffect(viewModel, hasRoom) {
-        viewModel.holdBack(!hasRoom)
+    val readyToday = todayState as? TodayUiState.Ready
+    val hold = when {
+        readyToday != null && !readyToday.hasRoomForPrompt -> ReviewHold.Advice
+        readyToday == null || appUpdateState != AppUpdateUiState.Idle ||
+            restoreRecapState != RestoreRecapUiState.Idle -> ReviewHold.Prompt
+
+        else -> null
+    }
+    LaunchedEffect(viewModel, hold) {
+        viewModel.holdBack(hold)
     }
 
     LifecycleResumeEffect(viewModel) {

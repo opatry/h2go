@@ -36,6 +36,7 @@ import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.ThemeMode
 import net.opatry.h2go.preference.domain.VolumeUnit
+import net.opatry.h2go.settings.domain.RecordSettingChangesUseCase
 import net.opatry.h2go.settings.fake.FakeDailyRecordRepository
 import net.opatry.h2go.settings.fake.FakeHomeScreenWidget
 import net.opatry.h2go.settings.fake.FakeNotificationPermission
@@ -43,6 +44,7 @@ import net.opatry.h2go.settings.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.settings.fake.aUserPreferences
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.test.util.MainDispatcherExtension
+import net.opatry.test.util.RecordingAnalytics
 import net.opatry.test.util.RecordingAppLogger
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -75,6 +77,8 @@ class SettingsViewModelTest {
         ),
         notificationPermission = permission,
         homeScreenWidget = widget,
+        recordSettingChanges = RecordSettingChangesUseCase(RecordingAnalytics()),
+        analytics = RecordingAnalytics(),
         logger = logger,
     )
 

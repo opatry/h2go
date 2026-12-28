@@ -39,7 +39,7 @@ Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, a
 - [Kotlin coroutines](https://kotlinlang.org/docs/reference/coroutines/coroutines-guide.html)
 - [Room](https://developer.android.com/training/data-storage/room) for local persistence
 - [Koin](https://insert-koin.io/) for dependency injection
-- [Firebase](https://firebase.google.com/) for optional cloud sync (Authentication, Cloud Firestore) and crash reports (Crashlytics)
+- [Firebase](https://firebase.google.com/) for optional cloud sync (Authentication, Cloud Firestore), crash reports (Crashlytics) and usage statistics (Google Analytics for Firebase)
 - [Material Design 3 Components](https://developer.android.com/develop/ui/compose/designsystems/material3)
 - [Jetpack Compose](https://developer.android.com/jetpack/compose)
 - [GitHub Actions](https://docs.github.com/en/actions) for CI
@@ -51,7 +51,7 @@ Built with a modern Android stack, **H₂Go!** is designed to be simple, fast, a
 
 ## 🔥 Firebase
 
-The sync and the crash reports need a Firebase project. See the [setup guide](firebase/README.md).
+The sync, the crash reports and the usage statistics need a Firebase project. See the [setup guide](firebase/README.md).
 
 ## 🤝 Contributing
 

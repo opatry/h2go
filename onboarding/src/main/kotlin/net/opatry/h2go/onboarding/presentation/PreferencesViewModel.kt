@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.h2go.designsystem.component.VolumeUnitChoice
 import net.opatry.h2go.diagnostics.AppLogger
+import net.opatry.h2go.onboarding.domain.RecordOnboardingCompletedUseCase
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
@@ -44,6 +45,7 @@ import kotlin.time.Duration.Companion.hours
 @Suppress("TooManyFunctions")
 class PreferencesViewModel(
     private val saveInitialUserPreferencesUseCase: SaveInitialUserPreferencesUseCase,
+    private val recordOnboardingCompleted: RecordOnboardingCompletedUseCase,
     private val logger: AppLogger,
 ) : ViewModel() {
 
@@ -53,8 +55,11 @@ class PreferencesViewModel(
     private val _eventsFlow = MutableSharedFlow<PreferencesEvent>()
     val eventsFlow = _eventsFlow.asSharedFlow()
 
+    private var countryCode = Locale.getDefault().country
+
     /** Fills the form with defaults for the user's region. Keeps what is already filled in. */
     fun loadPreferences(countryCode: String = Locale.getDefault().country) {
+        this.countryCode = countryCode
         _uiState.update { state ->
             state as? PreferencesUiState.Ready ?: PreferencesUiState.Ready(
                 preferences = defaultUserPreferences(countryCode),
@@ -99,6 +104,7 @@ class PreferencesViewModel(
                     notificationsFrequency = preferences.notificationsFrequency,
                     reminderWindow = preferences.reminderWindow,
                 )
+                recordOnboardingCompleted(chosen = preferences, defaults = defaultUserPreferences(countryCode))
                 logger.event("onboarding_completed")
                 _eventsFlow.emit(PreferencesEvent.NavigateToMain)
             } catch (e: CancellationException) {

@@ -22,6 +22,8 @@
 
 package net.opatry.h2go.onboarding.di
 
+import net.opatry.h2go.diagnostics.Analytics
+import net.opatry.h2go.diagnostics.AnalyticsMarks
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.onboarding.domain.CheckUserPreferencesExistUseCase
 import net.opatry.h2go.onboarding.domain.SaveInitialUserPreferencesUseCase
@@ -31,6 +33,7 @@ import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.test.verify.definition
 import org.koin.test.verify.injectedParameters
 import org.koin.test.verify.verify
+import kotlin.time.Clock
 
 @OptIn(KoinExperimentalAPI::class)
 class OnboardingModuleTest {
@@ -38,7 +41,7 @@ class OnboardingModuleTest {
     @Test
     fun `verify onboarding module`() {
         onboardingModule.verify(
-            extraTypes = listOf(AppLogger::class),
+            extraTypes = listOf(AppLogger::class, Analytics::class, AnalyticsMarks::class, Clock::class),
             injections = injectedParameters(
                 definition<CheckUserPreferencesExistUseCase>(UserPreferencesRepository::class),
                 definition<SaveInitialUserPreferencesUseCase>(UserPreferencesRepository::class),
