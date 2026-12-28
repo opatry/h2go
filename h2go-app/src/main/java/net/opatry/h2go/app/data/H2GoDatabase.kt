@@ -33,8 +33,10 @@ import net.opatry.h2go.preference.data.UserPreferencesDao
 import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
 import net.opatry.h2go.tracking.data.DailyRecordDao
 import net.opatry.h2go.tracking.data.DailyRecordSyncDao
+import net.opatry.h2go.tracking.data.ReminderLogDao
 import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.GlassEntity
+import net.opatry.h2go.tracking.data.entity.ReminderLogEntity
 
 /** File name of the database of the user, in the app's database folder. */
 const val DATABASE_NAME = "database"
@@ -46,8 +48,9 @@ const val DATABASE_NAME = "database"
         GlassEntity::class,
         SyncStateEntity::class,
         ReviewStateEntity::class,
+        ReminderLogEntity::class,
     ],
-    version = 7,
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -55,6 +58,7 @@ const val DATABASE_NAME = "database"
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
     ],
 )
 abstract class H2GoDatabase : RoomDatabase() {
@@ -67,4 +71,6 @@ abstract class H2GoDatabase : RoomDatabase() {
     abstract fun syncStateDao(): SyncStateDao
 
     abstract fun reviewStateDao(): ReviewStateDao
+
+    abstract fun reminderLogDao(): ReminderLogDao
 }

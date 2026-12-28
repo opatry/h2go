@@ -109,7 +109,7 @@ val appModule = module {
     single { ReminderScheduler(androidContext()) }
     single { ReminderNotifier(androidContext(), get()) }
     single {
-        ReminderSync(get(), get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
+        ReminderSync(get(), get(), get(), get(), get(), CoroutineScope(SupervisorJob() + Dispatchers.Default))
     }
 
     viewModelOf(::AppViewModel)

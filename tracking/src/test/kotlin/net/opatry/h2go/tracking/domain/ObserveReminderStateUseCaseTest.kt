@@ -30,6 +30,7 @@ import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.fake.FakeClock
 import net.opatry.h2go.tracking.fake.FakeDailyRecordRepository
+import net.opatry.h2go.tracking.fake.FakeReminderLog
 import net.opatry.h2go.tracking.fake.FakeUserPreferencesRepository
 import net.opatry.h2go.tracking.fake.aUserPreferences
 import org.assertj.core.api.Assertions.assertThat
@@ -44,10 +45,12 @@ class ObserveReminderStateUseCaseTest {
     private fun useCase(
         preferences: FakeUserPreferencesRepository,
         records: FakeDailyRecordRepository,
+        reminderLog: FakeReminderLog = FakeReminderLog(),
     ) = ObserveReminderStateUseCase(
         observeCurrentDateUseCase = ObserveCurrentDateUseCase(clock) { TimeZone.UTC },
         dailyRecordRepository = records,
         userPreferencesRepository = preferences,
+        reminderLog = reminderLog,
     )
 
     @Test
@@ -179,5 +182,34 @@ class ObserveReminderStateUseCaseTest {
         // Then
         assertThat(state?.lastGlassAt).isNull()
         assertThat(state?.goalReached).isFalse()
+    }
+
+    @Test
+    fun `given a reminder logged, when observing, then the state has its time`() = runTest {
+        // Given
+        val preferences = FakeUserPreferencesRepository(aUserPreferences().copy(areNotificationsEnabled = true))
+        val reminderAt = Instant.parse("2026-12-21T09:29:00Z")
+        val useCase = useCase(preferences, FakeDailyRecordRepository(), FakeReminderLog(reminderAt))
+
+        // When
+        val state = useCase().first()
+
+        // Then
+        assertThat(state?.lastReminderAt).isEqualTo(reminderAt)
+    }
+
+    @Test
+    fun `given the reminder log cleared, when observing, then the state has no reminder time`() = runTest {
+        // Given
+        val preferences = FakeUserPreferencesRepository(aUserPreferences().copy(areNotificationsEnabled = true))
+        val reminderLog = FakeReminderLog(Instant.parse("2026-12-21T09:29:00Z"))
+        val useCase = useCase(preferences, FakeDailyRecordRepository(), reminderLog)
+        reminderLog.clear()
+
+        // When
+        val state = useCase().first()
+
+        // Then
+        assertThat(state?.lastReminderAt).isNull()
     }
 }

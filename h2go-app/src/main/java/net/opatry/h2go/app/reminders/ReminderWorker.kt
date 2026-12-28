@@ -27,11 +27,14 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
 import net.opatry.h2go.tracking.domain.ObserveReminderStateUseCase
+import net.opatry.h2go.tracking.domain.ReminderLog
+import net.opatry.h2go.tracking.domain.ReminderState
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
 import net.opatry.h2go.tracking.domain.nextReminderPlan
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /** Runs when a reminder may be due: notifies if so, then plans the next check. */
 class ReminderWorker(
@@ -41,26 +44,33 @@ class ReminderWorker(
     private val observeReminderState: ObserveReminderStateUseCase by inject()
     private val timeZoneProvider: TimeZoneProvider by inject()
     private val clock: Clock by inject()
+    private val reminderLog: ReminderLog by inject()
     private val notifier: ReminderNotifier by inject()
     private val scheduler: ReminderScheduler by inject()
 
     override suspend fun doWork(): Result {
         val state = observeReminderState().first()
         val now = clock.now()
-        if (state == null) {
-            scheduler.cancel()
-            return Result.success()
+        when {
+            state == null -> scheduler.cancel()
+            // The clock has not started, as after an update: ReminderSync starts it and plans from there.
+            state.lastReminderAt == null -> reminderLog.record(now)
+            else -> notifyOrPlan(state, now)
         }
+        return Result.success()
+    }
+
+    private suspend fun notifyOrPlan(state: ReminderState, now: Instant) {
         val zone = timeZoneProvider.current()
         val plan = nextReminderPlan(now, zone, state)
         if (plan.remind && plan.at <= now) {
             notifier.show()
-            // The notification counts as a glass for the timing: the next one comes a frequency later.
-            val next = nextReminderPlan(now, zone, state.copy(lastGlassAt = now))
+            // The reminder starts the clock: the next one comes a frequency later, also after a restart.
+            reminderLog.record(now)
+            val next = nextReminderPlan(now, zone, state.copy(lastReminderAt = now))
             scheduler.schedule(at = next.at, now = now)
         } else {
             scheduler.schedule(at = plan.at, now = now)
         }
-        return Result.success()
     }
 }

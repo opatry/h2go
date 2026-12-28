@@ -35,10 +35,12 @@ class ReminderPlanTest {
 
     private fun state(
         lastGlassAt: Instant? = null,
+        lastReminderAt: Instant? = null,
         goalReached: Boolean = false,
         window: ReminderWindow = this.window,
     ) = ReminderState(
         lastGlassAt = lastGlassAt,
+        lastReminderAt = lastReminderAt,
         goalReached = goalReached,
         frequency = 2.hours,
         window = window,
@@ -143,5 +145,41 @@ class ReminderPlanTest {
 
         // Then
         assertThat(plan).isEqualTo(ReminderPlan(at = Instant.parse("2026-12-21T23:00:00Z"), remind = true))
+    }
+
+    @Test
+    fun `given a reminder shown and no glass since, when planning, then the next one is a frequency after it`() {
+        // Given
+        val now = Instant.parse("2026-12-21T09:40:00Z")
+
+        // When
+        val plan = nextReminderPlan(now, utc, state(lastReminderAt = Instant.parse("2026-12-21T09:29:00Z")))
+
+        // Then
+        assertThat(plan).isEqualTo(ReminderPlan(at = Instant.parse("2026-12-21T11:29:00Z"), remind = true))
+    }
+
+    @Test
+    fun `given reminders turned on late in the window, when planning, then the first one is a frequency after`() {
+        // Given
+        val enabledAt = Instant.parse("2026-12-21T14:00:00Z")
+
+        // When
+        val plan = nextReminderPlan(enabledAt, utc, state(lastReminderAt = enabledAt))
+
+        // Then
+        assertThat(plan).isEqualTo(ReminderPlan(at = Instant.parse("2026-12-21T16:00:00Z"), remind = true))
+    }
+
+    @Test
+    fun `given a reminder from before the window, when planning, then it does not make the next one come earlier`() {
+        // Given
+        val now = Instant.parse("2026-12-21T06:00:00Z")
+
+        // When
+        val plan = nextReminderPlan(now, utc, state(lastReminderAt = Instant.parse("2026-12-20T21:00:00Z")))
+
+        // Then
+        assertThat(plan).isEqualTo(ReminderPlan(at = Instant.parse("2026-12-21T10:00:00Z"), remind = true))
     }
 }
