@@ -23,15 +23,18 @@
 package net.opatry.h2go.settings.di
 
 import net.opatry.h2go.settings.domain.LoadCreditsUseCase
+import net.opatry.h2go.settings.domain.RecordSettingChangesUseCase
 import net.opatry.h2go.settings.presentation.CreditsViewModel
 import net.opatry.h2go.settings.presentation.SettingsViewModel
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val settingsModule = module {
     factoryOf(::LoadCreditsUseCase)
 
+    singleOf(::RecordSettingChangesUseCase)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::CreditsViewModel)
 }

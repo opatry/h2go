@@ -41,6 +41,7 @@ import net.opatry.h2go.preference.domain.ObserveUserPreferencesUseCase
 import net.opatry.h2go.preference.domain.ReminderWindow
 import net.opatry.h2go.preference.domain.UserPreferences
 import net.opatry.h2go.preference.domain.withVolumeUnit
+import net.opatry.h2go.settings.domain.RecordSettingChangesUseCase
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.h2go.tracking.domain.HomeScreenWidget
 import kotlin.time.Duration.Companion.hours
@@ -51,6 +52,7 @@ class SettingsViewModel(
     private val applyPreferencesUseCase: ApplyPreferencesUseCase,
     private val notificationPermission: NotificationPermission,
     private val homeScreenWidget: HomeScreenWidget,
+    private val recordSettingChanges: RecordSettingChangesUseCase,
     private val logger: AppLogger,
 ) : ViewModel() {
 
@@ -141,7 +143,8 @@ class SettingsViewModel(
 
     private fun savePreferences(transform: (UserPreferences) -> UserPreferences) {
         val readyState = _uiState.value as? SettingsUiState.Ready ?: return
-        val preferences = transform(readyState.preferences)
+        val before = readyState.preferences
+        val preferences = transform(before)
         // Shown at once, so a second change made before storage answers builds on the first one.
         _uiState.value = readyState.copy(
             preferences = preferences,
@@ -149,6 +152,7 @@ class SettingsViewModel(
         )
         viewModelScope.launch {
             applyPreferencesUseCase(preferences)
+            recordSettingChanges(before, preferences)
             logger.event("preferences_changed")
         }
     }

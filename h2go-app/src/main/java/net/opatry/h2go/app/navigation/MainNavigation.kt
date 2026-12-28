@@ -199,7 +199,10 @@ fun MainNavigation(
                 onBack = { backStack.removeLastOrNull() },
                 onOpenCredits = { backStack.add(SettingsRoutes.Credits) },
                 onOpenUrl = { url -> context.openInCustomTab(url) },
-                onOpenStoreListing = { context.openStoreListing() },
+                onOpenStoreListing = {
+                    analytics.send(AnalyticsEvent.StoreListingOpened)
+                    context.openStoreListing()
+                },
                 onRequestNotificationPermission = requestNotificationPermission,
                 onOpenNotificationSettings = openNotificationSettings,
                 onCopyText = copyToClipboard,
