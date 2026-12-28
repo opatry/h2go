@@ -1,7 +1,8 @@
 # Firebase setup
 
-The app uses Firebase for two things: the optional sync (Authentication and Cloud Firestore), and crash reports
-(Crashlytics, release builds only). Without sign-in, nothing is sent to Firestore.
+The app uses Firebase for three things: the optional sync (Authentication and Cloud Firestore), crash reports
+(Crashlytics), and usage statistics (Google Analytics for Firebase). Crashlytics and Analytics are release builds only.
+Without sign-in, nothing is sent to Firestore.
 
 Two projects keep test data away from real data:
 
