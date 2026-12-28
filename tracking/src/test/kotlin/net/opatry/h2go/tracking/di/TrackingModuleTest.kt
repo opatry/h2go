@@ -22,6 +22,7 @@
 
 package net.opatry.h2go.tracking.di
 
+import net.opatry.h2go.diagnostics.Analytics
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.UserPreferencesRepository
 import net.opatry.h2go.tracking.data.DailyRecordDao
@@ -39,7 +40,12 @@ class TrackingModuleTest {
     @Test
     fun `verify tracking module`() {
         trackingModule.verify(
-            extraTypes = listOf(UserPreferencesRepository::class, AppLogger::class, HomeScreenWidget::class),
+            extraTypes = listOf(
+                UserPreferencesRepository::class,
+                AppLogger::class,
+                Analytics::class,
+                HomeScreenWidget::class,
+            ),
             injections = injectedParameters(
                 definition<DailyRecordRepositoryImpl>(DailyRecordDao::class),
             )

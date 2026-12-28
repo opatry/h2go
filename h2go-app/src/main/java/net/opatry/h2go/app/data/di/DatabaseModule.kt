@@ -44,4 +44,6 @@ val databaseModule = module {
     single { get<H2GoDatabase>().reviewStateDao() }
 
     single { get<H2GoDatabase>().reminderLogDao() }
+
+    single { get<H2GoDatabase>().analyticsMarkDao() }
 }

@@ -31,9 +31,11 @@ import net.opatry.h2go.app.review.data.ReviewStateDao
 import net.opatry.h2go.app.review.data.ReviewStateEntity
 import net.opatry.h2go.preference.data.UserPreferencesDao
 import net.opatry.h2go.preference.data.entity.UserPreferencesEntity
+import net.opatry.h2go.tracking.data.AnalyticsMarkDao
 import net.opatry.h2go.tracking.data.DailyRecordDao
 import net.opatry.h2go.tracking.data.DailyRecordSyncDao
 import net.opatry.h2go.tracking.data.ReminderLogDao
+import net.opatry.h2go.tracking.data.entity.AnalyticsMarkEntity
 import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.GlassEntity
 import net.opatry.h2go.tracking.data.entity.ReminderLogEntity
@@ -49,8 +51,9 @@ const val DATABASE_NAME = "database"
         SyncStateEntity::class,
         ReviewStateEntity::class,
         ReminderLogEntity::class,
+        AnalyticsMarkEntity::class,
     ],
-    version = 8,
+    version = 9,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -59,6 +62,7 @@ const val DATABASE_NAME = "database"
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
 )
 abstract class H2GoDatabase : RoomDatabase() {
@@ -73,4 +77,6 @@ abstract class H2GoDatabase : RoomDatabase() {
     abstract fun reviewStateDao(): ReviewStateDao
 
     abstract fun reminderLogDao(): ReminderLogDao
+
+    abstract fun analyticsMarkDao(): AnalyticsMarkDao
 }

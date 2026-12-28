@@ -40,6 +40,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.preference.domain.VolumeUnit
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
@@ -50,6 +51,8 @@ import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.ObserveDayUseCase
 import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
+import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.domain.isFarInThePast
 import net.opatry.h2go.tracking.domain.motivationFor
@@ -67,6 +70,8 @@ class TodayViewModel(
     private val removeGlassUseCase: RemoveGlassUseCase,
     private val suggestWidgetUseCase: SuggestWidgetUseCase,
     private val homeScreenWidget: HomeScreenWidget,
+    private val sendOncePerDay: SendOncePerDayUseCase,
+    private val sendDaySummary: SendDaySummaryUseCase,
     private val logger: AppLogger,
 ) : ViewModel() {
 
@@ -83,6 +88,7 @@ class TodayViewModel(
     /** Follows the current day. Call it each time the screen resumes: the date may have changed in between. */
     fun loadToday() {
         follow(fixedDate = null)
+        viewModelScope.launch { sendDaySummary() }
     }
 
     /** Shows [date] instead of today, for editing a past day. Future days are not shown. */
@@ -105,6 +111,11 @@ class TodayViewModel(
         viewModelScope.launch {
             addGlassUseCase(state.date)
             logger.event("glass_added")
+            if (!state.showsNavigation) {
+                sendOncePerDay(
+                    AnalyticsEvent.GlassLogged(AnalyticsEvent.GlassLogged.Source.App)
+                )
+            }
             if (state.isFarInPast) _events.emit(TodayEvent.EditedFarInPast)
             if (!state.showsNavigation) suggestWidgetLater(state.date)
         }

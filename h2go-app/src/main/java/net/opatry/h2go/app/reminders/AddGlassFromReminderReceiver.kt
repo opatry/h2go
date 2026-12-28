@@ -31,9 +31,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import net.opatry.h2go.diagnostics.AnalyticsEvent
 import net.opatry.h2go.diagnostics.AppLogger
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
+import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -44,6 +47,8 @@ import org.koin.core.component.inject
 class AddGlassFromReminderReceiver : BroadcastReceiver(), KoinComponent {
     private val addGlass: AddGlassUseCase by inject()
     private val observeCurrentDate: ObserveCurrentDateUseCase by inject()
+    private val sendOncePerDay: SendOncePerDayUseCase by inject()
+    private val sendDaySummary: SendDaySummaryUseCase by inject()
     private val logger: AppLogger by inject()
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -53,6 +58,8 @@ class AddGlassFromReminderReceiver : BroadcastReceiver(), KoinComponent {
             try {
                 addGlass(observeCurrentDate().first())
                 logger.event("glass_added_from_reminder")
+                sendOncePerDay(AnalyticsEvent.GlassLogged(AnalyticsEvent.GlassLogged.Source.Reminder))
+                sendDaySummary()
                 NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
             } finally {
                 pending.finish()
