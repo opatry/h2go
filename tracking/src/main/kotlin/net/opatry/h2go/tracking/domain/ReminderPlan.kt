@@ -37,6 +37,8 @@ import kotlin.time.Instant
 data class ReminderState(
     /** When the last glass of today was logged, or null when none was. */
     val lastGlassAt: Instant?,
+    /** When the reminder clock last started, see [ReminderLog]. Null when it never started. */
+    val lastReminderAt: Instant? = null,
     val goalReached: Boolean,
     val frequency: Duration,
     val window: ReminderWindow,
@@ -54,9 +56,9 @@ data class ReminderPlan(
 /**
  * The next reminder for [state] as seen at [now], in [zone].
  *
- * The time since the last glass counts from the start of the window at the earliest, so a glass logged
- * before the window does not make the first reminder come earlier. Reminders stop for the day once the goal
- * is reached, and resume at the start of the next window.
+ * The time since the last glass or reminder counts from the start of the window at the earliest, so a glass or
+ * reminder from before the window does not make the first one come earlier. Reminders stop for the day once the
+ * goal is reached, and resume at the start of the next window.
  */
 fun nextReminderPlan(now: Instant, zone: TimeZone, state: ReminderState): ReminderPlan {
     val today = now.toLocalDateTime(zone).date
@@ -66,7 +68,7 @@ fun nextReminderPlan(now: Instant, zone: TimeZone, state: ReminderState): Remind
     if (state.goalReached || now >= windowEnd) {
         return ReminderPlan(at = tomorrowStart, remind = false)
     }
-    val anchor = maxOf(state.lastGlassAt ?: windowStart, windowStart)
+    val anchor = maxOf(windowStart, state.lastGlassAt ?: windowStart, state.lastReminderAt ?: windowStart)
     val due = anchor + state.frequency
     return when {
         due >= windowEnd -> ReminderPlan(at = tomorrowStart, remind = false)

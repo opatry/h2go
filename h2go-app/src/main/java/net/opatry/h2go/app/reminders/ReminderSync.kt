@@ -26,30 +26,40 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import net.opatry.h2go.tracking.domain.ObserveReminderStateUseCase
+import net.opatry.h2go.tracking.domain.ReminderLog
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
 import net.opatry.h2go.tracking.domain.nextReminderPlan
 import kotlin.time.Clock
 
 /**
- * Plans the reminder again each time the state of today changes: a glass, the goal, the preferences or midnight.
- * Runs for as long as the app process lives.
+ * Plans the reminder again each time the state of today changes: a glass, the goal, the preferences, a reminder or
+ * midnight. Runs for as long as the app process lives.
  */
 class ReminderSync(
     private val observeReminderState: ObserveReminderStateUseCase,
     private val timeZoneProvider: TimeZoneProvider,
     private val clock: Clock,
     private val scheduler: ReminderScheduler,
+    private val reminderLog: ReminderLog,
     private val scope: CoroutineScope,
 ) {
     fun start() {
         scope.launch {
             observeReminderState().collect { state ->
-                if (state == null) {
-                    scheduler.cancel()
-                } else {
-                    val now = clock.now()
-                    val plan = nextReminderPlan(now, timeZoneProvider.current(), state)
-                    scheduler.schedule(at = plan.at, now = now)
+                when {
+                    state == null -> {
+                        scheduler.cancel()
+                        reminderLog.clear()
+                    }
+                    // Turned on, or back on: the first reminder comes a frequency from now, not at once.
+                    state.lastReminderAt == null -> {
+                        reminderLog.record(clock.now())
+                    }
+                    else -> {
+                        val now = clock.now()
+                        val plan = nextReminderPlan(now, timeZoneProvider.current(), state)
+                        scheduler.schedule(at = plan.at, now = now)
+                    }
                 }
             }
         }

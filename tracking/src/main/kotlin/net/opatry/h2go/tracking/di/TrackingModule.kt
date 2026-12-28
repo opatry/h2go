@@ -27,6 +27,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.isoDayNumber
 import net.opatry.h2go.tracking.data.DailyRecordMapper
 import net.opatry.h2go.tracking.data.DailyRecordRepositoryImpl
+import net.opatry.h2go.tracking.data.RoomReminderLog
 import net.opatry.h2go.tracking.domain.AddGlassUseCase
 import net.opatry.h2go.tracking.domain.ApplyPreferencesUseCase
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
@@ -36,6 +37,7 @@ import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.ObserveHistoryUseCase
 import net.opatry.h2go.tracking.domain.ObserveReminderStateUseCase
 import net.opatry.h2go.tracking.domain.ObserveTodayProgressUseCase
+import net.opatry.h2go.tracking.domain.ReminderLog
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.domain.TimeZoneProvider
@@ -54,6 +56,7 @@ val trackingModule = module {
     single<Clock> { Clock.System }
 
     single<DailyRecordRepository> { DailyRecordRepositoryImpl(dao = get(), mapper = get(), clock = get()) }
+    single<ReminderLog> { RoomReminderLog(dao = get()) }
     single { TimeZoneProvider(TimeZone::currentSystemDefault) }
 
     singleOf(::ObserveCurrentDateUseCase)

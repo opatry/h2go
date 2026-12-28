@@ -26,10 +26,17 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import net.opatry.h2go.tracking.data.entity.DailyRecordEntity
 import net.opatry.h2go.tracking.data.entity.GlassEntity
+import net.opatry.h2go.tracking.data.entity.ReminderLogEntity
 
-@Database(entities = [DailyRecordEntity::class, GlassEntity::class], version = 1, exportSchema = false)
+@Database(
+    entities = [DailyRecordEntity::class, GlassEntity::class, ReminderLogEntity::class],
+    version = 1,
+    exportSchema = false,
+)
 abstract class TrackingTestDatabase : RoomDatabase() {
     abstract fun dailyRecordDao(): DailyRecordDao
 
     abstract fun dailyRecordSyncDao(): DailyRecordSyncDao
+
+    abstract fun reminderLogDao(): ReminderLogDao
 }

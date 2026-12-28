@@ -35,6 +35,7 @@ import net.opatry.h2go.tracking.domain.DailyRecord
 import net.opatry.h2go.tracking.domain.DailyRecordRepository
 import net.opatry.h2go.tracking.domain.Glass
 import net.opatry.h2go.tracking.domain.HomeScreenWidget
+import net.opatry.h2go.tracking.domain.ReminderLog
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -89,6 +90,20 @@ class FakeDailyRecordRepository(
             val record = records[date] ?: return
             records + (date to record.copy(target = target, unit = unit))
         }
+    }
+}
+
+class FakeReminderLog(initialLastReminderAt: Instant? = null) : ReminderLog {
+    private val storage = MutableStateFlow(initialLastReminderAt)
+
+    override fun observeLastReminderAt(): Flow<Instant?> = storage
+
+    override suspend fun record(at: Instant) {
+        storage.value = at
+    }
+
+    override suspend fun clear() {
+        storage.value = null
     }
 }
 
