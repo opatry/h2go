@@ -34,6 +34,7 @@ import net.opatry.h2go.tracking.domain.ObserveCurrentDateUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
 import net.opatry.h2go.tracking.domain.SendGlassAnalyticsUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -76,11 +77,15 @@ class AddGlassAction : ActionCallback, KoinComponent {
 class RemoveGlassAction : ActionCallback, KoinComponent {
     private val observeCurrentDate: ObserveCurrentDateUseCase by inject()
     private val removeGlass: RemoveGlassUseCase by inject()
+    private val sendOncePerDay: SendOncePerDayUseCase by inject()
     private val logger: AppLogger by inject()
 
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         runGlassAction(logger, event = "glass_removed_from_widget", where = "widget.remove_glass") {
-            removeGlass(observeCurrentDate().first())
+            val removedId = removeGlass(observeCurrentDate().first())
+            if (removedId != null) {
+                sendOncePerDay(AnalyticsEvent.GlassRemoved(AnalyticsEvent.GlassRemoved.Source.Widget))
+            }
         }
         H2GoWidget().update(context, glanceId)
     }

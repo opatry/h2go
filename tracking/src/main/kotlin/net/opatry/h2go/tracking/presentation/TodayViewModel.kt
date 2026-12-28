@@ -53,6 +53,7 @@ import net.opatry.h2go.tracking.domain.ObserveDrinkingAdviceUseCase
 import net.opatry.h2go.tracking.domain.RemoveGlassUseCase
 import net.opatry.h2go.tracking.domain.SendDaySummaryUseCase
 import net.opatry.h2go.tracking.domain.SendGlassAnalyticsUseCase
+import net.opatry.h2go.tracking.domain.SendOncePerDayUseCase
 import net.opatry.h2go.tracking.domain.SuggestWidgetUseCase
 import net.opatry.h2go.tracking.domain.isFarInThePast
 import net.opatry.h2go.tracking.domain.motivationFor
@@ -71,6 +72,7 @@ class TodayViewModel(
     private val suggestWidgetUseCase: SuggestWidgetUseCase,
     private val homeScreenWidget: HomeScreenWidget,
     private val sendGlassAnalytics: SendGlassAnalyticsUseCase,
+    private val sendOncePerDay: SendOncePerDayUseCase,
     private val sendDaySummary: SendDaySummaryUseCase,
     private val logger: AppLogger,
 ) : ViewModel() {
@@ -111,7 +113,9 @@ class TodayViewModel(
         viewModelScope.launch {
             addGlassUseCase(state.date)
             logger.event("glass_added")
-            if (!state.showsNavigation) {
+            if (state.showsNavigation) {
+                sendOncePerDay(AnalyticsEvent.PastDayEdited)
+            } else {
                 sendGlassAnalytics(AnalyticsEvent.GlassLogged.Source.App)
             }
             if (state.isFarInPast) _events.emit(TodayEvent.EditedFarInPast)
@@ -132,8 +136,15 @@ class TodayViewModel(
     fun removeGlass(glassId: String) {
         val state = _uiState.value as? TodayUiState.Ready ?: return
         viewModelScope.launch {
-            removeGlassUseCase(state.date, glassId)
+            val removedId = removeGlassUseCase(state.date, glassId)
             logger.event("glass_removed")
+            if (removedId != null) {
+                if (state.showsNavigation) {
+                    sendOncePerDay(AnalyticsEvent.PastDayEdited)
+                } else {
+                    sendOncePerDay(AnalyticsEvent.GlassRemoved(AnalyticsEvent.GlassRemoved.Source.App))
+                }
+            }
             if (state.isFarInPast) _events.emit(TodayEvent.EditedFarInPast)
         }
     }

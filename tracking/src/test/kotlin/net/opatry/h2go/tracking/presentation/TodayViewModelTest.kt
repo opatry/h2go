@@ -108,6 +108,7 @@ class TodayViewModelTest {
             removeGlassUseCase = RemoveGlassUseCase(records, clock),
             suggestWidgetUseCase = SuggestWidgetUseCase(widget, records, preferences),
             homeScreenWidget = widget,
+            sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
             sendGlassAnalytics = SendGlassAnalyticsUseCase(
                 sendOncePerDay = SendOncePerDayUseCase(marks, analytics, clock) { TimeZone.UTC },
                 marks = marks,
@@ -139,7 +140,23 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `given a past day loaded, when adding a glass, then should not send glass_logged`() = runViewModelTest {
+    fun `given a past day loaded, when adding a glass, then should send past_day_edited instead of glass_logged`() =
+        runViewModelTest {
+            // Given
+            val viewModel = createViewModel()
+            viewModel.loadDay(LocalDate(2026, 12, 20))
+            runCurrent()
+
+            // When
+            viewModel.addGlass()
+            runCurrent()
+
+            // Then
+            assertThat(analytics.events).containsExactly(AnalyticsEvent.PastDayEdited)
+        }
+
+    @Test
+    fun `given a past day loaded, when editing it twice, then should send past_day_edited once`() = runViewModelTest {
         // Given
         val viewModel = createViewModel()
         viewModel.loadDay(LocalDate(2026, 12, 20))
@@ -147,11 +164,33 @@ class TodayViewModelTest {
 
         // When
         viewModel.addGlass()
+        viewModel.addGlass()
         runCurrent()
 
         // Then
-        assertThat(analytics.events).isEmpty()
+        assertThat(analytics.events).containsExactly(AnalyticsEvent.PastDayEdited)
     }
+
+    @Test
+    fun `given a glass added today, when removing it, then should send glass_removed from the app once`() =
+        runViewModelTest {
+            // Given
+            val viewModel = createViewModel()
+            viewModel.loadToday()
+            runCurrent()
+            viewModel.addGlass()
+            runCurrent()
+            val glassId = viewModel.ready.glasses.single().id
+
+            // When
+            viewModel.removeGlass(glassId)
+            runCurrent()
+
+            // Then
+            assertThat(analytics.events).contains(
+                AnalyticsEvent.GlassRemoved(AnalyticsEvent.GlassRemoved.Source.App),
+            )
+        }
 
     private val TodayViewModel.ready get() = uiState.value as TodayUiState.Ready
 
